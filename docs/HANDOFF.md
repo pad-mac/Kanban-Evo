@@ -28,9 +28,22 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.18.0, 2026-12-04)
+## Current state (as of 6.19.0, 2026-12-04)
 
-6.16.0, 6.17.0 and 6.18.0 are released. Patrick has looked at 6.17.0 in Obsidian (his feedback led to 6.18.0); 6.18.0 is **not yet confirmed**.
+6.16.0 to 6.19.0 are released. Patrick has looked at 6.18.0 in Obsidian (his feedback led to 6.19.0); 6.19.0 is **not yet confirmed**.
+
+6.19.0:
+- Side pane really 450px: the split's children now all get explicit dimensions (a sibling without one grew by 1, not 50, so the pane took almost everything). On phones and tablets it opens as a tab.
+- Card geometry rebuilt from CSS variables (see AGENTS.md): 15px button row, a one-line card centred; without the button row no extra space, one-line and collapsed cards equal; side column with a bigger chevron and an "open in side pane" button that fill the right end of a one-line card.
+- Light grey strip on the button row while the card is hovered.
+- Not-editing clicks: single click edits, double-click opens the side pane, right click opens the card menu.
+- Card menu: priority flag row and "Add date range" at the top (the old priority submenu and the duplicate date item are gone).
+- Lane header ⊕/⋯ without the snippet offsets (symmetric hover boxes, 6px from ⊕ to the title).
+- Swimlanes: no "+ Add card" in cells; a + per column on the bar, on hover; no separator lines above the bars.
+- Long citekey links no longer leave an empty line above them (`.cm-widgetBuffer` out of the flow).
+- Card tab: no view header on desktop; "Open board" finds the card again (normalized text match, text saved to the layout).
+- Bold first metadata header line also when it is a link.
+- Mobile: `kanban-fix.css` built in (no large top padding without the snippet).
 
 6.18.0:
 - Renamed to Kanban Vitro (id `kanban-vitro`). Through BRAT it installs as a new plugin folder; on first start it copies Kanban Evo's settings and turns Kanban Evo off.
@@ -51,11 +64,14 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
-- After the BRAT update: Kanban Vitro enabled, Kanban Evo off, settings kept, open boards still boards.
-- Lane titles normal weight; swimlane bars without the grey fade; collapsed column titles still fade behind the bars.
-- Flags small and crisp in cards, dropdowns and menus; button highlights sitting evenly in the corners.
-- Double-click two different cards: the second replaces the first in the same 450px pane; pin it and double-click again (new tab in that pane); move it to a window and double-click again (new pane).
-- From 6.17.0, still open: card tab typing/undo, popout click-outside, multi-select drags, phone long press.
+- Double-click a card that is not being edited: a 450px pane opens on the right (with an existing split too); a second double-click on another card reuses it.
+- Single click still edits; right click on a card that is not being edited opens the card menu (flags, date range); right click while editing still gives the editor menu.
+- Long citekey link alone on a line: no empty line above it; cursor movement around links still right.
+- Card tab: no header bar; close the board, press "Open board": the card appears.
+- With the button row off: one-line and collapsed cards the same height, text centred, chevron highlight filling the right end.
+- Swimlane bar +: appears per column on hover, adds a card to that cell; count still visible.
+- Mobile without `kanban-fix.css`: no large top padding.
+- From 6.17/6.18, still open: settings carried over after the rename, popout click-outside, multi-select drags, phone long press.
 
 ## Known limits (not fixed)
 

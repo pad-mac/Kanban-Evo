@@ -1814,7 +1814,7 @@ body .kanban-plugin__lane-input-wrapper .kanban-plugin__grow-wrap > textarea {
   color: var(--text-normal);
   font-size: var(--font-ui-medium) !important;
   font-weight: 370 !important;
-  padding-left: 10px;
+  padding-left: 0;
 }
 body .kanban-plugin__lane-title,
 body .kanban-plugin__lane-title-text {
@@ -1822,13 +1822,6 @@ body .kanban-plugin__lane-title-text {
 }
 body .kanban-plugin__lane-items > .kanban-plugin__placeholder:only-child {
   border: none;
-}
-.kanban-plugin__table-cell-wrapper .kanban-plugin__lane-menu,
-.kanban-plugin__table-cell-wrapper .kanban-plugin__item-prefix-button,
-.kanban-plugin__lane .kanban-plugin__lane-settings-button {
-  padding: 4px;
-  margin-left: -3px;
-  margin-right: -9px;
 }
 body .kanban-plugin__lane.will-prepend .kanban-plugin__lane-items::-webkit-scrollbar {
   display: flex;
@@ -1851,7 +1844,6 @@ body .kanban-plugin__lane.will-prepend .kanban-plugin__lane-items::-webkit-scrol
   max-height: 500px;
   overflow-y: auto;
   align-items: flex-start !important;
-  padding-bottom: 20px !important;
   transition: max-height .6s ease;
   scrollbar-width: none;
 }
@@ -1860,9 +1852,6 @@ body .kanban-plugin__lane.will-prepend .kanban-plugin__lane-items::-webkit-scrol
 }
 .kanban-plugin__item-title-wrapper::-webkit-scrollbar {
   width: 0 !important;
-}
-.kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-title-wrapper {
-  padding-bottom: 6px !important;
 }
 .kanban-plugin .cm-content {
   font-size: .9rem !important;
@@ -1930,19 +1919,56 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
   backdrop-filter: blur(4px);
 }
 
-/* Button row ------------------------------------------------------------------
-   Buttons are 18px boxes inset exactly 4px from the card's outer edge on the top,
-   left and right (border 1px + title padding 6px/8px + title margin 1px, minus
-   the negative margins below), so their hover highlight (radius 4px = card
-   radius 8px − 4px inset) is concentric with the card's corners. The row also
-   spans the chevron column on the right, so the flag sits above the chevron. */
+/* Card geometry (6.19) ---------------------------------------------------------
+   Everything is measured from the card's outer edge (border 1px):
+   - text: 7px padding above and below, so a one-line card, a collapsed card and
+     the text inside them are vertically symmetric;
+   - button row: 15px buttons inset 4px from the top, left and right edge, radius
+     4px (card radius 8px − 4px), so the highlights are concentric with the card
+     corners; 2px below it the text starts, and the same 21px is kept below the
+     text, so a single line sits in the middle of the card;
+   - side column (open-in-pane + chevron): 20px buttons, 4px from the right edge;
+     without a button row they run from 4px below the top to 4px above the
+     bottom of a one-line card, i.e. they fill its rounded right end. */
+.kanban-plugin__item {
+  --kb-inset: 4px;
+  --kb-pad: 7px;
+  --kb-btn: 15px;
+  --kb-gap: 2px;
+  --kb-line: 1.26rem; /* .cm-content: .9rem × 1.4 */
+  --kb-side: 20px;
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper {
+  padding-block: var(--kb-pad) !important;
+  padding-inline: 8px !important;
+}
+.kanban-plugin__item .kanban-plugin__item-title {
+  margin-block-start: 0;
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-title > .kanban-plugin__item-card-header) {
+  padding-bottom: calc(var(--kb-inset) + var(--kb-btn) + var(--kb-gap) - 1px) !important;
+}
+
 .kanban-plugin__item .kanban-plugin__item-card-header {
-  --kb-btn: 18px;
+  box-sizing: border-box;
   height: var(--kb-btn);
   min-height: var(--kb-btn);
-  margin: -4px -22px 5px -5px;
+  /* top: 4px − (7px padding + 1px border); left: 4px − (8px + 1px);
+     right: across the side column (its width + 4px gap). */
+  margin: calc(var(--kb-inset) - var(--kb-pad) - 1px) calc(-1 * (var(--kb-side) + 4px)) var(--kb-gap) calc(var(--kb-inset) - 9px);
   padding: 0;
   gap: 2px;
+  border-radius: 4px;
+  background: transparent;
+  transition: background-color .12s ease;
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-open-tab) .kanban-plugin__item-card-header {
+  margin-right: calc(-1 * (2 * var(--kb-side) + 2px + 4px));
+}
+/* The row is its own click target (pickers, double-click opens the pane):
+   a light strip shows that while the card is hovered. */
+body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-card-header {
+  background: color-mix(in srgb, var(--background-modifier-hover) 45%, transparent);
 }
 .kanban-plugin__item-card-header .kanban-plugin__item-date-bubble,
 .kanban-plugin__item-card-header .kanban-plugin__item-priority-select,
@@ -1950,32 +1976,32 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
 .kanban-plugin__item-card-header .kanban-plugin__item-story-points,
 .kanban-plugin__item-card-header .kanban-plugin__item-assignment-picker {
   box-sizing: border-box;
-  height: 18px;
-  min-height: 18px;
-  line-height: 18px;
-  min-width: 18px;
+  height: var(--kb-btn, 15px);
+  min-height: var(--kb-btn, 15px);
+  line-height: var(--kb-btn, 15px);
+  min-width: var(--kb-btn, 15px);
   padding: 0 4px;
   margin: 0;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 10px;
   background: transparent !important;
   transition: background-color .12s ease, color .12s ease, opacity .12s ease;
 }
 .kanban-plugin__item-card-header .kanban-plugin__item-date-bubble-date {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  line-height: 18px;
+  font-size: 10px;
+  line-height: var(--kb-btn, 15px);
   color: color-mix(in srgb, var(--text-normal) 20%, var(--text-faint));
   margin: 0;
 }
 .kanban-plugin__item-card-header .kanban-plugin__item-date-bubble svg,
 .kanban-plugin__item-card-header .kanban-plugin__item-assignment-picker svg {
-  width: 13px;
-  height: 13px;
+  width: 11px;
+  height: 11px;
 }
 .kanban-plugin__item-card-header .kanban-plugin__item-priority-select {
-  width: 18px;
+  width: var(--kb-btn, 15px);
   padding: 0;
 }
 .kanban-plugin__item-card-header .kanban-plugin__item-priority-select-value {
@@ -1985,6 +2011,11 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
   width: 100%;
   height: 100%;
   min-width: 0;
+}
+.kanban-plugin__item-card-header .kanban-plugin__icon.kanban-plugin__priority-flag,
+.kanban-plugin__item-card-header .kanban-plugin__priority-flag svg.kb-flag-svg {
+  width: 12px;
+  height: 12px;
 }
 
 /* Priority flags (card row, dropdowns, search filter, card menu): Vitro Tasks'
@@ -2021,29 +2052,61 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
 .menu-item.kb-menu-flag-p2 .menu-item-icon { color: var(--color-orange, #d99032); }
 .menu-item.kb-menu-flag-p3 .menu-item-icon { color: #4e75ed; }
 
-/* Chevron column: same width as the flag, centred on the first text line. */
+/* Side column: [open in pane] [chevron]. */
 .kanban-plugin__item .kanban-plugin__item-postfix-button-wrapper {
-  width: 18px;
-  min-width: 18px;
-  margin: 1px -5px 0 4px;
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  width: auto;
+  min-width: var(--kb-side);
+  /* Top and bottom −4px: the 20px buttons reach 4px past the text line on both
+     sides without making the card taller. */
+  margin: calc(var(--kb-inset) - var(--kb-pad) - 1px) calc(var(--kb-inset) - 9px) calc(var(--kb-inset) - var(--kb-pad) - 1px) 4px;
   padding: 0 !important;
+  justify-content: flex-end;
+  align-self: flex-start;
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle,
+.kanban-plugin__item .kanban-plugin__item-open-tab {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
   justify-content: center;
-}
-.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(.kanban-plugin__item-card-header) > .kanban-plugin__item-postfix-button-wrapper {
-  margin-top: 20px;
-}
-.kanban-plugin__item .kanban-plugin__item-collapse-toggle {
-  width: 18px;
-  height: 18px;
+  width: var(--kb-side);
+  height: calc(var(--kb-line) + 2 * (var(--kb-pad) + 1px - var(--kb-inset)));
+  padding: 0 !important;
   border-radius: 4px;
+  color: var(--text-faint);
 }
 .kanban-plugin__item .kanban-plugin__item-collapse-toggle svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   stroke-width: 2;
 }
-.kanban-plugin__item .kanban-plugin__item-collapse-toggle:hover {
+.kanban-plugin__item .kanban-plugin__item-open-tab svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+/* With a button row the side buttons sit on the first text line, under the flag. */
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-title > .kanban-plugin__item-card-header) > .kanban-plugin__item-postfix-button-wrapper {
+  margin-top: calc(var(--kb-btn) + var(--kb-gap) + var(--kb-inset) - var(--kb-pad) - 1px);
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-title > .kanban-plugin__item-card-header) > .kanban-plugin__item-postfix-button-wrapper > a {
+  height: var(--kb-line);
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle:hover,
+.kanban-plugin__item .kanban-plugin__item-open-tab:hover {
   background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+.kanban-plugin__item .kanban-plugin__item-open-tab {
+  opacity: 0;
+  transition: opacity .12s ease, color .12s ease, background-color .12s ease;
+}
+body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-open-tab,
+.is-mobile .kanban-plugin__item:has(.kanban-plugin__item-live-editor.is-active) .kanban-plugin__item-open-tab {
+  opacity: 1;
 }
 
 /* Mobile: no hover. Empty pickers and the chevron appear while the card is being
@@ -2351,4 +2414,168 @@ a.kanban-plugin__full-editor-board:hover {
     0 -7px 7px 1px var(--background-primary),
     0 7px 7px 1px var(--background-primary);
   clip-path: inset(-16px 0);
+}
+
+/* Kanban Vitro 6.19: lane header ------------------------------------------------
+   The ⊕ and ⋯ buttons get symmetric 4px padding and no offsets, so the hover box
+   is centred on the icon. The header has 8px on both sides, so both boxes sit
+   8px from its edges. The ⊕ box overlaps the 4px gap by 2px: 6px from icon to
+   title. (Replaces the v5.2.5 "padding-right 6px; margin-left -5px" rule and the
+   6.17 snippet offsets.) */
+.kanban-plugin .kanban-plugin__lane-header-wrapper:not(.kanban-plugin__swimlane-column-header-inner) {
+  padding-inline: 8px;
+}
+.kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-add-button-wrapper > .kanban-plugin__lane-settings-button,
+.kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-settings-button-wrapper > .kanban-plugin__lane-settings-button {
+  padding: 4px !important;
+  margin: 0 !important;
+  border-radius: 4px;
+}
+.kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-add-button-wrapper {
+  margin-inline-end: -2px;
+}
+.kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-settings-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Kanban Vitro 6.19: swimlane bars ----------------------------------------------
+   No separator lines above the bars (the bar is the separator). Each bar is split
+   into one invisible segment per expanded column; hovering a segment fades in a
+   + at its right end, 5px from the end and from the top and bottom of the bar. */
+.kanban-plugin__swimlane-row,
+.kanban-plugin__swimlane-columns,
+.kanban-plugin__swimlane-column-header-inner.kanban-plugin__lane-header-wrapper {
+  border-bottom: none !important;
+}
+.kanban-plugin__swimlane-header > .kanban-plugin__swimlane-segment {
+  position: absolute !important;
+  top: 0;
+  bottom: 0;
+  z-index: 3 !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline-end: 5px;
+  gap: 6px;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+/* The last column's segment also holds the bar's count (same 10px from the end
+   as before); its + appears just left of the count. */
+.kanban-plugin__swimlane-segment:has(> .kanban-plugin__swimlane-count) {
+  padding-inline-end: 10px;
+}
+.kanban-plugin__swimlane-segment > .kanban-plugin__swimlane-count {
+  margin-left: 0;
+}
+.kanban-plugin__swimlane-add-button.clickable-icon {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: var(--text-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+.kanban-plugin__swimlane-add-button svg {
+  width: 14px;
+  height: 14px;
+}
+.kanban-plugin__swimlane-segment:hover .kanban-plugin__swimlane-add-button,
+.kanban-plugin__swimlane-add-button:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.kanban-plugin__swimlane-add-button.clickable-icon:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
+}
+/* Touch has no hover: keep the + faintly visible. */
+.is-mobile .kanban-plugin__swimlane-add-button.clickable-icon {
+  opacity: .55;
+  pointer-events: auto;
+}
+
+/* Kanban Vitro 6.19: long words -------------------------------------------------
+   CodeMirror puts a zero-width inline image (.cm-widgetBuffer) next to hidden
+   link markup. It is a line-break opportunity, so a word too long for the line
+   (a citekey link) moves to the next line and leaves an empty line above it.
+   Taking the buffer out of the flow removes the opportunity; it stays where it
+   was for CodeMirror's measuring. List bullets have the same problem with the
+   space inside their markup. Kanban cards and the card tab only. */
+.kanban-plugin .cm-widgetBuffer,
+.kanban-plugin__full-editor .cm-widgetBuffer {
+  position: absolute;
+}
+.kanban-plugin .cm-formatting-list,
+.kanban-plugin__full-editor .cm-formatting-list {
+  white-space: nowrap;
+}
+
+/* Kanban Vitro 6.19: card tab without the view header (history arrows, title,
+   ⋯ menu). Desktop only: on mobile the header holds the navigation. */
+body:not(.is-mobile) .workspace-leaf-content[data-type="kanban-vitro-card"] > .view-header {
+  display: none;
+}
+
+/* Kanban Vitro 6.19: metadata header -- the first field stays bold when it is a
+   link (Obsidian gives links their own weight). */
+.kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(1) .kanban-plugin__meta-value-wrapper {
+  --link-weight: 600;
+}
+.kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(1) .kanban-plugin__meta-value-wrapper :is(a, .internal-link, .external-link, strong) {
+  font-weight: 600 !important;
+}
+
+/* Kanban Vitro 6.19: mobile (Patrick's kanban-fix.css, built in). Without it the
+   card editors pick up the note view's top spacing as a large top padding. */
+.is-mobile .kanban-plugin,
+.is-mobile .kanban-plugin__card-tab-root {
+  --input-radius: 5px;
+  --input-height: 30px;
+  --view-top-spacing-markdown: 0px;
+}
+.is-mobile .cm-table-widget.kanban-plugin__item-input {
+  padding: 5px;
+}
+
+/* Kanban Vitro 6.19: card menu priority row --------------------------------------
+   Four flags in one row at the top of the card menu (P1, P2, P3, none), like the
+   Vitro Tasks menu. The row is a menu item that never highlights itself. */
+.menu .menu-item.kb-menu-priority-row {
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  margin-bottom: 2px;
+  background: transparent !important;
+  cursor: default;
+}
+.kb-menu-priority-btn {
+  flex: 1 1 0;
+  height: 32px;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-s, 4px);
+  cursor: var(--cursor, pointer);
+  transition: background-color 120ms ease;
+}
+.kb-menu-priority-btn.is-none {
+  color: var(--text-faint);
+}
+.kb-menu-priority-btn:hover {
+  background-color: var(--background-modifier-hover);
+}
+.kb-menu-priority-btn.is-selected {
+  background-color: var(--background-modifier-active-hover, var(--background-modifier-hover));
+}
+.kb-menu-priority-btn svg {
+  width: 18px;
+  height: 18px;
 }

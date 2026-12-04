@@ -15,7 +15,7 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `assignee::` — assignment metadata projection
 - `start::` / `due::` — date metadata projection
 - `#P1` / `#P2` / `#P3` — priority parsing/projection
-- `+ Add card` — swimlane grid add-card UI
+- `KbAddCardToCell` / `swimlane-segment` — + on a swimlane bar, per column
 - `Due before` — search date filtering
 - `MarkdownEditor` — embedded Live Preview editor integration
 - `KbZf` — ZotFlow Evo integration (drops from the library browser, per-board collection inbox)
@@ -23,6 +23,10 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbCardView` / `KbFullEditor` / `KbOpenCardTab` — card tab (full card editor)
 - `KbImportEvoSettings` / `KbRetireEvo` — one-time move from the old plugin id `kanban-evo`
 - `KbReuseSplitLeaf` / `KbSizeSplitPane` — 450px card pane right of the board, reused
+- `KbCardTextKey` / `kbResolveId` — finding the card tab's card again after a reload
+- `KbMouseDown` / `KbContextMenu` — double-click and right-click on a card that is not being edited
+- `KbMenuPriorityRow` — priority flags at the top of the card menu
+- `Card geometry (6.19)` (styles.css) — card padding, button row and side column sizes
 - `swimlane-knockout` — fade of collapsed column titles behind swimlane bars
 - `KbSel` / `KbMoveSelectedWith` — multi-select and group drop
 - `KbOpenHeldMenu` — long-press menu on touch
