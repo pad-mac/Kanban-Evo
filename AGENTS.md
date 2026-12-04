@@ -1,5 +1,7 @@
 # Agent instructions
 
+The plugin is **Kanban Vitro** (id `kanban-vitro`, since 6.18.0; before that `kanban-evo`). The GitHub repo is still `pad-mac/Kanban-Evo`. On first start it reads Kanban Evo's `data.json` if its own is empty and turns the `kanban-evo` plugin off (`KbImportEvoSettings`, `KbRetireEvo`). The view type `kanban`, the frontmatter key `kanban-plugin` and the Relay name `obsidian-kanban` are unchanged.
+
 ## Canonical source
 
 - `src/main.js` is the current executable source snapshot.
@@ -64,10 +66,12 @@ Board settings keys: `zotflow-collection` (`libraryID:collectionKey`), `zotflow-
 ## Card display (6.16)
 
 - **Linked page metadata as card header:** board setting `metadata-header-style` (default off). Metadata renders inside the card title above the editor: first field large and bold, second large, the rest small. Frontmatter values containing `[[links]]`, `[md](links)` or URLs render as links even without "Field contains markdown".
-- **Card collapse:** per device, in localStorage `kanban-evo-card-collapse-v1`, keyed by board path plus block id or a hash of the card body without managed metadata. Collapse is display-only; it never writes to the board file.
-- **Card tab (full card editor):** view type `kanban-evo-card` (`KbCardView`, `KbFullEditor`). Opened via the view event `kbOpenFullEditor` (`{ id, mode: "tab" | "split" }`): the card menu opens a tab next to the board, a double-click on the empty part of the card's button row opens a pane to the right. The tab borrows the open board's state manager and writes only through the identity-resolved live path (`KbFindItemPathById` → `updateItemLive`); with the board closed it shows "Open board" and writes nothing. After a reload the card is found again by block id or exact text.
-- **Button row:** board setting `show-card-header` (default on). Priority is shown as coloured flags (`KbFlag`). The ⋮ button is hidden; the card menu is right click on desktop and a long press on touch (hold and release = menu, hold and move = drag).
+- **Card collapse:** per device, in localStorage `kanban-evo-card-collapse-v1` (old name kept on purpose so folds survive the rename), keyed by board path plus block id or a hash of the card body without managed metadata. Collapse is display-only; it never writes to the board file.
+- **Card tab (full card editor):** view type `kanban-vitro-card` (`KbCardView`, `KbFullEditor`). Opened via the view event `kbOpenFullEditor` (`{ id, mode: "tab" | "split" }`): the card menu opens a tab next to the board, a double-click on the empty part of the card's button row opens a pane to the right, 450px wide. Later double-clicks reuse that pane's unpinned card tab (a pinned one gets a new tab beside it); if the pane is gone or the tab was moved elsewhere, a new pane is split off (`KbReuseSplitLeaf`, `KbSizeSplitPane`). The tab borrows the open board's state manager and writes only through the identity-resolved live path (`KbFindItemPathById` → `updateItemLive`); with the board closed it shows "Open board" and writes nothing. After a reload the card is found again by block id or exact text.
+- **Button row:** board setting `show-card-header` (default on). Buttons are inset exactly 4px from the card's outer edge with radius 4px (card radius 8px), so the highlights are concentric with the corners. Priority is shown as coloured flags (`KbFlag`: Vitro Tasks' pennant as an inline 14px SVG; menus use the registered icons `kanban-vitro-flag` / `kanban-vitro-flag-outline`). The ⋮ button is hidden; the card menu is right click on desktop and a long press on touch (hold and release = menu, hold and move = drag).
 - **Multi-select:** Ctrl/Cmd-click toggles a card (`KbSel*`, kept on the state manager, runtime only). Dropping a selected card moves the whole selection next to it in board order in one state update (`KbMoveSelectedWith`); only same-board drops move the group.
+- **Swimlane knockout:** swimlane bars have no halo. Each swimlane row renders one `swimlane-knockout` per collapsed column (z 25: above the rail at 20, below the bar at 30); its soft edges fade the vertical column title where it passes behind a bar.
+- **Snippet rules and themes:** the lane title weight from Patrick's snippet is `!important`, because themes style lane titles too and the snippet used to win only by loading last.
 - **Popout windows:** click-outside and picker dropdowns use the card's own window (`activeDocument`), not the main `document`.
 
 ## Verification after changes

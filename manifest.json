@@ -1,11 +1,11 @@
 {
-  "id": "kanban-evo",
-  "name": "Kanban",
-  "version": "6.17.0",
+  "id": "kanban-vitro",
+  "name": "Kanban Vitro",
+  "version": "6.18.0",
   "minAppVersion": "1.0.0",
-  "description": "Create markdown-backed Kanban boards in Obsidian.",
-  "author": "mgmeyers",
-  "authorUrl": "https://github.com/mgmeyers/obsidian-kanban",
-  "helpUrl": "https://publish.obsidian.md/kanban/Obsidian+Kanban+Plugin",
+  "description": "Markdown-backed Kanban boards with swimlanes, live card editing and ZotFlow inboxes. A fork of mgmeyers' Obsidian Kanban.",
+  "author": "pad-mac",
+  "authorUrl": "https://github.com/pad-mac/Kanban-Evo",
+  "helpUrl": "https://github.com/pad-mac/Kanban-Evo",
   "isDesktopOnly": false
 }

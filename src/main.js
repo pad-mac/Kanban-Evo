@@ -5873,7 +5873,7 @@ function KbMoveFolds(e, t, r) { if (!e || !t || !r || t === r)
     Object.prototype.hasOwnProperty.call(a, n) && (a[i] = a[n], delete a[n], KbWriteFoldStore(a));
 }
 catch { } }
-/* Kanban Evo: per-card collapse (show only the first line). Stored per device,
+/* Kanban Vitro: per-card collapse (show only the first line). Stored per device,
    keyed by block id or by the card's human-facing body, like card folds. */
 var KbCollapseStorageKey = "kanban-evo-card-collapse-v1", KbCollapseListeners = new Set, KbCollapseRuntime = new Map;
 function KbReadCollapseStore() { try {
@@ -6745,7 +6745,16 @@ function vk({ item: e, stateManager: t }) { let r = Se(jn), n = t.getSetting("me
         return null; if (!a && g || !i && !g)
         return null; let v = u.wrapping === "emoji-shorthand", y = (T = (F = s == null ? void 0 : s.api) == null ? void 0 : F.parse(m)) != null ? T : m, w = v && d === "priority", _ = !!(y != null && y.ts), E = d.replace(/[^a-zA-Z0-9_]/g, "-"), x = ""; return h && !g ? x = h : x = v ? pb(d, m) : Vo(d), v || (x += ": "), S("span", { className: Je([H("item-task-inline-metadata-item"), H(`inline-metadata__${E}`), { "is-task-metadata": g, "is-emoji": v, "is-date": _ }]), children: [!_ && S("span", { className: H("item-task-inline-metadata-item-key"), children: x }), !w && S("span", { className: H("item-task-inline-metadata-item-value"), children: S(ws, { searchQuery: r == null ? void 0 : r.query, dateLabel: _ ? x : void 0, data: c }) })] }, l); }) }); }
 var wk = { P1: "P1", P2: "P2", P3: "P3" }, MN = [null, "P1", "P2", "P3"];
-function KbFlag({ p: e }) { return S(Ut, { name: "lucide-flag", className: `${H("priority-flag")} ${e ? "is-" + String(e).toLowerCase() : "is-none"}` }); }
+/* Priority flag (Vitro Tasks' pennant): filled in the priority colour, outlined for none. */
+var KbFlagPath = "M4 14V2.5M4 3h7.5l-1.8 2.6L11.5 8H4";
+function KbFlag({ p: e }) { return S("span", { className: `${H("icon")} ${H("priority-flag")} ${e ? "is-" + String(e).toLowerCase() : "is-none"}`, children: S("svg", { className: "kb-flag-svg", width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": "true", children: S("path", { d: KbFlagPath, fill: e ? "currentColor" : "none", stroke: "currentColor", "stroke-width": "1.4", "stroke-linecap": "round", "stroke-linejoin": "round" }) }) }); }
+function KbRegisterFlagIcons(e) { try {
+    let t = r => `<path d="${KbFlagPath}" transform="scale(6.25)" fill="${r ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    e.addIcon("kanban-vitro-flag", t(!0)), e.addIcon("kanban-vitro-flag-outline", t(!1));
+}
+catch (t) {
+    console.error("[Kanban Vitro] Could not register the flag icons", t);
+} }
 function bk({ item: e, isStatic: t, explicitPath: r }) { let { stateManager: n, boardModifiers: i } = Se(We), a = r || Yn(), o = KbGetPriority(e), [s, u] = Le(!1), l = xe(null), c = xe(null), d = Ie(w => { u(!1); if (w === o)
     return; let _ = KbFindItemPathById(n.state, e.id); if (!_) {
     console.error("[Kanban Live Cards] Refusing priority write: card identity no longer exists", e.id);
@@ -7025,7 +7034,7 @@ function hi(e, t, r) { e.style.getPropertyValue(t) !== r && e.style.setProperty(
 function hd(e, t) { e.style.getPropertyValue(t) && e.style.removeProperty(t); }
 function pg(e, t, r, n, i) { let a = "htmldnd", o = nt(), s = e - 75, u = e + 75, l = t - 25, c = t + 25; return { scopeId: a, entityId: `${a}-${o}`, initial: [s, l, u, c], getParentScrollState() { return Ir; }, getParentScrollShift() { return Si; }, recalcInitial() { }, getHitbox() { return this.initial; }, getPath() { return []; }, getData() { return { viewId: n, type: ft.Item, id: o, content: r, accepts: [], win: i }; } }; }
 // ---------------------------------------------------------------------------
-// kanban-evo: ZotFlow Evo integration.
+// Kanban Vitro: ZotFlow Evo integration.
 //
 // - Items dragged out of ZotFlow's library browser become cards that link to
 //   their source notes (application/zotflow-source-links).
@@ -7353,7 +7362,7 @@ var KbZfInbox = class {
             await this.importInto(sm);
         }
         catch (e) {
-            console.error("[kanban-evo] ZotFlow inbox import failed", e);
+            console.error("[Kanban Vitro] ZotFlow inbox import failed", e);
         }
         finally {
             this.running.delete(sm), this.again.delete(sm) && this.schedule(sm, 200);
@@ -7404,7 +7413,7 @@ function KbZfBoardSettings(settingsUI, containerEl) {
     containerEl.createEl("h4", { text: "ZotFlow collection" });
     let desc = "New items of this collection and its sub-collections are added to the inbox list as links to their source notes. A card you delete or archive does not come back; cards stay when an item leaves the collection.";
     KbZfEnabled(app) || (desc += " ZotFlow Evo is not enabled, so nothing is imported now.");
-    let rowsPromise = KbZfListCollections().catch(e => (console.error("[kanban-evo] Listing ZotFlow collections failed", e), null));
+    let rowsPromise = KbZfListCollections().catch(e => (console.error("[Kanban Vitro] Listing ZotFlow collections failed", e), null));
     new KbZfObsidian.Setting(containerEl).setName("Follow collection").setDesc(desc).addSearch(search => {
         let input = search.inputEl, rows = null, label = v => { let r = rows && rows.find(x => x.value === v); return r ? r.label : v ? "Current collection (not found)" : ""; }, apply = v => { current = v || null, v ? settingsUI.applySettingsUpdate({ [KbZfSettingCollection]: { $set: v } }) : settingsUI.applySettingsUpdate({ $unset: [KbZfSettingCollection] }); };
         search.setPlaceholder(current ? "Loading…" : "Search collections…"), search.containerEl.addClass(H("zotflow-collection-search"));
@@ -7432,7 +7441,7 @@ function KbZfBoardSettings(settingsUI, containerEl) {
             }
             selectSuggestion(v) { search.setValue(v.row.label), apply(v.row.value), this.close(), input.blur(); }
         }
-        KbZfObsidian.AbstractInputSuggest ? new KbZfCollectionSuggest(app, input) : console.warn("[kanban-evo] Obsidian is too old for the collection search");
+        KbZfObsidian.AbstractInputSuggest ? new KbZfCollectionSuggest(app, input) : console.warn("[Kanban Vitro] Obsidian is too old for the collection search");
         search.onChange(v => { v || apply(null); });
         input.addEventListener("focus", () => { input.select(); });
         input.addEventListener("blur", () => { input.win.setTimeout(() => { input.value !== label(String(current || "")) && search.setValue(label(String(current || ""))); }, 150); });
@@ -7561,8 +7570,8 @@ function gd({ setEditState: e, item: t, path: r, boardModifiers: n, stateManager
             let w = nt(6);
             navigator.clipboard.writeText(`${this.app.fileManager.generateMarkdownLink(i.file, "", "#^" + w)}`), n.updateItem(r, i.updateItemContent((0, Yk.default)(t, { data: { blockId: { $set: w } } }), t.data.titleRaw));
         } }); }).addSeparator(), /\n/.test(t.data.titleRaw) && l.addItem(y => { y.setIcon("lucide-wrap-text").setTitle(N("Split card")).onClick(async () => { let w = t.data.titleRaw.split(/[\r\n]+/g).map(E => E.trim()), _ = await Promise.all(w.map(E => i.getNewItem(E, " "))); n.splitItem(r, _); }); }), l.addItem(y => { y.setIcon("lucide-copy").setTitle(N("Duplicate card")).onClick(() => n.duplicateEntity(r)); }).addItem(y => { y.setIcon("lucide-list-start").setTitle(N("Insert card before")).onClick(() => n.insertItems(r, [i.getNewItem("", " ", !0)])); }).addItem(y => { y.setIcon("lucide-list-end").setTitle(N("Insert card after")).onClick(() => { let w = [...r]; w[w.length - 1] = w[w.length - 1] + 1, n.insertItems(w, [i.getNewItem("", " ", !0)]); }); }).addItem(y => { y.setIcon("lucide-arrow-up").setTitle(N("Move to top")).onClick(() => n.moveItemToTop(r)); }).addItem(y => { y.setIcon("lucide-arrow-down").setTitle(N("Move to bottom")).onClick(() => n.moveItemToBottom(r)); }).addItem(y => { y.setIcon("lucide-archive").setTitle(N("Archive card")).onClick(() => n.archiveItem(r)); }).addItem(y => { y.setIcon("lucide-trash-2").setTitle(N("Delete card")).onClick(() => n.deleteEntity(r)); }).addSeparator().addItem(y => { y.setIcon("lucide-calendar-check").setTitle(KbExtractDateRange(t.data.titleRaw) ? "Edit date range" : "Add date range").onClick(() => { let w = KbExtractDateRange(t.data.titleRaw), _ = w ? (0, Yl.moment)(w.start, "YYYY-MM-DD", !0) : t.data.metadata.date, E = w ? (0, Yl.moment)(w.end, "YYYY-MM-DD", !0) : _; KbOpenDateRangePicker(a.view, i, o, _ && _.isValid() ? _.toDate() : null, E && E.isValid() ? E.toDate() : null, (x, F) => { let T = x ? (0, Yl.moment)(x).format("YYYY-MM-DD") : null, L = F ? (0, Yl.moment)(F).format("YYYY-MM-DD") : T, V = KbSetDateRangeText(t.data.titleRaw, T, L); n.updateItem(r, i.updateItemContent(t, V)); }); }); }), KbExtractDateRange(t.data.titleRaw) && (l.addItem(y => { y.setIcon("lucide-x").setTitle(N("Remove date")).onClick(() => { let w = KbSetDateRangeText(t.data.titleRaw, null, null); n.updateItem(r, i.updateItemContent(t, w)); }); }), l.addItem(y => { y.setIcon("lucide-clock").setTitle(u ? N("Edit time") : N("Add time")).onClick(() => { ud(a.view, i, o, cd({ stateManager: i, boardModifiers: n, item: t, hasTime: u, path: r }), t.data.metadata.time); }); }), u && l.addItem(y => { y.setIcon("lucide-x").setTitle(N("Remove time")).onClick(() => { let w = i.getSetting("time-trigger"), _ = new RegExp(`(^|\\s)${Jt(w)}{([^}]+)}`), E = t.data.titleRaw.replace(_, "").trim(); n.updateItem(r, i.updateItemContent(t, E)); }); })), l.addSeparator();
-        let c = KbGetPriority(t), h = y => { let w = KbSetPriorityText(t.data.titleRaw, y); n.updateItem(r, i.updateItemContent(t, w)); }, g = y => { ["P1", "P2", "P3"].forEach(w => { y.addItem(_ => { _.setIcon("lucide-flag"), _.dom && _.dom.addClass(`kb-menu-flag-${w.toLowerCase()}`), _.setTitle(w).setChecked(c === w).onClick(() => h(c === w ? null : w)); }); }), c && (y.addSeparator(), y.addItem(w => { w.setIcon("lucide-x").setTitle(N("Remove priority")).onClick(() => h(null)); })); };
-        Yl.Platform.isPhone ? g(l) : l.addItem(y => { let w = y.setTitle(N("Set priority")).setIcon("lucide-flag").setSubmenu(); g(w); }), l.addSeparator();
+        let c = KbGetPriority(t), h = y => { let w = KbSetPriorityText(t.data.titleRaw, y); n.updateItem(r, i.updateItemContent(t, w)); }, g = y => { ["P1", "P2", "P3"].forEach(w => { y.addItem(_ => { _.setIcon("kanban-vitro-flag"), _.dom && _.dom.addClass(`kb-menu-flag-${w.toLowerCase()}`), _.setTitle(w).setChecked(c === w).onClick(() => h(c === w ? null : w)); }); }), c && (y.addSeparator(), y.addItem(w => { w.setIcon("lucide-x").setTitle(N("Remove priority")).onClick(() => h(null)); })); };
+        Yl.Platform.isPhone ? g(l) : l.addItem(y => { let w = y.setTitle(N("Set priority")).setIcon("kanban-vitro-flag-outline").setSubmenu(); g(w); }), l.addSeparator();
         let v = y => { let w = i.state.children; if (!(w.length <= 1))
             for (let _ = 0, E = w.length; _ < E; _++)
                 y.addItem(x => x.setIcon("lucide-square-kanban").setChecked(r[0] === _).setTitle(w[_].data.title).onClick(() => { r[0] !== _ && i.setState(F => Hi(F, r, [_, 0])); })); };
@@ -7898,7 +7907,7 @@ function KbSwimColumnHeader({ lane: e, laneIndex: t, isStatic: r, width: KbWidth
                     l.deleteEntity(d);
                     break;
             } g(null); }, cancel: () => g(null) })] }); return S("div", { ref: o, className: Je([H("swimlane-column-header"), { [H("is-collapsed")]: KbCollapsed }]), style: { width: `${KbWidth}px`, minWidth: `${KbWidth}px` }, children: r ? _ : S(ii, { elementRef: a, measureRef: o, id: e.id, index: t, data: e, children: _ }) }); }
-function KbSwimlaneBoard({ board: e, isStatic: t = !1 }) { let { stateManager: r, view: n } = Se(We), KbSearch = Se(jn), i = KbBoardSwimlanes(e), a = r.useSetting("lane-width") || 272, o = n.useViewState("swimlane-collapse") || {}, s = n.useViewState("list-collapse") || [], KbCollapsedWidth = 42, KbEffectiveCollapsed = e.children.map((l, c) => !!s[c] || !!(KbSearch != null && KbSearch.active && !KbSearch.lanes.has(l))), KbWidths = e.children.map((l, c) => KbEffectiveCollapsed[c] ? KbCollapsedWidth : a), KbOffsets = [], KbTotalWidth = KbWidths.reduce((l, c, d) => (KbOffsets[d] = l, l + c), 0), u = Ie(l => { let c = { ...o, [l]: !o[l] }; n.setViewState("swimlane-collapse", c), r.softRefresh(); }, [n, r, o]), KbToggleColumn = Ie(l => { let c = [...(n.getViewState("list-collapse") || [])]; c[l] = !c[l], n.setViewState("list-collapse", c), r.setState(d => ({ ...d, data: { ...d.data, settings: { ...d.data.settings, "list-collapse": c } } })); }, [n, r]), KbOpenLaneMenu = Ie((l, c) => { c.preventDefault(), c.stopPropagation(); let d = new Cd.Menu; d.addItem(m => m.setIcon("lucide-pencil").setTitle("Rename swimlane…").onClick(() => KbOpenRenameSwimlaneModal(n, r, l))), d.addItem(m => m.setIcon("lucide-trash-2").setTitle("Delete swimlane…").onClick(() => KbOpenDeleteSwimlaneModal(n, r, l))), d.showAtMouseEvent(c); }, [n, r]), KbBoardStyle = { width: `${Math.max(1, KbTotalWidth)}px`, minWidth: `${Math.max(1, KbTotalWidth)}px` }; return S("div", { className: H("swimlane-board"), children: [S("div", { className: H("swimlane-columns"), style: KbBoardStyle, children: S(La, { axis: "horizontal", children: [...e.children.map((l, c) => S(KbSwimColumnHeader, { lane: l, laneIndex: c, isStatic: t, width: KbWidths[c], isCollapsed: !!KbEffectiveCollapsed[c], toggleIsCollapsed: () => KbToggleColumn(c) }, l.id)), S(Oa, { accepts: [ft.Lane], className: H("lane-placeholder"), index: e.children.length, isStatic: t })] }) }), ...e.children.map((l, c) => KbEffectiveCollapsed[c] ? S("div", { className: H("swimlane-collapsed-rail"), style: { left: `${KbOffsets[c]}px`, width: `${KbCollapsedWidth}px` }, title: `${l.data.title} (${l.children.length})`, onClick: () => KbToggleColumn(c), children: S("div", { className: H("swimlane-collapsed-rail-label"), children: [S("span", { className: H("swimlane-collapsed-rail-title"), children: l.data.title }), S("span", { className: H("swimlane-collapsed-rail-count"), children: l.children.length })] }) }, `rail-${l.id}`) : null), ...i.map(l => { let c = !!o[l], d = e.children.reduce((m, h) => m + h.children.filter(g => String(g.data.swimlane || "") === l).length, 0); return S("section", { className: Je([H("swimlane-row"), { [H("is-collapsed")]: c }]), children: [S("button", { type: "button", className: H("swimlane-header"), onClick: () => u(l), onContextMenu: m => KbOpenLaneMenu(l, m), children: [S("span", { className: H("swimlane-collapse-indicator"), children: S(Ut, { name: c ? "lucide-chevron-right" : "lucide-chevron-down" }) }), S("span", { className: H("swimlane-title"), children: l }), S("span", { className: H("swimlane-count"), children: d })] }), !c && S("div", { className: H("swimlane-cells"), style: KbBoardStyle, children: e.children.map((m, h) => S("div", { className: Je([H("swimlane-cell-wrapper"), { [H("is-column-collapsed")]: !!KbEffectiveCollapsed[h] }]), style: { width: `${KbWidths[h]}px`, minWidth: `${KbWidths[h]}px` }, children: KbEffectiveCollapsed[h] ? S("div", { className: H("swimlane-collapsed-cell"), title: `${m.data.title} (collapsed)`, onClick: () => KbToggleColumn(h) }) : S(KbSwimCell, { lane: m, laneIndex: h, swimlane: l, swimlanes: i, isStatic: t }) }, m.id + "::" + l)) })] }, l); })] }); }
+function KbSwimlaneBoard({ board: e, isStatic: t = !1 }) { let { stateManager: r, view: n } = Se(We), KbSearch = Se(jn), i = KbBoardSwimlanes(e), a = r.useSetting("lane-width") || 272, o = n.useViewState("swimlane-collapse") || {}, s = n.useViewState("list-collapse") || [], KbCollapsedWidth = 42, KbEffectiveCollapsed = e.children.map((l, c) => !!s[c] || !!(KbSearch != null && KbSearch.active && !KbSearch.lanes.has(l))), KbWidths = e.children.map((l, c) => KbEffectiveCollapsed[c] ? KbCollapsedWidth : a), KbOffsets = [], KbTotalWidth = KbWidths.reduce((l, c, d) => (KbOffsets[d] = l, l + c), 0), u = Ie(l => { let c = { ...o, [l]: !o[l] }; n.setViewState("swimlane-collapse", c), r.softRefresh(); }, [n, r, o]), KbToggleColumn = Ie(l => { let c = [...(n.getViewState("list-collapse") || [])]; c[l] = !c[l], n.setViewState("list-collapse", c), r.setState(d => ({ ...d, data: { ...d.data, settings: { ...d.data.settings, "list-collapse": c } } })); }, [n, r]), KbOpenLaneMenu = Ie((l, c) => { c.preventDefault(), c.stopPropagation(); let d = new Cd.Menu; d.addItem(m => m.setIcon("lucide-pencil").setTitle("Rename swimlane…").onClick(() => KbOpenRenameSwimlaneModal(n, r, l))), d.addItem(m => m.setIcon("lucide-trash-2").setTitle("Delete swimlane…").onClick(() => KbOpenDeleteSwimlaneModal(n, r, l))), d.showAtMouseEvent(c); }, [n, r]), KbBoardStyle = { width: `${Math.max(1, KbTotalWidth)}px`, minWidth: `${Math.max(1, KbTotalWidth)}px` }; return S("div", { className: H("swimlane-board"), children: [S("div", { className: H("swimlane-columns"), style: KbBoardStyle, children: S(La, { axis: "horizontal", children: [...e.children.map((l, c) => S(KbSwimColumnHeader, { lane: l, laneIndex: c, isStatic: t, width: KbWidths[c], isCollapsed: !!KbEffectiveCollapsed[c], toggleIsCollapsed: () => KbToggleColumn(c) }, l.id)), S(Oa, { accepts: [ft.Lane], className: H("lane-placeholder"), index: e.children.length, isStatic: t })] }) }), ...e.children.map((l, c) => KbEffectiveCollapsed[c] ? S("div", { className: H("swimlane-collapsed-rail"), style: { left: `${KbOffsets[c]}px`, width: `${KbCollapsedWidth}px` }, title: `${l.data.title} (${l.children.length})`, onClick: () => KbToggleColumn(c), children: S("div", { className: H("swimlane-collapsed-rail-label"), children: [S("span", { className: H("swimlane-collapsed-rail-title"), children: l.data.title }), S("span", { className: H("swimlane-collapsed-rail-count"), children: l.children.length })] }) }, `rail-${l.id}`) : null), ...i.map(l => { let c = !!o[l], d = e.children.reduce((m, h) => m + h.children.filter(g => String(g.data.swimlane || "") === l).length, 0); return S("section", { className: Je([H("swimlane-row"), { [H("is-collapsed")]: c }]), children: [S("button", { type: "button", className: H("swimlane-header"), onClick: () => u(l), onContextMenu: m => KbOpenLaneMenu(l, m), children: [S("span", { className: H("swimlane-collapse-indicator"), children: S(Ut, { name: c ? "lucide-chevron-right" : "lucide-chevron-down" }) }), S("span", { className: H("swimlane-title"), children: l }), S("span", { className: H("swimlane-count"), children: d })] }), ...KbEffectiveCollapsed.map((m, h) => m ? S("span", { className: H("swimlane-knockout"), "aria-hidden": "true", style: { left: `${KbOffsets[h]}px`, width: `${KbCollapsedWidth}px` } }, `ko-${h}`) : null), !c && S("div", { className: H("swimlane-cells"), style: KbBoardStyle, children: e.children.map((m, h) => S("div", { className: Je([H("swimlane-cell-wrapper"), { [H("is-column-collapsed")]: !!KbEffectiveCollapsed[h] }]), style: { width: `${KbWidths[h]}px`, minWidth: `${KbWidths[h]}px` }, children: KbEffectiveCollapsed[h] ? S("div", { className: H("swimlane-collapsed-cell"), title: `${m.data.title} (collapsed)`, onClick: () => KbToggleColumn(h) }) : S(KbSwimCell, { lane: m, laneIndex: h, swimlane: l, swimlanes: i, isStatic: t }) }, m.id + "::" + l)) })] }, l); })] }); }
 var mx = require("obsidian");
 var _d = class {
     constructor(t, r) { this.scrollResizeDebounce = 0; this.handleResize = t => { let r = !1; t.forEach(n => { let i = Sn(n.target); this.win === i && (r = !0, n.target.dataset.scrollid && (this.win.clearTimeout(this.scrollResizeDebounce), this.scrollResizeDebounce = this.win.setTimeout(() => { this.emitter.listenerCount("scrollResize") && this.emitter.emit("scrollResize", null); }, 50))); }), r && (this.hitboxEntities.forEach(n => { n.recalcInitial(); }), this.scrollEntities.forEach(n => { n.recalcInitial(); })); }; this.win = t, this.emitter = new Wo, this.hitboxEntities = new Map, this.scrollEntities = new Map, this.onDrop = r, this.resizeObserver = new ResizeObserver((0, mx.debounce)(this.handleResize, 100, !0)), this.dragManager = new md(t, this.emitter, this.hitboxEntities, this.scrollEntities); }
@@ -8603,7 +8612,7 @@ function KbEnsureSearchToolbarSlot(e) { if (ea.Platform.isPhone)
 function KbSearchPriorityPicker({ value: e, onChange: t }) { let r = e || "", [n, i] = Le(!1), a = xe(null), o = xe(null), s = Ie(y => { i(!1), t(y || ""); }, [t]), u = Ie(() => { let y = a.current, w = o.current; if (!y || !w)
     return; let _ = y.getBoundingClientRect(), E = w.offsetHeight, x = w.offsetWidth, F = _.top - E - 4; F < 4 && (F = _.bottom + 4); let T = _.right - x; T < 4 && (T = _.left), w.style.top = `${F}px`, w.style.left = `${T}px`; }, []), l = Ie(y => { y.stopPropagation(), y.preventDefault(), i(w => !w); }, []); Ae(() => { n && u(); }, [n, u]), Ae(() => { if (!n)
     return; let y = w => { var E, x; let _ = w.target; (E = a.current) != null && E.contains(_) || (x = o.current) != null && x.contains(_) || i(!1); }, w = _ => { _.key === "Escape" && i(!1); }; let KbD = typeof activeDocument != "undefined" ? activeDocument : document; return KbD.addEventListener("mousedown", y, !0), KbD.addEventListener("keydown", w), () => { KbD.removeEventListener("mousedown", y, !0), KbD.removeEventListener("keydown", w); }; }, [n]); let c = n ? _r(S("div", { ref: o, className: H("item-priority-dropdown"), children: MN.map(y => S("div", { className: `${H("item-priority-option")} ${y === r ? "is-selected" : ""} ${y ? `is-${y.toLowerCase()}` : ""}`, onMouseDown: w => { w.stopPropagation(), w.preventDefault(), s(y); }, children: [S(KbFlag, { p: y }), S("span", { children: y || "Any" })] }, y || "none")) }), (typeof activeDocument != "undefined" ? activeDocument : document).body) : null; return S("div", { className: `${H("search-priority-picker")} ${r ? `has-value is-${r.toLowerCase()}` : "is-empty"}`, "data-ignore-drag": "true", children: [S("button", { ref: a, type: "button", className: H("search-priority-trigger"), onMouseDown: l, "aria-label": r ? `Priority filter ${r}` : "Priority filter", children: S(KbFlag, { p: r }) }), c] }); }
-/* Kanban Evo: full card editor (card tab). A native Live Preview
+/* Kanban Vitro: full card editor (card tab). A native Live Preview
    editor for one card. Writes go through the same identity-resolved live path
    as card editors; managed metadata stays in the header controls. */
 function KbFindItemLocation(e, t) { let r = KbFindItemPathById(e, t); if (!r)
@@ -8617,9 +8626,34 @@ function KbFullEditor({ itemId: e, tab: KbTab }) { let { view: r, stateManager: 
     return; let L = T.state.doc.length; T.dispatch({ selection: gs.EditorSelection.single(L), scrollIntoView: !0 }), T.focus(); }, 30); return () => x.clearTimeout(F); }, []); if (!o)
     return S("div", { className: H("card-tab-empty"), children: [S(Ut, { name: "lucide-square-dashed" }), S("div", { children: "This card is no longer on the board." })] }); let { item: x, path: F, lane: T, swimlane: L } = o, V = KbStripManagedCardText(x.data.titleRaw, n), j = n.file ? n.file.basename : "Board", J = T && T.data ? T.data.title : ""; return S("div", { className: H("full-editor"), children: [S("div", { className: H("full-editor-topbar"), children: [S("span", { className: H("full-editor-crumb-icon"), children: S(Ut, { name: "lucide-square-kanban" }) }), S("a", { className: Je([H("full-editor-crumb"), H("full-editor-board")]), onClick: K, "aria-label": "Show board", children: j }), J && S(tt, { children: [S("span", { className: H("full-editor-crumb-sep"), children: S(Ut, { name: "lucide-chevron-right" }) }), S("span", { className: H("full-editor-crumb"), children: J })] }), L && S(tt, { children: [S("span", { className: H("full-editor-crumb-sep"), children: S(Ut, { name: "lucide-chevron-right" }) }), S("span", { className: H("full-editor-crumb"), children: L })] })] }), S("div", { className: H("full-editor-meta"), children: S(Sk, { item: x, kbHeader: !0 }) }), y && S("div", { className: Je([H("item-card-header"), H("full-editor-controls")]), children: [d && S(yk, { item: x, explicitPath: F }), m && S(bk, { item: x, explicitPath: F }), h && S(pk, { item: x, explicitPath: F }), g && S(Dk, { item: x, explicitPath: F }), v && S(KbAssignPicker, { item: x })] }), S("div", { className: H("full-editor-body"), onMouseDown: Q => { let Z = s.current; if (!Z || Q.target !== Q.currentTarget)
                 return; Q.preventDefault(), Z.dispatch({ selection: gs.EditorSelection.single(Z.state.doc.length) }), Z.focus(); }, children: S(Fa, { liveCard: !0, editorRef: s, editState: c, className: Je([H("item-input"), H("full-editor-input")]), value: V, onEscape: () => !0, onEnter: () => !1, onSubmit: () => { }, onChange: _ }) })] }); }
-/* Kanban Evo: card tab. A workspace view that edits one card of an open board.
+/* Kanban Vitro was called Kanban Evo (plugin id "kanban-evo") until 6.17.
+   On first start it copies that plugin's settings (its data.json is only read)
+   and turns that plugin off, because both register the "kanban" view type.
+   Boards the old plugin switched to Markdown while unloading are reopened. */
+var KbOldPluginId = "kanban-evo";
+async function KbImportEvoSettings(e) { try {
+    let t = e.app.vault.adapter, r = `${e.app.vault.configDir}/plugins/${KbOldPluginId}/data.json`;
+    if (e.manifest.id === KbOldPluginId || !await t.exists(r))
+        return null;
+    let n = JSON.parse(await t.read(r));
+    return n && typeof n == "object" ? (await e.saveData(n), console.log("[Kanban Vitro] Settings carried over from Kanban Evo"), n) : null;
+}
+catch (t) {
+    return console.error("[Kanban Vitro] Could not read Kanban Evo's settings", t), null;
+} }
+async function KbRetireEvo(e) { let t = e.app.plugins; if (!t || e.manifest.id === KbOldPluginId)
+    return; let r = t.enabledPlugins && t.enabledPlugins.has(KbOldPluginId); if (!r && !(t.plugins && t.plugins[KbOldPluginId]))
+    return; try {
+    typeof t.disablePluginAndSave == "function" ? await t.disablePluginAndSave(KbOldPluginId) : await t.disablePlugin(KbOldPluginId);
+    new Uk.Notice("Kanban Vitro replaces Kanban Evo, so Kanban Evo was turned off. Its settings were carried over; you can uninstall it.", 12e3);
+    e.app.workspace.onLayoutReady(() => { e.app.workspace.getLeavesOfType("markdown").forEach(n => { let i = n.view && n.view.file; i && mg(i) && e.setKanbanView(n).catch(a => console.error("[Kanban Vitro] Reopening a board failed", a)); }); });
+}
+catch (n) {
+    console.error("[Kanban Vitro] Could not turn off Kanban Evo", n), new Uk.Notice("Kanban Vitro: please turn off Kanban Evo in Community plugins and restart Obsidian.", 12e3);
+} }
+/* Kanban Vitro: card tab. A workspace view that edits one card of an open board.
    It borrows the board's state manager; with the board closed it waits. */
-var KbCardViewType = "kanban-evo-card";
+var KbCardViewType = "kanban-vitro-card";
 function KbCardTabRoot({ tab: e }) { let [t, r] = Le(0), n = e.app, i = e.kbState.file, a = i ? n.vault.getAbstractFileByPath(i) : null, o = a ? e.plugin.getStateManager(a) : null, s = o ? o.getAView() : null; Ae(() => { let c = () => r(d => d + 1), d = n.workspace.on("layout-change", c), m = e.contentEl.win.setInterval(c, 1500); return () => { n.workspace.offref(d), e.contentEl.win.clearInterval(m); }; }, [e, n]); let u = Re(() => s ? Object.create(s, { contentEl: { value: e.contentEl }, getWindow: { value: () => e.contentEl.win }, kbCardTab: { value: e } }) : null, [s, e]), l = Re(() => s && o ? { view: u, stateManager: o, boardModifiers: Md(s, o), filePath: i } : null, [u, s, o, i]), c = o && o.state ? e.kbResolveId(o.state) : null; if (!a)
     return S("div", { className: H("card-tab-empty"), children: [S(Ut, { name: "lucide-file-x" }), S("div", { children: "The board of this card was not found." })] }); if (!l || !o.state)
     return S("div", { className: H("card-tab-empty"), children: [S(Ut, { name: "lucide-square-kanban" }), S("div", { children: `Open “${a.basename}” to edit this card.` }), S("button", { className: "mod-cta", onClick: () => { n.workspace.getLeaf("tab").openFile(a, { active: !1 }); }, children: "Open board" })] }); return S(We.Provider, { value: l, children: S(KbFullEditor, { itemId: c, tab: e }, c || "none") }); }
@@ -8634,7 +8668,7 @@ var KbCardView = class extends Ma.ItemView {
         $S({ contentEl: this.contentEl, app: this.app, plugin: this.plugin, get file() { return e.app.vault.getAbstractFileByPath(e.kbState.file || ""); }, emitter: { emit: (...t) => { let r = e.kbBoard(); r && r.emitter.emit(...t); } } });
     }
     catch (t) {
-        console.error("[Kanban card tab] Link handlers unavailable", t);
+        console.error("[Kanban Vitro card tab] Link handlers unavailable", t);
     } this.kbRender(); }
     async onClose() { ei(null, this.contentEl); }
     kbBoard() { let e = this.kbState.file ? this.app.vault.getAbstractFileByPath(this.kbState.file) : null, t = e ? this.plugin.getStateManager(e) : null; return t ? t.getAView() : null; }
@@ -8657,19 +8691,56 @@ var KbCardView = class extends Ma.ItemView {
         r = String(e.data.titleRaw || "").split("\n")[0];
     } r = r.replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/[#*_`>]/g, "").trim() || "Card", r.length > 48 && (r = r.slice(0, 47) + "…"), r !== this.kbTitle && (this.kbTitle = r, this.leaf && typeof this.leaf.updateHeader == "function" && this.leaf.updateHeader()); }
 };
+/* Double-click opens go to one pane right of the board (450px wide). The pane's
+   unpinned card tab is reused; a pinned one gets a new tab next to it. If the
+   pane was closed or the tab moved elsewhere (e.g. a new window), a new pane is
+   split off. */
+function KbLeafAlive(e, t) { return !!(t && t.parent && t.view && t.containerEl && t.containerEl.isConnected && e.getLeavesOfType(KbCardViewType).includes(t)); }
+function KbLeafPinned(e) { try {
+    return !!(e.pinned || e.getViewState && e.getViewState().pinned);
+}
+catch {
+    return !!e.pinned;
+} }
+function KbSplitPane(e) { let t = e.plugin.kbSplitPane, r = e.leaf && e.leaf.parent; return t && t !== r && t.children && t.children.length && t.containerEl && t.containerEl.isConnected && t.containerEl.ownerDocument === e.containerEl.ownerDocument ? t : null; }
+function KbReuseSplitLeaf(e, t) { let r = KbSplitPane(e); if (!r)
+    return null; let n = e.plugin.kbSplitLeaf, i = KbLeafAlive(t, n) && n.parent === r && n.view.getViewType() === KbCardViewType ? n : null; return i && !KbLeafPinned(i) ? i : (r.children.find(a => a.view && a.view.getViewType && a.view.getViewType() === KbCardViewType && !KbLeafPinned(a)) || null); }
+function KbSizeSplitPane(e, t, r) { try {
+    let n = t && t.parent, i = n && n.parent;
+    if (!i || !i.children || i.children.length < 2 || !i.containerEl)
+        return;
+    let a = i.containerEl.getBoundingClientRect().width;
+    if (!(a > r + 240))
+        return;
+    let o = c => { let d = Number(c.dimension); return d > 0 ? d : (parseFloat(c.containerEl && c.containerEl.style.flexGrow) || 100 / i.children.length); }, s = i.children.filter(c => c !== n).reduce((c, d) => c + o(d), 0), u = r * s / (a - r);
+    typeof n.setDimension == "function" ? n.setDimension(u) : (n.dimension = u, n.containerEl.style.flexGrow = String(u));
+    typeof e.requestSaveLayout == "function" && e.requestSaveLayout();
+}
+catch (n) {
+    console.error("[Kanban Vitro card tab] Could not size the pane", n);
+} }
 /** Opens a card in a tab next to its board ("tab") or in a new pane to the right ("split"). */
 async function KbOpenCardTab(e, t, r) { let n = e.app.workspace, i = e.plugin.getStateManager(e.file), a = i && i.state ? KbFindItemLocation(i.state, t) : null; if (!a)
     return; let o = n.getLeavesOfType(KbCardViewType).find(c => c.view && c.view.kbState && c.view.kbState.file === e.file.path && c.view.kbState.id === t); if (o) {
     n.revealLeaf(o);
     return;
-} let s; if (r === "split")
-    s = n.createLeafBySplit(e.leaf, "vertical");
+} let s; if (r === "split") {
+    s = KbReuseSplitLeaf(e, n);
+    if (!s) {
+        let c = KbSplitPane(e);
+        s = c && typeof n.createLeafInParent == "function" ? n.createLeafInParent(c, c.children.length) : null;
+    }
+    if (!s) {
+        s = n.createLeafBySplit(e.leaf, "vertical"), s.kbSizeOnOpen = !0;
+    }
+    e.plugin.kbSplitLeaf = s, e.plugin.kbSplitPane = s.parent;
+}
 else {
     let c = e.leaf && e.leaf.parent, d = c && c.children ? c.children.indexOf(e.leaf) : -1;
     s = c && d >= 0 && typeof n.createLeafInParent == "function" ? n.createLeafInParent(c, d + 1) : n.getLeaf("tab");
-} await s.setViewState({ type: KbCardViewType, active: !0, state: { file: e.file.path, id: t, blockId: a.item.data.blockId || void 0, text: a.item.data.titleRaw } }), n.revealLeaf(s); }
-function KbFullEditorHost() { let { view: e } = Se(We); return Ae(() => { let t = r => { let n = r && typeof r == "object" ? r : { id: r, mode: "tab" }; n.id && KbOpenCardTab(e, n.id, n.mode).catch(i => console.error("[Kanban card tab] Opening failed", i)); }; return e.emitter.on("kbOpenFullEditor", t), () => { e.emitter.off("kbOpenFullEditor", t); }; }, [e]), null; }
-/* Kanban Evo: multi-select. Ctrl/Cmd-click toggles a card; dragging a selected
+} await s.setViewState({ type: KbCardViewType, active: !0, state: { file: e.file.path, id: t, blockId: a.item.data.blockId || void 0, text: a.item.data.titleRaw } }), s.kbSizeOnOpen && (s.kbSizeOnOpen = !1, KbSizeSplitPane(n, s, 450)), n.revealLeaf(s); }
+function KbFullEditorHost() { let { view: e } = Se(We); return Ae(() => { let t = r => { let n = r && typeof r == "object" ? r : { id: r, mode: "tab" }; n.id && KbOpenCardTab(e, n.id, n.mode).catch(i => console.error("[Kanban Vitro card tab] Opening failed", i)); }; return e.emitter.on("kbOpenFullEditor", t), () => { e.emitter.off("kbOpenFullEditor", t); }; }, [e]), null; }
+/* Kanban Vitro: multi-select. Ctrl/Cmd-click toggles a card; dragging a selected
    card moves the whole selection next to it, in board order, in one undo step. */
 function KbSel(e) { return e.kbSelection || (e.kbSelection = { ids: new Set, listeners: new Set, dragId: null }); }
 function KbSelNotify(e) { KbSel(e).listeners.forEach(t => { try {
@@ -9720,7 +9791,7 @@ var wf = class {
         } }
     setState(t, r = !0) { var n; try {
         let i = (n = this.state) == null ? void 0 : n.data.settings, a = typeof t == "function" ? t(this.state) : t, o = a == null ? void 0 : a.data.settings, s = this.state;
-        r && !this.kbHistoryApplying && s && a !== s && (this.kbHistoryCloseTyping(), this.kbHistoryPush(s)), i && o && Fk(i, o) ? (this.state = (0, Bs.default)(this.state, { data: { settings: { $set: o } } }), this.compileSettings(), this.state = this.parser.reparseBoard()) : (this.state = a, this.compileSettings()), this.viewSet.forEach(u => { u.initHeaderButtons(), u.validatePreviewCache(a); }), r && this.saveToDisk(), this.stateReceivers.forEach(u => u(this.state)), i !== o && o && this.settingsNotifiers.forEach((u, l) => { (!i && o || i[l] !== o[l]) && u.forEach(c => c()); }); try { KbZfInboxInstance && KbZfInboxInstance.stateChanged(this); } catch (KbE) { console.error("[kanban-evo] ZotFlow inbox", KbE); }
+        r && !this.kbHistoryApplying && s && a !== s && (this.kbHistoryCloseTyping(), this.kbHistoryPush(s)), i && o && Fk(i, o) ? (this.state = (0, Bs.default)(this.state, { data: { settings: { $set: o } } }), this.compileSettings(), this.state = this.parser.reparseBoard()) : (this.state = a, this.compileSettings()), this.viewSet.forEach(u => { u.initHeaderButtons(), u.validatePreviewCache(a); }), r && this.saveToDisk(), this.stateReceivers.forEach(u => u(this.state)), i !== o && o && this.settingsNotifiers.forEach((u, l) => { (!i && o || i[l] !== o[l]) && u.forEach(c => c()); }); try { KbZfInboxInstance && KbZfInboxInstance.stateChanged(this); } catch (KbE) { console.error("[Kanban Vitro] ZotFlow inbox", KbE); }
     }
     catch (i) {
         console.error(i), this.setError(i);
@@ -9754,11 +9825,11 @@ var wf = class {
 function XB(e) { let t = e.embedRegistry.embedByExtension.md({ app: e, containerEl: createDiv(), state: {} }, null, ""); t.load(), t.editable = !0, t.showEditor(); let r = Object.getPrototypeOf(Object.getPrototypeOf(t.editMode)).constructor; return t.unload(), r; }
 var bf = class extends Hn.Plugin {
     constructor() { super(...arguments); this.settings = {}; this.kanbanFileModes = {}; this.stateManagers = new Map; this.windowRegistry = new Map; this._loaded = !1; this.isShiftPressed = !1; this.handleShift = r => { this.isShiftPressed = r.shiftKey; }; }
-    async loadSettings() { this.settings = Object.assign({}, await this.loadData()); }
+    async loadSettings() { let r = await this.loadData(); (!r || !Object.keys(r).length) && (r = await KbImportEvoSettings(this) || r), this.settings = Object.assign({}, r); }
     async saveSettings() { await this.saveData(this.settings); }
     unload() { super.unload(), Promise.all(this.app.workspace.getLeavesOfType(Jr).map(r => (this.kanbanFileModes[r.id] = "markdown", this.setMarkdownView(r)))); }
     onunload() { this.MarkdownEditor = null, this.windowRegistry.forEach((r, n) => { r.viewStateReceivers.forEach(i => i([])), this.unmount(n); }), this.unmount(window), this.stateManagers.clear(), this.windowRegistry.clear(), this.kanbanFileModes = {}, this.app.workspace.unregisterHoverLinkSource(_t); }
-    async onload() { var r, n; await this.loadSettings(), this.MarkdownEditor = XB(this.app), this.registerEditorSuggest(new sd(this.app, this)), this.registerEditorSuggest(new od(this.app, this)), this.registerEvent(this.app.workspace.on("window-open", (i, a) => { this.mount(a); })), this.registerEvent(this.app.workspace.on("window-close", (i, a) => { this.unmount(a); })), this.settingsTab = new Ud(this, { onSettingsChange: async (i) => { this.settings = i, await this.saveSettings(), this.stateManagers.forEach(a => { a.forceRefresh(); }); } }), this.addSettingTab(this.settingsTab), this.registerView(Jr, i => new gn(i, this)); this.registerView(KbCardViewType, i => new KbCardView(i, this)); let KbRelayRegister = () => { try {
+    async onload() { var r, n; await this.loadSettings(), await KbRetireEvo(this), this.MarkdownEditor = XB(this.app), this.registerEditorSuggest(new sd(this.app, this)), this.registerEditorSuggest(new od(this.app, this)), this.registerEvent(this.app.workspace.on("window-open", (i, a) => { this.mount(a); })), this.registerEvent(this.app.workspace.on("window-close", (i, a) => { this.unmount(a); })), this.settingsTab = new Ud(this, { onSettingsChange: async (i) => { this.settings = i, await this.saveSettings(), this.stateManagers.forEach(a => { a.forceRefresh(); }); } }), this.addSettingTab(this.settingsTab), this.registerView(Jr, i => new gn(i, this)); this.registerView(KbCardViewType, i => new KbCardView(i, this)); KbRegisterFlagIcons(Uk); let KbRelayRegister = () => { try {
         var i, a, o;
         (o = (a = (i = this.app.plugins.plugins["system3-relay"]) == null ? void 0 : i.api) == null ? void 0 : a.v0) == null || o.registerTextView("obsidian-kanban", Jr);
     }

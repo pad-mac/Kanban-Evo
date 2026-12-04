@@ -1,10 +1,10 @@
 # Handoff primer
 
-This file is for a new coding session (e.g. Claude Code) taking over kanban-evo. Read it together with `AGENTS.md` (rules and invariants) and `docs/ARCHITECTURE.md` (code map).
+This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitro (formerly kanban-evo). Read it together with `AGENTS.md` (rules and invariants) and `docs/ARCHITECTURE.md` (code map).
 
 ## What this is
 
-- A personal fork of the Obsidian Kanban plugin, maintained by Patrick (GitHub `pad-mac`). Its plugin id is `kanban-evo`; the display name is still "Kanban".
+- A personal fork of the Obsidian Kanban plugin, maintained by Patrick (GitHub `pad-mac`). Since 6.18.0 it is **Kanban Vitro**: plugin id `kanban-vitro`, author `pad-mac`. Until 6.17.0 the id was `kanban-evo` and the name "Kanban". The repo is still `pad-mac/Kanban-Evo` (not renamed, so BRAT keeps working).
 - It started as ChatGPT work: it merged community PRs (card save on lost focus, cross-board transfer, undo/redo) and added swimlanes, a metadata header, Relay collaboration fixes and lane-header styling. In October 2026 the source was exported to this repo, and development continued with Claude.
 - It is one of several "evo" plugins meant to work together. The most important sibling is **ZotFlow Evo**: `pad-mac/zotflow-evo`, with our work on the `dev` branch (`master` is still upstream). Its reader fork is `pad-mac/obsidian-zotero-reader-evo`.
 - Patrick installs every release through BRAT, using the public repo `pad-mac/Kanban-Evo`. He tests in his own vault and reports back.
@@ -28,9 +28,17 @@ This file is for a new coding session (e.g. Claude Code) taking over kanban-evo.
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.17.0, 2026-12-04)
+## Current state (as of 6.18.0, 2026-12-04)
 
-6.16.0 and 6.17.0 are released but **not yet confirmed in Obsidian**.
+6.16.0, 6.17.0 and 6.18.0 are released. Patrick has looked at 6.17.0 in Obsidian (his feedback led to 6.18.0); 6.18.0 is **not yet confirmed**.
+
+6.18.0:
+- Renamed to Kanban Vitro (id `kanban-vitro`). Through BRAT it installs as a new plugin folder; on first start it copies Kanban Evo's settings and turns Kanban Evo off.
+- Double-click card pane: 450px wide, reuses its unpinned card tab.
+- Priority flag: Vitro Tasks' pennant, fixed 14px (the lucide flag stretched the buttons).
+- Button highlights inset exactly 4px with radius 4px (they were 5–6px with radius 4px, not concentric).
+- Swimlane bars lost their halo (it showed as a raised grey fade on every bar); the fade now exists only over collapsed columns.
+- Snippet rules that 6.17.0 had left out were added (lane button margins, metadata brightness, inline-metadata order); lane titles are forced to weight 370.
 
 6.17.0:
 - Patrick's `kanban.css` and `kanban-buttons.css` snippets are built in (filtered: commented and superseded parts left out). He should turn those snippets off.
@@ -43,12 +51,11 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
-- With his snippets off, the board looks like before (lane titles, card radius/shadow, date picker).
-- Button row alignment, flags, chevron position; "Show button row" off on one board.
-- Card tab from the menu and from a double-click; typing, undo/redo, pickers; close and reopen Obsidian with the tab open.
-- New card by clicking outside, in a popout window.
-- Multi-select drag within a list, across lists and across swimlanes; undo.
-- Phone: search, long-press menu (delete a card), long-press drag, pickers only while editing.
+- After the BRAT update: Kanban Vitro enabled, Kanban Evo off, settings kept, open boards still boards.
+- Lane titles normal weight; swimlane bars without the grey fade; collapsed column titles still fade behind the bars.
+- Flags small and crisp in cards, dropdowns and menus; button highlights sitting evenly in the corners.
+- Double-click two different cards: the second replaces the first in the same 450px pane; pin it and double-click again (new tab in that pane); move it to a window and double-click again (new pane).
+- From 6.17.0, still open: card tab typing/undo, popout click-outside, multi-select drags, phone long press.
 
 ## Known limits (not fixed)
 
@@ -58,7 +65,7 @@ Commit author: `pad-mac`.
 
 ## Offered but not done
 
-- Rename the display name to "Kanban Evo" and set Patrick as author.
+- Rename the GitHub repo to match (GitHub redirects the old URL, but BRAT's entry would then point at a redirect).
 
 ## Working with Patrick
 

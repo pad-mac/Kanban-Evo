@@ -1694,7 +1694,7 @@ div.kanban-plugin__lane-title-count {
   font-weight: 700;
 }
 
-/* Kanban Evo 6.16: linked page metadata as card header ------------------------
+/* Kanban Vitro 6.16: linked page metadata as card header ------------------------
    Toggled by the "Show as card header" board setting. The first field is large
    and bold (author), the second large (title), the rest small (year, ...). */
 .kanban-plugin__item-metadata-wrapper.kanban-plugin__meta-header {
@@ -1728,7 +1728,7 @@ div.kanban-plugin__lane-title-count {
   color: var(--text-muted);
 }
 
-/* Kanban Evo 6.16: card collapse ---------------------------------------------
+/* Kanban Vitro 6.16: card collapse ---------------------------------------------
    A collapsed card shows its first line. With the metadata header it shows the
    first two header fields instead. Editing a collapsed card shows everything. */
 .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle {
@@ -1793,7 +1793,7 @@ div.kanban-plugin__lane-title-count {
 }
 
 /* =============================================================================
-   Kanban Evo 6.17 — Patrick's kanban.css / kanban-buttons.css snippets built in,
+   Kanban Vitro 6.17 — Patrick's kanban.css / kanban-buttons.css snippets built in,
    plus the redesigned card button row. Later rules win over the layers above.
    ========================================================================== */
 
@@ -1805,20 +1805,41 @@ div.kanban-plugin__lane-title-count {
 .kanban-plugin__lane-header-wrapper {
   border-radius: 5px;
 }
+/* Column titles: normal weight. !important because themes style lane titles too,
+   and a snippet used to win over them simply by loading last. */
 body .kanban-plugin__lane-title p,
 body .kanban-plugin__lane-header-wrapper .kanban-plugin__grow-wrap > textarea,
 body .kanban-plugin__lane-input-wrapper .kanban-plugin__grow-wrap > textarea {
   background: transparent;
   color: var(--text-normal);
-  font-size: var(--font-ui-medium);
-  font-weight: 370;
+  font-size: var(--font-ui-medium) !important;
+  font-weight: 370 !important;
   padding-left: 10px;
+}
+body .kanban-plugin__lane-title,
+body .kanban-plugin__lane-title-text {
+  font-weight: 370 !important;
 }
 body .kanban-plugin__lane-items > .kanban-plugin__placeholder:only-child {
   border: none;
 }
-.kanban-plugin__swimlane-header {
-  box-shadow: 0 0 10px 8px var(--background-primary) !important;
+.kanban-plugin__table-cell-wrapper .kanban-plugin__lane-menu,
+.kanban-plugin__table-cell-wrapper .kanban-plugin__item-prefix-button,
+.kanban-plugin__lane .kanban-plugin__lane-settings-button {
+  padding: 4px;
+  margin-left: -3px;
+  margin-right: -9px;
+}
+body .kanban-plugin__lane.will-prepend .kanban-plugin__lane-items::-webkit-scrollbar {
+  display: flex;
+}
+/* Swimlane bars carry no halo of their own. The fade that hides a collapsed
+   column's vertical title where it passes behind a bar is drawn only over that
+   column, by .kanban-plugin__swimlane-knockout (see the end of this file). */
+.kanban-plugin__swimlane-header,
+.kanban-plugin__swimlane-header:hover,
+.kanban-plugin__swimlane-header::before {
+  box-shadow: none !important;
 }
 
 /* Cards */
@@ -1848,6 +1869,7 @@ body .kanban-plugin__lane-items > .kanban-plugin__placeholder:only-child {
   line-height: 1.4 !important;
 }
 .kanban-plugin__item-metadata-wrapper:not(:empty) {
+  filter: brightness(98%) !important;
   background-color: transparent !important;
   border-bottom: 1.5px dotted var(--background-modifier-border);
 }
@@ -1867,7 +1889,21 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
   line-height: 1.4;
 }
 
+/* Inline dates/tags (when shown) sit above the card text, not below it. */
+.kanban-plugin__item-title:has(> .kanban-plugin__item-metadata:not(:empty)) {
+  display: flex;
+  flex-direction: column;
+}
+.kanban-plugin__item-title > .kanban-plugin__item-metadata:not(:empty) {
+  order: 1;
+}
+.kanban-plugin__item-title > .kanban-plugin__markdown-preview-wrapper,
+.kanban-plugin__item-title > .kanban-plugin__item-live-editor-wrapper {
+  order: 2;
+}
+
 /* Card menu: right click (desktop) or long press (mobile) instead of ⋮ */
+.kanban-plugin__item-prefix-button,
 .kanban-plugin__item .kanban-plugin__item-prefix-button,
 .kanban-plugin__item .kanban-plugin__item-postfix-button {
   display: none;
@@ -1895,15 +1931,16 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
 }
 
 /* Button row ------------------------------------------------------------------
-   Buttons are 18px boxes inset 4px from the card's top/left/right border, so
-   their hover highlight (radius 4px = card radius 8px − 4px inset) nests in the
-   card's corners. The row also spans the chevron column on the right, so the
-   priority flag sits straight above the chevron. */
+   Buttons are 18px boxes inset exactly 4px from the card's outer edge on the top,
+   left and right (border 1px + title padding 6px/8px + title margin 1px, minus
+   the negative margins below), so their hover highlight (radius 4px = card
+   radius 8px − 4px inset) is concentric with the card's corners. The row also
+   spans the chevron column on the right, so the flag sits above the chevron. */
 .kanban-plugin__item .kanban-plugin__item-card-header {
   --kb-btn: 18px;
   height: var(--kb-btn);
   min-height: var(--kb-btn);
-  margin: -2px -22px 3px -4px;
+  margin: -4px -22px 5px -5px;
   padding: 0;
   gap: 2px;
 }
@@ -1950,24 +1987,27 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
   min-width: 0;
 }
 
-/* Priority flags (card row, dropdowns, search filter, card menu) */
-.kanban-plugin__priority-flag {
+/* Priority flags (card row, dropdowns, search filter, card menu): Vitro Tasks'
+   pennant, a fixed 14px box so it never stretches its button. */
+.kanban-plugin__icon.kanban-plugin__priority-flag {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
+  width: 14px;
+  height: 14px;
+  line-height: 0;
   color: var(--text-faint);
 }
-.kanban-plugin__priority-flag svg {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2.2;
+.kanban-plugin__priority-flag svg.kb-flag-svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.4;
 }
 .kanban-plugin__priority-flag.is-p1 { color: var(--color-red, #e05252); }
 .kanban-plugin__priority-flag.is-p2 { color: var(--color-orange, #d99032); }
 .kanban-plugin__priority-flag.is-p3 { color: #4e75ed; }
-.kanban-plugin__priority-flag:not(.is-none) svg {
-  fill: currentColor;
-}
 .kanban-plugin__item-priority-option,
 .kanban-plugin__search-priority-trigger {
   display: flex;
@@ -1980,13 +2020,12 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
 .menu-item.kb-menu-flag-p1 .menu-item-icon { color: var(--color-red, #e05252); }
 .menu-item.kb-menu-flag-p2 .menu-item-icon { color: var(--color-orange, #d99032); }
 .menu-item.kb-menu-flag-p3 .menu-item-icon { color: #4e75ed; }
-.menu-item[class*="kb-menu-flag-"] .menu-item-icon svg { fill: currentColor; }
 
 /* Chevron column: same width as the flag, centred on the first text line. */
 .kanban-plugin__item .kanban-plugin__item-postfix-button-wrapper {
   width: 18px;
   min-width: 18px;
-  margin: 1px -4px 0 4px;
+  margin: 1px -5px 0 4px;
   padding: 0 !important;
   justify-content: center;
 }
@@ -2037,7 +2076,7 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
   font-weight: 600;
 }
 
-/* Kanban Evo 6.17: multi-select ------------------------------------------------
+/* Kanban Vitro 6.17: multi-select ------------------------------------------------
    Ctrl/Cmd-click selects. While a selected card is dragged, the others fade in
    place and the dragged copy shows a stack with the count. */
 .kanban-plugin__item {
@@ -2081,7 +2120,7 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
   font-variant-numeric: tabular-nums;
 }
 
-/* Kanban Evo 6.17: phone search and long press -------------------------------- */
+/* Kanban Vitro 6.17: phone search and long press -------------------------------- */
 .kanban-plugin__search-priority-picker.is-empty .kanban-plugin__search-priority-trigger::after {
   content: none !important;
 }
@@ -2113,7 +2152,7 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
   transition: transform .15s ease, box-shadow .15s ease;
 }
 
-/* Kanban Evo 6.17: card tab (full card editor) --------------------------------
+/* Kanban Vitro 6.17: card tab (full card editor) --------------------------------
    One card in its own workspace tab, laid out like a note: breadcrumb, the
    metadata header, a dashed line, the pickers in one row, then the editor. */
 .kanban-plugin__card-tab-root.view-content {
@@ -2245,7 +2284,8 @@ a.kanban-plugin__full-editor-board:hover {
   padding: 0 9px;
 }
 .kanban-plugin__full-editor-controls svg,
-.kanban-plugin__full-editor-controls .kanban-plugin__priority-flag svg {
+.kanban-plugin__full-editor-controls .kanban-plugin__priority-flag svg.kb-flag-svg,
+.kanban-plugin__full-editor-controls .kanban-plugin__icon.kanban-plugin__priority-flag {
   width: 15px;
   height: 15px;
 }
@@ -2291,4 +2331,24 @@ a.kanban-plugin__full-editor-board:hover {
 }
 .is-phone .kanban-plugin__full-editor {
   padding-inline: 16px;
+}
+
+/* Kanban Vitro 6.18: swimlane knockout ------------------------------------------
+   One per collapsed column in each swimlane row, under the bar (the bar itself
+   is opaque). Its soft edges above and below fade the vertical column title
+   where it passes behind the bar; nowhere else gets a halo. */
+.kanban-plugin__swimlane-row {
+  position: relative;
+}
+.kanban-plugin__swimlane-knockout {
+  position: absolute;
+  top: 0;
+  height: 30px;
+  z-index: 25; /* above the collapsed rail (20), below the bar (30) */
+  pointer-events: none;
+  background: var(--background-primary);
+  box-shadow:
+    0 -7px 7px 1px var(--background-primary),
+    0 7px 7px 1px var(--background-primary);
+  clip-path: inset(-16px 0);
 }

@@ -1,4 +1,4 @@
-# Obsidian Kanban — LiveCards / Swimlanes fork
+# Kanban Vitro — Obsidian Kanban fork (LiveCards, swimlanes)
 
 This repository is an **agent-editable source snapshot of v6.14.0** of the customized Obsidian Kanban fork developed from the classic Kanban plugin and the Dhruv-0-Arora fork.
 

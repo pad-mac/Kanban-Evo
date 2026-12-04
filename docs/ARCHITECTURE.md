@@ -21,6 +21,9 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbZf` — ZotFlow Evo integration (drops from the library browser, per-board collection inbox)
 - `KbCollapse` / `KbUseCardCollapsed` — per-card collapse
 - `KbCardView` / `KbFullEditor` / `KbOpenCardTab` — card tab (full card editor)
+- `KbImportEvoSettings` / `KbRetireEvo` — one-time move from the old plugin id `kanban-evo`
+- `KbReuseSplitLeaf` / `KbSizeSplitPane` — 450px card pane right of the board, reused
+- `swimlane-knockout` — fade of collapsed column titles behind swimlane bars
 - `KbSel` / `KbMoveSelectedWith` — multi-select and group drop
 - `KbOpenHeldMenu` — long-press menu on touch
 - `KbFlag` — priority flags
