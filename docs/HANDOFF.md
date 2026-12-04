@@ -32,7 +32,7 @@ Commit author: `pad-mac`.
 
 6.15.0 is in use: Patrick's screenshot shows ZotFlow inbox cards arriving. Not every 6.15.0 test point was confirmed. The screenshot also showed the same Esposito item twice in an inbox, which may be the known duplicate-import limit below.
 
-6.16.0 (built on branch `claude/upbeat-darwin-8as6ej`, **not yet tested in Obsidian**) adds:
+6.16.0 (released, **not yet tested in Obsidian**) adds:
 - Links in linked page metadata (frontmatter) values render as clickable links.
 - "Show as card header" toggle under Linked Page Metadata: replaces Patrick's CSS snippet (author large and bold, title large, rest small, metadata above the card text).
 - Card collapse: chevron on card hover, "Collapse card" in the card menu, "Collapse/Expand all cards" in the list menu. A collapsed card shows its first line; with the metadata header, its first two header fields.
@@ -62,4 +62,5 @@ Commit author: `pad-mac`.
 - He is new to git. Handle the git work (merging, releases) yourself and explain the result in plain words.
 - For UI, aim for a middle ground between snappy, minimal and smooth. For example, hover-hide features should still have a short fade.
 - Never be destructive with his data. Treat ZotFlow's database and his vault's notes as read-only unless he explicitly says otherwise.
+- **"Build" means build and release.** When he says build, implement, bump the version, merge to `main`, run the release workflow, and verify the asset. Never build or release before he says build.
 - When a release is out, tell him the version and what to test.
