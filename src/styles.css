@@ -1693,3 +1693,231 @@ div.kanban-plugin__lane-title-count {
   font-size: 10px;
   font-weight: 700;
 }
+
+/* Kanban Evo 6.16: linked page metadata as card header ------------------------
+   Toggled by the "Show as card header" board setting. The first field is large
+   and bold (author), the second large (title), the rest small (year, ...). */
+.kanban-plugin__item-metadata-wrapper.kanban-plugin__meta-header {
+  background: transparent;
+  padding: 0 0 6px;
+  margin: 1px 0 6px;
+  border-bottom: 1px dashed var(--background-modifier-border);
+}
+.kanban-plugin__meta-header .kanban-plugin__meta-table {
+  line-height: 1.3;
+}
+.kanban-plugin__meta-header .kanban-plugin__meta-table td {
+  padding-block: 0;
+  vertical-align: baseline;
+}
+.kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(-n+2) .kanban-plugin__meta-value-wrapper,
+.kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(-n+2) .markdown-preview-view {
+  font-size: .95rem;
+  color: var(--text-normal);
+}
+.kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(1) .kanban-plugin__meta-value-wrapper {
+  font-weight: 600;
+}
+.kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(2) .kanban-plugin__meta-value-wrapper {
+  padding-top: 2px;
+}
+.kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(n+3) .kanban-plugin__meta-value-wrapper {
+  padding-top: 4px;
+  color: var(--text-muted);
+}
+
+/* Kanban Evo 6.16: card collapse ---------------------------------------------
+   A collapsed card shows its first line. With the metadata header it shows the
+   first two header fields instead. Editing a collapsed card shows everything. */
+.kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle {
+  align-items: center;
+  gap: 2px;
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity .12s ease, color .12s ease;
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+}
+.kanban-plugin__item:hover .kanban-plugin__item-collapse-toggle,
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle.is-collapsed,
+.is-mobile .kanban-plugin__item .kanban-plugin__item-collapse-toggle {
+  opacity: 1;
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle:hover {
+  color: var(--text-muted);
+}
+
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-live-editor:not(.is-active) .cm-content > :not(:first-child) {
+  display: none !important;
+}
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-live-editor:not(.is-active) .cm-content > :first-child {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-live-editor-wrapper:not(:has(.is-active)) .kanban-plugin__item-metadata,
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-metadata-wrapper:not(.kanban-plugin__meta-header) {
+  display: none;
+}
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(n+3) {
+  display: none;
+}
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__meta-header .kanban-plugin__meta-value-wrapper {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 0;
+}
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-title:has(> .kanban-plugin__meta-header):not(:has(.is-active)) > .kanban-plugin__item-live-editor-wrapper {
+  display: none;
+}
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-title:not(:has(.is-active)) > .kanban-plugin__meta-header {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Kanban Evo 6.16: full card editor ------------------------------------------ */
+.modal.kanban-plugin__full-editor-modal {
+  width: min(1000px, 94vw);
+  height: 90vh;
+  max-height: 90vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.kanban-plugin__full-editor-modal .modal-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.kanban-plugin__full-editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.kanban-plugin__full-editor-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 56px 0 32px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.kanban-plugin__full-editor-crumb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kanban-plugin__full-editor-board {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+.kanban-plugin__full-editor-crumb-icon,
+.kanban-plugin__full-editor-crumb-sep {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  color: var(--text-faint);
+}
+.kanban-plugin__full-editor-crumb-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.kanban-plugin__full-editor-crumb-sep svg {
+  width: 14px;
+  height: 14px;
+}
+.kanban-plugin__item-card-header.kanban-plugin__full-editor-controls {
+  flex: 0 0 auto;
+  height: auto;
+  padding: 16px 32px 0;
+}
+.kanban-plugin__item-card-header.kanban-plugin__full-editor-controls .is-empty {
+  opacity: 1;
+  pointer-events: auto;
+}
+.kanban-plugin__full-editor-meta {
+  flex: 0 0 auto;
+  padding: 20px 32px 0;
+}
+.kanban-plugin__full-editor-meta:empty {
+  display: none;
+}
+.kanban-plugin__full-editor-meta .kanban-plugin__item-metadata-wrapper.kanban-plugin__meta-header {
+  margin: 0;
+  padding: 0 0 18px;
+}
+.kanban-plugin__full-editor-meta .kanban-plugin__meta-header .kanban-plugin__meta-table {
+  font-size: .875rem;
+}
+.kanban-plugin__full-editor-meta .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(1) .kanban-plugin__meta-value-wrapper,
+.kanban-plugin__full-editor-meta .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(1) .markdown-preview-view {
+  font-size: 1.5rem;
+}
+.kanban-plugin__full-editor-meta .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(2) .kanban-plugin__meta-value-wrapper,
+.kanban-plugin__full-editor-meta .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(2) .markdown-preview-view {
+  font-size: 1.25rem;
+  padding-top: 4px;
+}
+.kanban-plugin__full-editor-meta .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(n+3) .kanban-plugin__meta-value-wrapper {
+  padding-top: 6px;
+}
+.kanban-plugin__full-editor-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 32px 32px;
+  cursor: text;
+}
+.kanban-plugin__full-editor-body .markdown-source-view.mod-cm6,
+.kanban-plugin__full-editor-body .cm-editor,
+.kanban-plugin__full-editor-body .cm-scroller {
+  width: 100%;
+  background: transparent;
+}
+.kanban-plugin__full-editor-body .cm-editor.cm-focused {
+  outline: none;
+}
+.kanban-plugin__full-editor-body .cm-scroller {
+  overflow: visible;
+}
+.kanban-plugin__full-editor-body .cm-content {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+.is-phone .modal.kanban-plugin__full-editor-modal {
+  width: 100vw;
+  height: 100%;
+  max-height: none;
+}
+.is-phone .kanban-plugin__full-editor-topbar,
+.is-phone .kanban-plugin__item-card-header.kanban-plugin__full-editor-controls,
+.is-phone .kanban-plugin__full-editor-meta,
+.is-phone .kanban-plugin__full-editor-body {
+  padding-inline: 16px;
+}
+.is-phone .kanban-plugin__full-editor-topbar {
+  padding-right: 48px;
+}
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__meta-header .kanban-plugin__meta-value {
+  white-space: nowrap;
+}

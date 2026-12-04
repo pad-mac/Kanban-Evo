@@ -28,27 +28,22 @@ This file is for a new coding session (e.g. Claude Code) taking over kanban-evo.
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.15.0, 2026-10-18)
+## Current state (as of 6.16.0, 2026-12-04)
 
-The latest release is 6.15.0. **Patrick has not yet confirmed that it works in Obsidian.** Ask him before building on it.
+6.15.0 is in use: Patrick's screenshot shows ZotFlow inbox cards arriving. Not every 6.15.0 test point was confirmed. The screenshot also showed the same Esposito item twice in an inbox, which may be the known duplicate-import limit below.
 
-6.15.0 added:
-- **Per-board ZotFlow collection inbox.** It is set up in board settings under "ZotFlow collection" (see `AGENTS.md`, "ZotFlow collection inbox", for the settings keys and triggers). Patrick's decisions:
-  - Sub-collections are included.
-  - A deleted or archived card never comes back.
-  - Cards stay when their item leaves the collection.
-  - Cards link to the source note (`[[@citekey]]`), not to the attachment. In ZotFlow Evo, clicking such a link opens the item's attachment.
-- **Drops from ZotFlow's library browser.** Items dragged onto a list become source-note link cards; before, only the title was inserted. The drag uses the MIME type `application/zotflow-source-links`. An item without a source note gets an `obsidian://zotflow?type=open-note…` link instead.
-- **Two fixes:**
-  - External drops onto swimlane boards now get a swimlane.
-  - The board settings dialog now applies to the current board state, not a stale copy.
+6.16.0 (built on branch `claude/upbeat-darwin-8as6ej`, **not yet tested in Obsidian**) adds:
+- Links in linked page metadata (frontmatter) values render as clickable links.
+- "Show as card header" toggle under Linked Page Metadata: replaces Patrick's CSS snippet (author large and bold, title large, rest small, metadata above the card text).
+- Card collapse: chevron on card hover, "Collapse card" in the card menu, "Collapse/Expand all cards" in the list menu. A collapsed card shows its first line; with the metadata header, its first two header fields.
+- Full card editor: "Open in full editor" in the card menu. Breadcrumb (board › list › swimlane), header pickers, styled metadata header, then a Live Preview editor.
 
 ## Ask Patrick to test in Obsidian
 
-- The collection dropdown lists his collections.
-- A new Zotero item lands in the inbox shortly after ZotFlow syncs.
-- Drops work onto a plain list and onto a swimlane cell.
-- A deleted imported card stays gone.
+- Links in the metadata header open notes and URLs.
+- The header toggle matches his old snippet (turn the snippet off first).
+- Collapse survives priority/date changes and a board reopen.
+- The full editor: typing, undo/redo, header pickers, Escape, and Relay editing of the same card.
 
 ## Known limits (not fixed)
 

@@ -61,6 +61,12 @@ Swimlane operations must preserve card identity, live editors, global undo/redo,
 
 Board settings keys: `zotflow-collection` (`libraryID:collectionKey`), `zotflow-inbox` (list title, default `Inbox`), `zotflow-imported` (item keys already imported; a deleted card's item is not re-added). Sub-collections are included. Triggers: board open or setting change, the workspace event `zotflow-evo:collections-changed` from ZotFlow Evo, and the metadata of a source note appearing (`zotero-key` / `library-id` frontmatter) for an item that had none yet. Cards are `- [ ] [[source note]]` links in the vault's link format; on swimlane boards they go to the first swimlane.
 
+## Card display (6.16)
+
+- **Linked page metadata as card header:** board setting `metadata-header-style` (default off). Metadata renders inside the card title above the editor: first field large and bold, second large, the rest small. Frontmatter values containing `[[links]]`, `[md](links)` or URLs render as links even without "Field contains markdown".
+- **Card collapse:** per device, in localStorage `kanban-evo-card-collapse-v1`, keyed by board path plus block id or a hash of the card body without managed metadata. Collapse is display-only; it never writes to the board file.
+- **Full card editor:** a large modal (`KbFullEditor`, `KbFullEditorHost`), opened from the card menu via the view event `kbOpenFullEditor`. It writes only through the identity-resolved live path (`KbFindItemPathById` → `updateItemLive`) and refuses writes when the card no longer exists.
+
 ## Verification after changes
 
 At minimum:

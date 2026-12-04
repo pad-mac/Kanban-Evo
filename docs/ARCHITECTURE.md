@@ -19,6 +19,9 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `Due before` — search date filtering
 - `MarkdownEditor` — embedded Live Preview editor integration
 - `KbZf` — ZotFlow Evo integration (drops from the library browser, per-board collection inbox)
+- `KbCollapse` / `KbUseCardCollapsed` — per-card collapse
+- `KbFullEditor` — full card editor modal
+- `metadata-header-style` / `KbMetaLinkMarkdown` — linked page metadata as card header, links in frontmatter values
 
 ## Why this is not yet TypeScript modules
 

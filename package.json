@@ -1,6 +1,6 @@
 {
   "name": "obsidian-kanban-livecards",
-  "version": "6.15.0",
+  "version": "6.16.0",
   "private": true,
   "description": "Agent-editable source snapshot of the customized Obsidian Kanban fork.",
   "type": "module",
