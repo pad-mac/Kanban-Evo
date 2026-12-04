@@ -65,7 +65,10 @@ Board settings keys: `zotflow-collection` (`libraryID:collectionKey`), `zotflow-
 
 - **Linked page metadata as card header:** board setting `metadata-header-style` (default off). Metadata renders inside the card title above the editor: first field large and bold, second large, the rest small. Frontmatter values containing `[[links]]`, `[md](links)` or URLs render as links even without "Field contains markdown".
 - **Card collapse:** per device, in localStorage `kanban-evo-card-collapse-v1`, keyed by board path plus block id or a hash of the card body without managed metadata. Collapse is display-only; it never writes to the board file.
-- **Full card editor:** a large modal (`KbFullEditor`, `KbFullEditorHost`), opened from the card menu via the view event `kbOpenFullEditor`. It writes only through the identity-resolved live path (`KbFindItemPathById` → `updateItemLive`) and refuses writes when the card no longer exists.
+- **Card tab (full card editor):** view type `kanban-evo-card` (`KbCardView`, `KbFullEditor`). Opened via the view event `kbOpenFullEditor` (`{ id, mode: "tab" | "split" }`): the card menu opens a tab next to the board, a double-click on the empty part of the card's button row opens a pane to the right. The tab borrows the open board's state manager and writes only through the identity-resolved live path (`KbFindItemPathById` → `updateItemLive`); with the board closed it shows "Open board" and writes nothing. After a reload the card is found again by block id or exact text.
+- **Button row:** board setting `show-card-header` (default on). Priority is shown as coloured flags (`KbFlag`). The ⋮ button is hidden; the card menu is right click on desktop and a long press on touch (hold and release = menu, hold and move = drag).
+- **Multi-select:** Ctrl/Cmd-click toggles a card (`KbSel*`, kept on the state manager, runtime only). Dropping a selected card moves the whole selection next to it in board order in one state update (`KbMoveSelectedWith`); only same-board drops move the group.
+- **Popout windows:** click-outside and picker dropdowns use the card's own window (`activeDocument`), not the main `document`.
 
 ## Verification after changes
 

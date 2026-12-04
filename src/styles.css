@@ -1705,6 +1705,8 @@ div.kanban-plugin__lane-title-count {
 }
 .kanban-plugin__meta-header .kanban-plugin__meta-table {
   line-height: 1.3;
+  border-collapse: collapse;
+  border-spacing: 0;
 }
 .kanban-plugin__meta-header .kanban-plugin__meta-table td {
   padding-block: 0;
@@ -1786,38 +1788,353 @@ div.kanban-plugin__lane-title-count {
   padding-bottom: 0;
 }
 
-/* Kanban Evo 6.16: full card editor ------------------------------------------ */
-.modal.kanban-plugin__full-editor-modal {
-  width: min(1000px, 94vw);
-  height: 90vh;
-  max-height: 90vh;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__meta-header .kanban-plugin__meta-value {
+  white-space: nowrap;
 }
-.kanban-plugin__full-editor-modal .modal-content {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0;
+
+/* =============================================================================
+   Kanban Evo 6.17 — Patrick's kanban.css / kanban-buttons.css snippets built in,
+   plus the redesigned card button row. Later rules win over the layers above.
+   ========================================================================== */
+
+/* Board and lanes */
+.kanban-plugin__board > div {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.kanban-plugin__lane-header-wrapper {
+  border-radius: 5px;
+}
+body .kanban-plugin__lane-title p,
+body .kanban-plugin__lane-header-wrapper .kanban-plugin__grow-wrap > textarea,
+body .kanban-plugin__lane-input-wrapper .kanban-plugin__grow-wrap > textarea {
+  background: transparent;
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+  font-weight: 370;
+  padding-left: 10px;
+}
+body .kanban-plugin__lane-items > .kanban-plugin__placeholder:only-child {
+  border: none;
+}
+.kanban-plugin__swimlane-header {
+  box-shadow: 0 0 10px 8px var(--background-primary) !important;
+}
+
+/* Cards */
+.kanban-plugin__item {
+  border-radius: 8px;
+  box-shadow: 0 .5px 2.5px rgba(0, 0, 0, .14);
+}
+.kanban-plugin__item-title-wrapper {
+  max-height: 500px;
+  overflow-y: auto;
+  align-items: flex-start !important;
+  padding-bottom: 20px !important;
+  transition: max-height .6s ease;
+  scrollbar-width: none;
+}
+.kanban-plugin__item-title-wrapper:hover {
+  max-height: 2500px;
+}
+.kanban-plugin__item-title-wrapper::-webkit-scrollbar {
+  width: 0 !important;
+}
+.kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-title-wrapper {
+  padding-bottom: 6px !important;
+}
+.kanban-plugin .cm-content {
+  font-size: .9rem !important;
+  line-height: 1.4 !important;
+}
+.kanban-plugin__item-metadata-wrapper:not(:empty) {
+  background-color: transparent !important;
+  border-bottom: 1.5px dotted var(--background-modifier-border);
+}
+body .kanban-plugin__markdown-preview-view ol,
+body .kanban-plugin__markdown-preview-view ol.contains-task-list .contains-task-list,
+body .kanban-plugin__markdown-preview-view ul,
+body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-list {
+  padding-inline-end: 0 !important;
+  padding-inline-start: .5em !important;
+  font-size: .95rem;
+  padding-top: .5em;
+  padding-bottom: 0;
+  margin-bottom: -.5em !important;
+}
+.kanban-plugin__meta-value .kanban-plugin__markdown-preview-view > *:last-child,
+.kanban-plugin__markdown-preview-wrapper .kanban-plugin__markdown-preview-view > *:last-child {
+  line-height: 1.4;
+}
+
+/* Card menu: right click (desktop) or long press (mobile) instead of ⋮ */
+.kanban-plugin__item .kanban-plugin__item-prefix-button,
+.kanban-plugin__item .kanban-plugin__item-postfix-button {
+  display: none;
+}
+
+/* Date range picker: frosted surface */
+.kanban-plugin__date-range-picker .flatpickr-calendar {
+  background: color-mix(in srgb, transparent 50%, var(--background-secondary)) !important;
+  backdrop-filter: blur(10px);
+  color: var(--text-normal) !important;
+  border-radius: 14px;
+}
+.kanban-plugin__date-range-picker .flatpickr-day.inRange,
+.kanban-plugin__date-range-picker .flatpickr-day.prevMonthDay.inRange,
+.kanban-plugin__date-range-picker .flatpickr-day.nextMonthDay.inRange,
+.kanban-plugin__date-range-picker .flatpickr-day.today.inRange {
+  border-radius: 0 !important;
+}
+.kanban-plugin__date-range-picker-actions button {
+  border-radius: 8px;
+  background: color-mix(in srgb, transparent 50%, var(--background-secondary)) !important;
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  backdrop-filter: blur(4px);
+}
+
+/* Button row ------------------------------------------------------------------
+   Buttons are 18px boxes inset 4px from the card's top/left/right border, so
+   their hover highlight (radius 4px = card radius 8px − 4px inset) nests in the
+   card's corners. The row also spans the chevron column on the right, so the
+   priority flag sits straight above the chevron. */
+.kanban-plugin__item .kanban-plugin__item-card-header {
+  --kb-btn: 18px;
+  height: var(--kb-btn);
+  min-height: var(--kb-btn);
+  margin: -2px -22px 3px -4px;
   padding: 0;
+  gap: 2px;
+}
+.kanban-plugin__item-card-header .kanban-plugin__item-date-bubble,
+.kanban-plugin__item-card-header .kanban-plugin__item-priority-select,
+.kanban-plugin__item-card-header .kanban-plugin__category-select,
+.kanban-plugin__item-card-header .kanban-plugin__item-story-points,
+.kanban-plugin__item-card-header .kanban-plugin__item-assignment-picker {
+  box-sizing: border-box;
+  height: 18px;
+  min-height: 18px;
+  line-height: 18px;
+  min-width: 18px;
+  padding: 0 4px;
+  margin: 0;
+  border-radius: 4px;
+  font-size: 11px;
+  background: transparent !important;
+  transition: background-color .12s ease, color .12s ease, opacity .12s ease;
+}
+.kanban-plugin__item-card-header .kanban-plugin__item-date-bubble-date {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 18px;
+  color: color-mix(in srgb, var(--text-normal) 20%, var(--text-faint));
+  margin: 0;
+}
+.kanban-plugin__item-card-header .kanban-plugin__item-date-bubble svg,
+.kanban-plugin__item-card-header .kanban-plugin__item-assignment-picker svg {
+  width: 13px;
+  height: 13px;
+}
+.kanban-plugin__item-card-header .kanban-plugin__item-priority-select {
+  width: 18px;
+  padding: 0;
+}
+.kanban-plugin__item-card-header .kanban-plugin__item-priority-select-value {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+/* Priority flags (card row, dropdowns, search filter, card menu) */
+.kanban-plugin__priority-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+}
+.kanban-plugin__priority-flag svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+.kanban-plugin__priority-flag.is-p1 { color: var(--color-red, #e05252); }
+.kanban-plugin__priority-flag.is-p2 { color: var(--color-orange, #d99032); }
+.kanban-plugin__priority-flag.is-p3 { color: #4e75ed; }
+.kanban-plugin__priority-flag:not(.is-none) svg {
+  fill: currentColor;
+}
+.kanban-plugin__item-priority-option,
+.kanban-plugin__search-priority-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kanban-plugin__search-priority-trigger {
+  justify-content: center;
+}
+.menu-item.kb-menu-flag-p1 .menu-item-icon { color: var(--color-red, #e05252); }
+.menu-item.kb-menu-flag-p2 .menu-item-icon { color: var(--color-orange, #d99032); }
+.menu-item.kb-menu-flag-p3 .menu-item-icon { color: #4e75ed; }
+.menu-item[class*="kb-menu-flag-"] .menu-item-icon svg { fill: currentColor; }
+
+/* Chevron column: same width as the flag, centred on the first text line. */
+.kanban-plugin__item .kanban-plugin__item-postfix-button-wrapper {
+  width: 18px;
+  min-width: 18px;
+  margin: 1px -4px 0 4px;
+  padding: 0 !important;
+  justify-content: center;
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(.kanban-plugin__item-card-header) > .kanban-plugin__item-postfix-button-wrapper {
+  margin-top: 20px;
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle:hover {
+  background: var(--background-modifier-hover);
+}
+
+/* Mobile: no hover. Empty pickers and the chevron appear while the card is being
+   edited; set values and a collapsed card's chevron stay visible. */
+.is-mobile .kanban-plugin__item .kanban-plugin__item-card-header .is-empty,
+.is-mobile .kanban-plugin__item:hover .kanban-plugin__item-card-header .is-empty {
+  opacity: 0;
+  pointer-events: none;
+}
+.is-mobile .kanban-plugin__item:has(.kanban-plugin__item-live-editor.is-active) .kanban-plugin__item-card-header .is-empty {
+  opacity: .62;
+  pointer-events: auto;
+}
+.is-mobile .kanban-plugin__item .kanban-plugin__item-collapse-toggle {
+  opacity: 0;
+}
+.is-mobile .kanban-plugin__item .kanban-plugin__item-collapse-toggle.is-collapsed,
+.is-mobile .kanban-plugin__item:has(.kanban-plugin__item-live-editor.is-active) .kanban-plugin__item-collapse-toggle {
+  opacity: 1;
+}
+
+/* ZotFlow collection search (board settings) */
+.kanban-plugin__zotflow-collection-search {
+  width: min(320px, 100%);
+}
+.kanban-plugin__zotflow-collection-search input {
+  width: 100%;
+}
+.kanban-plugin__zotflow-collection-suggestion.is-current .suggestion-title {
+  font-weight: 600;
+}
+
+/* Kanban Evo 6.17: multi-select ------------------------------------------------
+   Ctrl/Cmd-click selects. While a selected card is dragged, the others fade in
+   place and the dragged copy shows a stack with the count. */
+.kanban-plugin__item {
+  outline: 2px solid transparent;
+  outline-offset: -1px;
+}
+.kanban-plugin__item.kb-is-selected {
+  outline-color: var(--interactive-accent);
+  transition: outline-color .12s ease, opacity .15s ease, transform .15s ease;
+}
+.kanban-plugin__item.kb-is-drag-companion {
+  opacity: .35;
+  transform: scale(.98);
+  transition: opacity .15s ease, transform .15s ease;
+}
+.kanban-plugin__item-wrapper.kb-has-drag-stack {
+  position: relative;
+}
+.kanban-plugin__item-wrapper.kb-has-drag-stack > .kanban-plugin__item {
+  box-shadow:
+    4px 4px 0 -1px var(--background-primary),
+    4px 4px 0 0 var(--background-modifier-border),
+    8px 8px 0 -1px var(--background-primary),
+    8px 8px 0 0 var(--background-modifier-border) !important;
+}
+.kanban-plugin__item-drag-count {
+  position: absolute;
+  z-index: 2;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kanban Evo 6.17: phone search and long press -------------------------------- */
+.kanban-plugin__search-priority-picker.is-empty .kanban-plugin__search-priority-trigger::after {
+  content: none !important;
+}
+.kanban-plugin__search-inline {
+  flex: 0 0 auto;
+  padding: 8px 12px 4px;
+}
+.kanban-plugin__search-inline .kanban-plugin__search-wrapper {
+  max-width: none !important;
+  width: 100% !important;
+  height: 36px;
+  gap: 6px;
+  animation: none;
+}
+.kanban-plugin__search-inline .kanban-plugin__search-wrapper .kanban-plugin__filter-input {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  height: 34px;
+  font-size: var(--font-ui-medium);
+}
+.is-mobile .kanban-plugin__item {
+  -webkit-touch-callout: none;
+}
+.kanban-plugin__item.kb-is-lifted {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-l, 0 6px 18px rgba(0, 0, 0, .18)) !important;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+/* Kanban Evo 6.17: card tab (full card editor) --------------------------------
+   One card in its own workspace tab, laid out like a note: breadcrumb, the
+   metadata header, a dashed line, the pickers in one row, then the editor. */
+.kanban-plugin__card-tab-root.view-content {
+  padding: 0;
+  overflow-y: auto;
 }
 .kanban-plugin__full-editor {
-  flex: 1 1 auto;
-  min-height: 0;
+  box-sizing: border-box;
+  max-width: calc(var(--file-line-width, 700px) + 64px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 32px 48px;
   display: flex;
   flex-direction: column;
 }
 .kanban-plugin__full-editor-topbar {
-  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 0 56px 0 32px;
-  border-bottom: 1px solid var(--background-modifier-border);
+  min-height: 40px;
+  padding-top: 8px;
   color: var(--text-muted);
   font-size: var(--font-ui-small);
 }
@@ -1827,9 +2144,14 @@ div.kanban-plugin__lane-title-count {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.kanban-plugin__full-editor-board {
+a.kanban-plugin__full-editor-board {
   color: var(--text-normal);
   font-weight: 600;
+  text-decoration: none;
+  cursor: var(--cursor-link, pointer);
+}
+a.kanban-plugin__full-editor-board:hover {
+  text-decoration: underline;
 }
 .kanban-plugin__full-editor-crumb-icon,
 .kanban-plugin__full-editor-crumb-sep {
@@ -1846,25 +2168,16 @@ div.kanban-plugin__lane-title-count {
   width: 14px;
   height: 14px;
 }
-.kanban-plugin__item-card-header.kanban-plugin__full-editor-controls {
-  flex: 0 0 auto;
-  height: auto;
-  padding: 16px 32px 0;
-}
-.kanban-plugin__item-card-header.kanban-plugin__full-editor-controls .is-empty {
-  opacity: 1;
-  pointer-events: auto;
-}
 .kanban-plugin__full-editor-meta {
-  flex: 0 0 auto;
-  padding: 20px 32px 0;
+  padding-top: 20px;
 }
 .kanban-plugin__full-editor-meta:empty {
   display: none;
 }
 .kanban-plugin__full-editor-meta .kanban-plugin__item-metadata-wrapper.kanban-plugin__meta-header {
   margin: 0;
-  padding: 0 0 18px;
+  padding: 0 0 16px;
+  border-bottom: 1.5px dashed var(--background-modifier-border);
 }
 .kanban-plugin__full-editor-meta .kanban-plugin__meta-header .kanban-plugin__meta-table {
   font-size: .875rem;
@@ -1881,11 +2194,69 @@ div.kanban-plugin__lane-title-count {
 .kanban-plugin__full-editor-meta .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(n+3) .kanban-plugin__meta-value-wrapper {
   padding-top: 6px;
 }
+
+/* Pickers: one row of equal chips under the dashed line. */
+.kanban-plugin__item-card-header.kanban-plugin__full-editor-controls {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__item-date-bubble,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-priority-select,
+.kanban-plugin__full-editor-controls .kanban-plugin__category-select,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-story-points,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-assignment-picker {
+  box-sizing: border-box;
+  height: 28px;
+  min-height: 28px;
+  line-height: 26px;
+  min-width: 28px;
+  width: auto;
+  padding: 0 10px;
+  border: 1px solid var(--background-modifier-border) !important;
+  border-radius: var(--radius-m, 8px);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  background: transparent !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__item-date-bubble:hover,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-priority-select:hover,
+.kanban-plugin__full-editor-controls .kanban-plugin__category-select:hover,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-story-points:hover,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-assignment-picker:hover {
+  background: var(--background-modifier-hover) !important;
+  color: var(--text-normal);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__item-date-bubble-date {
+  font-size: var(--font-ui-small);
+  line-height: 26px;
+  color: var(--text-normal);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__item-priority-select {
+  width: auto;
+  padding: 0 9px;
+}
+.kanban-plugin__full-editor-controls svg,
+.kanban-plugin__full-editor-controls .kanban-plugin__priority-flag svg {
+  width: 15px;
+  height: 15px;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__category-label {
+  font-size: var(--font-ui-small);
+  max-width: 200px;
+}
+
 .kanban-plugin__full-editor-body {
   flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 18px 32px 32px;
+  padding-top: 20px;
   cursor: text;
 }
 .kanban-plugin__full-editor-body .markdown-source-view.mod-cm6,
@@ -1904,20 +2275,20 @@ div.kanban-plugin__lane-title-count {
   padding-top: 0 !important;
   padding-bottom: 0 !important;
 }
-.is-phone .modal.kanban-plugin__full-editor-modal {
-  width: 100vw;
+.kanban-plugin__card-tab-empty {
   height: 100%;
-  max-height: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
 }
-.is-phone .kanban-plugin__full-editor-topbar,
-.is-phone .kanban-plugin__item-card-header.kanban-plugin__full-editor-controls,
-.is-phone .kanban-plugin__full-editor-meta,
-.is-phone .kanban-plugin__full-editor-body {
+.kanban-plugin__card-tab-empty svg {
+  width: 32px;
+  height: 32px;
+  color: var(--text-faint);
+}
+.is-phone .kanban-plugin__full-editor {
   padding-inline: 16px;
-}
-.is-phone .kanban-plugin__full-editor-topbar {
-  padding-right: 48px;
-}
-.kanban-plugin__item.kb-is-collapsed .kanban-plugin__meta-header .kanban-plugin__meta-value {
-  white-space: nowrap;
 }

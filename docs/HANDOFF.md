@@ -28,22 +28,27 @@ This file is for a new coding session (e.g. Claude Code) taking over kanban-evo.
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.16.0, 2026-12-04)
+## Current state (as of 6.17.0, 2026-12-04)
 
-6.15.0 is in use: Patrick's screenshot shows ZotFlow inbox cards arriving. Not every 6.15.0 test point was confirmed. The screenshot also showed the same Esposito item twice in an inbox, which may be the known duplicate-import limit below.
+6.16.0 and 6.17.0 are released but **not yet confirmed in Obsidian**.
 
-6.16.0 (released, **not yet tested in Obsidian**) adds:
-- Links in linked page metadata (frontmatter) values render as clickable links.
-- "Show as card header" toggle under Linked Page Metadata: replaces Patrick's CSS snippet (author large and bold, title large, rest small, metadata above the card text).
-- Card collapse: chevron on card hover, "Collapse card" in the card menu, "Collapse/Expand all cards" in the list menu. A collapsed card shows its first line; with the metadata header, its first two header fields.
-- Full card editor: "Open in full editor" in the card menu. Breadcrumb (board › list › swimlane), header pickers, styled metadata header, then a Live Preview editor.
+6.17.0:
+- Patrick's `kanban.css` and `kanban-buttons.css` snippets are built in (filtered: commented and superseded parts left out). He should turn those snippets off.
+- Redesigned button row: 18px buttons inset 4px into the card corners, priority as coloured flags everywhere, chevron under the flag on the first line, per-board "Show button row".
+- The full editor is now a workspace tab (card menu → tab next to the board; double-click on the button row's empty space → pane to the right). The modal is gone.
+- ZotFlow collection picker is a fuzzy search field.
+- Fixes: click-outside-to-create-card and picker dropdowns in popout windows.
+- Multi-select with Ctrl/Cmd-click; dragging a selected card moves the group.
+- Mobile: search button on phones (inline search bar), pickers only while editing, long press opens the card menu, long press and move drags.
 
 ## Ask Patrick to test in Obsidian
 
-- Links in the metadata header open notes and URLs.
-- The header toggle matches his old snippet (turn the snippet off first).
-- Collapse survives priority/date changes and a board reopen.
-- The full editor: typing, undo/redo, header pickers, Escape, and Relay editing of the same card.
+- With his snippets off, the board looks like before (lane titles, card radius/shadow, date picker).
+- Button row alignment, flags, chevron position; "Show button row" off on one board.
+- Card tab from the menu and from a double-click; typing, undo/redo, pickers; close and reopen Obsidian with the tab open.
+- New card by clicking outside, in a popout window.
+- Multi-select drag within a list, across lists and across swimlanes; undo.
+- Phone: search, long-press menu (delete a card), long-press drag, pickers only while editing.
 
 ## Known limits (not fixed)
 
