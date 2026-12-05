@@ -28,9 +28,13 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.20.0, 2026-12-05)
+## Current state (as of 6.21.0, 2026-12-05)
 
-6.16.0 to 6.20.0 are released. Patrick has looked at 6.19.0 in Obsidian (his feedback led to 6.20.0); 6.20.0 is **not yet confirmed**.
+6.16.0 to 6.21.0 are released. Patrick has looked at 6.20.0 in Obsidian (his feedback led to 6.21.0); 6.21.0 is **not yet confirmed**.
+
+6.21.0:
+- Double-click on a folded card opens the side pane without the card flashing open first. Cause: the first click starts editing, and editing a folded card showed everything until the double-click ended it. Now a mouse click on a folded card keeps the folded look for 400 ms (`KbFoldHoldMs`); typing ends that early. Single-click editing of a folded card therefore unfolds 400 ms after the click.
+- A heading on the first line of a folded card shows as plain bold text.
 
 6.20.0:
 - Corner buttons (open in pane, chevron) are squares in the top-right corner instead of a 20px column over the card's full height: 28px with the card's 8px radius without the button row, 20px with radius 6px on the first text line with it. Only the first text line (or the first metadata header row) makes room for them.
@@ -70,6 +74,8 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- Folded card: double-click opens the side pane with no flash (also on a folded metadata header card). Single click: caret at once, the card unfolds after 0.4 s or at the first key press; typing right away works.
+- Folded card whose first line is a pasted heading: plain bold text at card size, no `#`; unfolded or while editing it is a heading again.
 - Corner buttons: chevron and open-in-pane are squares in the top-right corner, icons centred; the radius matches the card corner (with the button row: smaller squares on the first text line).
 - Long card text: only the first line stops before the buttons; the second line runs to the right edge. Cursor and selection on the first line still right (the room is made by a float in the editor).
 - Metadata header card: the first header line stops before the buttons; folding keeps the whole header and hides the text; double-click on the header opens the side pane.

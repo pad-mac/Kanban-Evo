@@ -1779,6 +1779,61 @@ div.kanban-plugin__lane-title-count {
   margin-bottom: 0;
   padding-bottom: 0;
 }
+/* 6.21: a click that starts editing a folded card keeps the folded look for the
+   double-click window (.kb-fold-hold on the content wrapper, set by the card), so
+   a double-click opens the side pane without the card flashing open first. The
+   editor is already focused; with the metadata header it is clipped to zero
+   height rather than display: none, so it can take the focus. */
+.kanban-plugin__item.kb-is-collapsed .kb-fold-hold .kanban-plugin__item-live-editor .cm-content > :not(:first-child) {
+  display: none !important;
+}
+.kanban-plugin__item.kb-is-collapsed .kb-fold-hold .kanban-plugin__item-live-editor .cm-content > :first-child {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kanban-plugin__item.kb-is-collapsed .kb-fold-hold .kanban-plugin__item-live-editor-wrapper .kanban-plugin__item-metadata {
+  display: none;
+}
+.kanban-plugin__item.kb-is-collapsed .kb-fold-hold .kanban-plugin__item-title:has(> .kanban-plugin__meta-header) > .kanban-plugin__item-live-editor-wrapper {
+  max-height: 0;
+  overflow: clip;
+  margin: 0;
+  padding: 0;
+}
+.kanban-plugin__item.kb-is-collapsed .kb-fold-hold .kanban-plugin__item-title > .kanban-plugin__meta-header {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+/* 6.21: a heading on the first line of a folded card shows as plain bold text:
+   card font size and colour, no # marks, no fold arrow. Expanded or while
+   editing it is a heading again. */
+.kanban-plugin__item.kb-is-collapsed :is(.kanban-plugin__item-live-editor:not(.is-active), .kb-fold-hold .kanban-plugin__item-live-editor) .cm-content > .HyperMD-header:first-child {
+  font: inherit !important;
+  font-weight: var(--bold-weight, 700) !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+  text-transform: none !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+.kanban-plugin__item.kb-is-collapsed :is(.kanban-plugin__item-live-editor:not(.is-active), .kb-fold-hold .kanban-plugin__item-live-editor) .cm-content > .HyperMD-header:first-child :is(.cm-header, .cm-strong, .cm-em, a, span) {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  font-family: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+  text-transform: none !important;
+}
+.kanban-plugin__item.kb-is-collapsed :is(.kanban-plugin__item-live-editor:not(.is-active), .kb-fold-hold .kanban-plugin__item-live-editor) .cm-content > .HyperMD-header:first-child .cm-header:not(a, .cm-hmd-internal-link, .cm-link, .cm-url) {
+  color: inherit !important;
+}
+.kanban-plugin__item.kb-is-collapsed :is(.kanban-plugin__item-live-editor:not(.is-active), .kb-fold-hold .kanban-plugin__item-live-editor) .cm-content > .HyperMD-header:first-child :is(.cm-formatting-header, .cm-fold-indicator, .collapse-indicator) {
+  display: none !important;
+}
 
 
 /* =============================================================================
