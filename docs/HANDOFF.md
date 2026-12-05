@@ -28,9 +28,15 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.19.0, 2026-12-04)
+## Current state (as of 6.20.0, 2026-12-05)
 
-6.16.0 to 6.19.0 are released. Patrick has looked at 6.18.0 in Obsidian (his feedback led to 6.19.0); 6.19.0 is **not yet confirmed**.
+6.16.0 to 6.20.0 are released. Patrick has looked at 6.19.0 in Obsidian (his feedback led to 6.20.0); 6.20.0 is **not yet confirmed**.
+
+6.20.0:
+- Corner buttons (open in pane, chevron) are squares in the top-right corner instead of a 20px column over the card's full height: 28px with the card's 8px radius without the button row, 20px with radius 6px on the first text line with it. Only the first text line (or the first metadata header row) makes room for them.
+- Icons centred: the icon span was inline-block on a text baseline, which put the svg about 1px high. Corner buttons, lane header ⊕/⋯ (now 22px squares) and the swimlane + centre their icon with flex.
+- Folding a card with the metadata header folds after the header: all header fields stay, the text below is hidden.
+- Double-click on the metadata header opens the side pane. Cause: the drag hook cancels `pointerdown` there, which suppresses `mousedown`, and 6.19 detected the double-click on `mousedown`. Now `pointerdown` + `dblclick`.
 
 6.19.0:
 - Side pane really 450px: the split's children now all get explicit dimensions (a sibling without one grew by 1, not 50, so the pane took almost everything). On phones and tablets it opens as a tab.
@@ -64,13 +70,11 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
-- Double-click a card that is not being edited: a 450px pane opens on the right (with an existing split too); a second double-click on another card reuses it.
-- Single click still edits; right click on a card that is not being edited opens the card menu (flags, date range); right click while editing still gives the editor menu.
-- Long citekey link alone on a line: no empty line above it; cursor movement around links still right.
-- Card tab: no header bar; close the board, press "Open board": the card appears.
-- With the button row off: one-line and collapsed cards the same height, text centred, chevron highlight filling the right end.
-- Swimlane bar +: appears per column on hover, adds a card to that cell; count still visible.
-- Mobile without `kanban-fix.css`: no large top padding.
+- Corner buttons: chevron and open-in-pane are squares in the top-right corner, icons centred; the radius matches the card corner (with the button row: smaller squares on the first text line).
+- Long card text: only the first line stops before the buttons; the second line runs to the right edge. Cursor and selection on the first line still right (the room is made by a float in the editor).
+- Metadata header card: the first header line stops before the buttons; folding keeps the whole header and hides the text; double-click on the header opens the side pane.
+- Lane header ⊕ and ⋯, swimlane +: icons centred in their hover boxes.
+- From 6.19, still open: 450px pane on double-click and its reuse, right click menu, long citekey links, card tab "Open board", swimlane bar +, mobile padding without `kanban-fix.css`.
 - From 6.17/6.18, still open: settings carried over after the rename, popout click-outside, multi-select drags, phone long press.
 
 ## Known limits (not fixed)

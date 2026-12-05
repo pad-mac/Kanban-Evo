@@ -24,7 +24,7 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbImportEvoSettings` / `KbRetireEvo` — one-time move from the old plugin id `kanban-evo`
 - `KbReuseSplitLeaf` / `KbSizeSplitPane` — 450px card pane right of the board, reused
 - `KbCardTextKey` / `kbResolveId` — finding the card tab's card again after a reload
-- `KbMouseDown` / `KbContextMenu` — double-click and right-click on a card that is not being edited
+- `KbPointerDown` / `KbMouseDown` / `KbDblClick` / `KbContextMenu` — double-click and right-click on a card that is not being edited (edit state taken at `pointerdown`, the pane opened on `dblclick`, because the drag hook's cancelled `pointerdown` suppresses `mousedown`)
 - `KbMenuPriorityRow` — priority flags at the top of the card menu
 - `Card geometry (6.19)` (styles.css) — card padding, button row and side column sizes
 - `swimlane-knockout` — fade of collapsed column titles behind swimlane bars

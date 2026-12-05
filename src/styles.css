@@ -1729,8 +1729,9 @@ div.kanban-plugin__lane-title-count {
 }
 
 /* Kanban Vitro 6.16: card collapse ---------------------------------------------
-   A collapsed card shows its first line. With the metadata header it shows the
-   first two header fields instead. Editing a collapsed card shows everything. */
+   A collapsed card shows its first line. With the metadata header it folds after
+   the header: all header fields stay, the text below is hidden (6.20). Editing a
+   collapsed card shows everything. */
 .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle {
   align-items: center;
   gap: 2px;
@@ -1770,15 +1771,6 @@ div.kanban-plugin__lane-title-count {
 .kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-metadata-wrapper:not(.kanban-plugin__meta-header) {
   display: none;
 }
-.kanban-plugin__item.kb-is-collapsed .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(n+3) {
-  display: none;
-}
-.kanban-plugin__item.kb-is-collapsed .kanban-plugin__meta-header .kanban-plugin__meta-value-wrapper {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 0;
-}
 .kanban-plugin__item.kb-is-collapsed .kanban-plugin__item-title:has(> .kanban-plugin__meta-header):not(:has(.is-active)) > .kanban-plugin__item-live-editor-wrapper {
   display: none;
 }
@@ -1788,9 +1780,6 @@ div.kanban-plugin__lane-title-count {
   padding-bottom: 0;
 }
 
-.kanban-plugin__item.kb-is-collapsed .kanban-plugin__meta-header .kanban-plugin__meta-value {
-  white-space: nowrap;
-}
 
 /* =============================================================================
    Kanban Vitro 6.17 — Patrick's kanban.css / kanban-buttons.css snippets built in,
@@ -1837,7 +1826,7 @@ body .kanban-plugin__lane.will-prepend .kanban-plugin__lane-items::-webkit-scrol
 
 /* Cards */
 .kanban-plugin__item {
-  border-radius: 8px;
+  border-radius: var(--kb-card-radius, 8px);
   box-shadow: 0 .5px 2.5px rgba(0, 0, 0, .14);
 }
 .kanban-plugin__item-title-wrapper {
@@ -1927,16 +1916,15 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
      4px (card radius 8px − 4px), so the highlights are concentric with the card
      corners; 2px below it the text starts, and the same 21px is kept below the
      text, so a single line sits in the middle of the card;
-   - side column (open-in-pane + chevron): 20px buttons, 4px from the right edge;
-     without a button row they run from 4px below the top to 4px above the
-     bottom of a one-line card, i.e. they fill its rounded right end. */
+   - side buttons (open in pane + chevron): squares in the top-right corner,
+     over the card rather than in a column of their own (see "Side buttons"). */
 .kanban-plugin__item {
   --kb-inset: 4px;
   --kb-pad: 7px;
   --kb-btn: 15px;
   --kb-gap: 2px;
   --kb-line: 1.26rem; /* .cm-content: .9rem × 1.4 */
-  --kb-side: 20px;
+  --kb-card-radius: 8px;
 }
 .kanban-plugin__item .kanban-plugin__item-title-wrapper {
   padding-block: var(--kb-pad) !important;
@@ -1953,17 +1941,13 @@ body .kanban-plugin__markdown-preview-view ul.contains-task-list .contains-task-
   box-sizing: border-box;
   height: var(--kb-btn);
   min-height: var(--kb-btn);
-  /* top: 4px − (7px padding + 1px border); left: 4px − (8px + 1px);
-     right: across the side column (its width + 4px gap). */
-  margin: calc(var(--kb-inset) - var(--kb-pad) - 1px) calc(-1 * (var(--kb-side) + 4px)) var(--kb-gap) calc(var(--kb-inset) - 9px);
+  /* top: 4px − (7px padding + 1px border); left and right: 4px − (8px + 1px). */
+  margin: calc(var(--kb-inset) - var(--kb-pad) - 1px) calc(var(--kb-inset) - 9px) var(--kb-gap) calc(var(--kb-inset) - 9px);
   padding: 0;
   gap: 2px;
   border-radius: 4px;
   background: transparent;
   transition: background-color .12s ease;
-}
-.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-open-tab) .kanban-plugin__item-card-header {
-  margin-right: calc(-1 * (2 * var(--kb-side) + 2px + 4px));
 }
 /* The row is its own click target (pickers, double-click opens the pane):
    a light strip shows that while the card is hovered. */
@@ -2052,31 +2036,72 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-card-header
 .menu-item.kb-menu-flag-p2 .menu-item-icon { color: var(--color-orange, #d99032); }
 .menu-item.kb-menu-flag-p3 .menu-item-icon { color: #4e75ed; }
 
-/* Side column: [open in pane] [chevron]. */
+/* Side buttons (6.20): [open in pane] [chevron] -----------------------------------
+   Squares in the card's top-right corner, positioned over the card instead of
+   taking a column of their own: only the first line of text is shortened (a
+   one-line float at the start of the text); every line below runs full width.
+   - Without a button row: squares of one line + 8px, i.e. a one-line card's
+     height minus 4px above and below, 4px from the top and right edge. Corner
+     radius --kb-sq-radius (see below).
+   - With a button row: squares of one line, on the first text line, radius 4px
+     like the row's buttons. */
+.kanban-plugin__item .kanban-plugin__item-title-wrapper {
+  position: relative;
+  --kb-sq: calc(var(--kb-line) + 2 * (var(--kb-pad) + 1px - var(--kb-inset)));
+  --kb-sq-top: calc(var(--kb-inset) - 1px);
+  --kb-sq-radius: var(--kb-card-radius);
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-title > .kanban-plugin__item-card-header) {
+  --kb-sq: var(--kb-line);
+  --kb-sq-top: calc(var(--kb-inset) + var(--kb-btn) + var(--kb-gap) - 1px);
+  --kb-sq-radius: 6px; /* same shape as the corner square: 8px on 28px ≈ 6px on 20px */
+}
 .kanban-plugin__item .kanban-plugin__item-postfix-button-wrapper {
+  position: absolute;
+  top: var(--kb-sq-top);
+  right: calc(var(--kb-inset) - 1px);
+  z-index: 3;
   display: flex;
   flex-direction: row;
+  align-items: stretch;
   gap: 2px;
   width: auto;
-  min-width: var(--kb-side);
-  /* Top and bottom −4px: the 20px buttons reach 4px past the text line on both
-     sides without making the card taller. */
-  margin: calc(var(--kb-inset) - var(--kb-pad) - 1px) calc(var(--kb-inset) - 9px) calc(var(--kb-inset) - var(--kb-pad) - 1px) 4px;
+  min-width: 0;
+  height: var(--kb-sq);
+  margin: 0 !important;
   padding: 0 !important;
-  justify-content: flex-end;
-  align-self: flex-start;
 }
 .kanban-plugin__item .kanban-plugin__item-collapse-toggle,
 .kanban-plugin__item .kanban-plugin__item-open-tab {
   box-sizing: border-box;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--kb-sq);
+  height: var(--kb-sq);
+  min-width: 0;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 0;
+  border-radius: var(--kb-sq-radius);
+  color: var(--text-faint);
+}
+/* Icons exactly in the middle. The icon wrapper (.kanban-plugin__icon) is an
+   inline-block on a text baseline, which pushed the svg about 1.5px up. */
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle > .kanban-plugin__icon,
+.kanban-plugin__item .kanban-plugin__item-open-tab > .kanban-plugin__icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--kb-side);
-  height: calc(var(--kb-line) + 2 * (var(--kb-pad) + 1px - var(--kb-inset)));
-  padding: 0 !important;
-  border-radius: 4px;
-  color: var(--text-faint);
+  line-height: 0;
+}
+.kanban-plugin__item .kanban-plugin__item-collapse-toggle svg,
+.kanban-plugin__item .kanban-plugin__item-open-tab svg {
+  display: block;
+  flex: none;
+  margin: 0;
 }
 .kanban-plugin__item .kanban-plugin__item-collapse-toggle svg {
   width: 18px;
@@ -2087,13 +2112,6 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-card-header
   width: 15px;
   height: 15px;
   stroke-width: 2;
-}
-/* With a button row the side buttons sit on the first text line, under the flag. */
-.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-title > .kanban-plugin__item-card-header) > .kanban-plugin__item-postfix-button-wrapper {
-  margin-top: calc(var(--kb-btn) + var(--kb-gap) + var(--kb-inset) - var(--kb-pad) - 1px);
-}
-.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-title > .kanban-plugin__item-card-header) > .kanban-plugin__item-postfix-button-wrapper > a {
-  height: var(--kb-line);
 }
 .kanban-plugin__item .kanban-plugin__item-collapse-toggle:hover,
 .kanban-plugin__item .kanban-plugin__item-open-tab:hover {
@@ -2107,6 +2125,29 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-card-header
 body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-open-tab,
 .is-mobile .kanban-plugin__item:has(.kanban-plugin__item-live-editor.is-active) .kanban-plugin__item-open-tab {
   opacity: 1;
+}
+/* Room for the squares on the first line only: a float as wide as the squares
+   (+ 4px to the text), one line high, at the start of the text. A collapsed
+   card's first line (overflow hidden) ends its ellipsis before it. */
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle) {
+  --kb-reserve: calc(var(--kb-sq) + 2 * var(--kb-inset) - 9px);
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle.kb-has-open-tab) {
+  --kb-reserve: calc(2 * var(--kb-sq) + 2px + 2 * var(--kb-inset) - 9px);
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle) > .kanban-plugin__item-title:not(:has(> .kanban-plugin__meta-header)) .kanban-plugin__item-live-editor .cm-content::before {
+  content: "";
+  float: right;
+  width: var(--kb-reserve);
+  height: var(--kb-line);
+  pointer-events: none;
+}
+/* With the metadata header the squares sit next to its first field. */
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle) .kanban-plugin__meta-header .kanban-plugin__meta-row:first-child > td:last-child {
+  padding-right: var(--kb-reserve);
+}
+.kanban-plugin__item .kanban-plugin__item-metadata-wrapper.kanban-plugin__meta-header {
+  margin-top: 0;
 }
 
 /* Mobile: no hover. Empty pickers and the chevron appear while the card is being
@@ -2427,9 +2468,33 @@ a.kanban-plugin__full-editor-board:hover {
 }
 .kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-add-button-wrapper > .kanban-plugin__lane-settings-button,
 .kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-settings-button-wrapper > .kanban-plugin__lane-settings-button {
-  padding: 4px !important;
+  box-sizing: border-box;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 !important;
   margin: 0 !important;
+  line-height: 0;
   border-radius: 4px;
+}
+/* 6.20: icons exactly in the middle of their square (no text baseline). */
+.kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-settings-button > .kanban-plugin__icon,
+.kanban-plugin__swimlane-add-button > .kanban-plugin__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-settings-button svg,
+.kanban-plugin__swimlane-add-button svg {
+  display: block;
+  flex: none;
+  margin: 0;
 }
 .kanban-plugin .kanban-plugin__lane-header-wrapper .kanban-plugin__lane-add-button-wrapper {
   margin-inline-end: -2px;
