@@ -352,8 +352,9 @@
   width: auto !important;
   min-width: 0;
   max-width: min(470px, 52vw);
-  height: 30px;
-  padding: 0 4px 0 0 !important;
+  /* 3px all round: the input's 2px focus ring fits inside overflow: hidden. */
+  height: 34px;
+  padding: 3px 4px 3px 3px !important;
   margin: 0 !important;
   display: flex !important;
   flex-direction: row;
@@ -381,6 +382,11 @@
   margin: 0;
   padding-block: 3px;
   font-size: var(--font-ui-small);
+}
+.kanban-plugin__search-wrapper .kanban-plugin__filter-input:focus,
+.kanban-plugin__search-wrapper .kanban-plugin__filter-input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus) !important;
 }
 .kanban-plugin__search-due-button,
 .kanban-plugin__search-priority-trigger,
@@ -1079,6 +1085,31 @@ div.kanban-plugin__lane-title-count {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  /* Click to rename: same box as the input that replaces it, so nothing jumps. */
+  height: 26px;
+  line-height: 26px;
+  padding: 0 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-s, 4px);
+  cursor: text;
+  transition: background-color 120ms ease;
+}
+.kanban-plugin__swimlane-manager-name:hover {
+  background: var(--background-modifier-hover);
+}
+.kanban-plugin__swimlane-manager-row input.kanban-plugin__swimlane-manager-rename {
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 26px;
+  margin: 0 0 0 -6px;
+  padding: 0 5px;
+  font-size: inherit;
+  border-radius: var(--radius-s, 4px);
+}
+.kanban-plugin__swimlane-manager-row input.kanban-plugin__swimlane-manager-rename.is-invalid {
+  border-color: var(--text-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-error) 30%, transparent);
 }
 .kanban-plugin__swimlane-manager-order {
   display: flex;
@@ -2290,7 +2321,7 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-open-tab,
 .kanban-plugin__search-inline .kanban-plugin__search-wrapper {
   max-width: none !important;
   width: 100% !important;
-  height: 36px;
+  height: 40px;
   gap: 6px;
   animation: none;
 }
@@ -2699,3 +2730,845 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban-vitro-card"] > .v
   width: 18px;
   height: 18px;
 }
+
+/* Date row (6.22) -----------------------------------------------------------------
+   Start, end and deadline under the text: 15px bars (--kb-btn), 4px from the
+   card's bottom and side edges, radius 4px like the button row.
+   - Without the button row the card grows by half a one-line card
+     (36.16px → 54.24px): 7.08px gap, 15px row, 4px to the edge.
+   - With the button row the row sits in the 21px already kept below the text
+     (2px gap, 15px, 4px), mirroring the button row; the card keeps its height.
+   Start and end have no icon; the deadline is red with the target icon, solid
+   red once it has passed (unchecked cards only). */
+.kanban-plugin__item .kanban-plugin__item-date-row {
+  order: 3;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--kb-btn);
+  min-width: 0;
+  margin: calc(2 * (var(--kb-pad) + 1px) + var(--kb-line) / 2 - var(--kb-btn) - var(--kb-inset)) calc(var(--kb-inset) - 9px) calc(var(--kb-inset) - var(--kb-pad) - 1px);
+  overflow: hidden;
+}
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-title > .kanban-plugin__item-card-header) .kanban-plugin__item-date-row {
+  margin-top: var(--kb-gap);
+  margin-bottom: calc(-1 * (var(--kb-btn) + var(--kb-gap)));
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: var(--kb-btn, 15px);
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--background-modifier-hover) 70%, transparent);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: var(--kb-btn, 15px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease, color .12s ease;
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill-sep {
+  flex: none;
+  width: 5px;
+  height: 1px;
+  margin: 0 1px;
+  background: var(--text-faint);
+  opacity: .7;
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-deadline {
+  margin-left: auto;
+  padding: 0 4px 0 3px;
+  color: var(--color-red, #e05252);
+  background: color-mix(in srgb, var(--color-red, #e05252) 13%, transparent);
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-deadline:hover {
+  background: color-mix(in srgb, var(--color-red, #e05252) 22%, transparent);
+  color: var(--color-red, #e05252);
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-deadline.is-today {
+  background: color-mix(in srgb, var(--color-red, #e05252) 24%, transparent);
+  font-weight: 600;
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-deadline.is-over {
+  color: #fff;
+  background: var(--color-red, #e05252);
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-deadline.is-over:hover {
+  background: color-mix(in srgb, var(--color-red, #e05252) 85%, #000);
+}
+.kanban-plugin__date-pill svg.kb-deadline-svg {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+/* Card button row: deadline button next to the date range button. */
+.kanban-plugin__item-card-header .kanban-plugin__item-deadline-bubble {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kb-btn, 15px);
+  height: var(--kb-btn, 15px);
+  min-width: var(--kb-btn, 15px);
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease, color .12s ease, opacity .12s ease;
+}
+.kanban-plugin__item-card-header .kanban-plugin__item-deadline-bubble:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.kanban-plugin__item-card-header .kanban-plugin__item-deadline-bubble.has-value {
+  color: var(--color-red, #e05252);
+}
+.kanban-plugin__icon.kanban-plugin__deadline-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.kanban-plugin__deadline-icon svg.kb-deadline-svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+/* Built-in Gantt (6.22) -------------------------------------------------------------
+   Adapted from pad-mac/Obsidian-Gantt-Evo v43. The pane sits below the board inside the
+   same tab: .workspace-leaf-content becomes a column (board, 5px divider, pane). Class
+   names use kbg- so the stand-alone plugin's stylesheet cannot reach in.
+   --kbg-lw is the task list width; every x position is calc(var(--kbg-lw) + Npx), so
+   resizing the list moves the chart without a re-render. */
+.workspace-leaf-content.kb-gantt-open {
+  display: flex !important;
+  flex-direction: column;
+}
+.workspace-leaf-content.kb-gantt-open > .view-content {
+  flex: 1 1 0;
+  height: auto !important;
+  min-height: 80px;
+}
+.kb-gantt-divider {
+  position: relative;
+  flex: 0 0 auto;
+  height: 5px;
+  cursor: row-resize;
+  touch-action: none;
+  background: transparent;
+}
+.kb-gantt-divider::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 1px;
+  background: var(--background-modifier-border);
+  transition: background-color .15s ease, height .15s ease, top .15s ease;
+}
+.kb-gantt-divider:hover::after,
+.kb-gantt-divider.is-dragging::after {
+  top: 1px;
+  height: 3px;
+  background: var(--interactive-accent);
+}
+.kb-gantt-pane {
+  --kbg-border: var(--background-modifier-border, rgba(127,127,127,.22));
+  --kbg-row: color-mix(in srgb, #7f7f7f 4.5%, var(--background-primary));
+  --kbg-hover: color-mix(in srgb, var(--text-normal) 9%, var(--background-primary));
+  --kbg-weekend: rgba(127,127,127,.055);
+  --kbg-future: var(--interactive-accent);
+  --kbg-active: var(--color-blue, #4b8fea);
+  --kbg-overdue: var(--color-red, #d65c5c);
+  --kbg-done: var(--color-green, #58a66d);
+  --kbg-bar-text: var(--text-normal);
+  --kbg-deadline: var(--color-red, #e05252);
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+}
+
+/* Toolbar */
+.kb-gantt-pane .kbg-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px 6px 50px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.kb-gantt-pane .kbg-toolbar::-webkit-scrollbar { display: none; }
+.kb-gantt-pane .kbg-zoom {
+  display: flex;
+  gap: 2px;
+}
+.kb-gantt-pane .kbg-button,
+.kb-gantt-pane .kbg-icon-button {
+  appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0 !important;
+  border-radius: 6px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease, color .12s ease;
+}
+.kb-gantt-pane .kbg-button:hover,
+.kb-gantt-pane .kbg-icon-button:hover {
+  background: var(--kbg-hover) !important;
+  color: var(--text-normal);
+}
+.kb-gantt-pane .kbg-button.is-active,
+.kb-gantt-pane .kbg-icon-button.is-active {
+  background: color-mix(in srgb, var(--interactive-accent) 16%, var(--background-primary)) !important;
+  color: var(--interactive-accent);
+}
+.kb-gantt-pane .kbg-icon-button .svg-icon,
+.kb-gantt-pane .kbg-icon-button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.kb-gantt-pane .kbg-control {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--kbg-border);
+}
+.kb-gantt-pane .kbg-control + .kbg-icon-button {
+  margin-left: 4px;
+}
+.kb-gantt-pane .kbg-control-label {
+  color: var(--text-faint);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+.kb-gantt-pane .kbg-toolbar-spacer { flex: 1 1 auto; }
+.kb-gantt-pane .kbg-picker {
+  appearance: none;
+  box-sizing: border-box;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 7px 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--kbg-border) !important;
+  border-radius: 6px;
+  background: var(--background-primary) !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+  font-size: 11px;
+  line-height: 1;
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease;
+}
+.kb-gantt-pane .kbg-picker:hover,
+.kb-gantt-pane .kbg-picker.is-open {
+  background: var(--kbg-hover) !important;
+}
+.kb-gantt-pane .kbg-group-picker { width: 112px; }
+.kb-gantt-pane .kbg-color-picker { width: 104px; }
+.kb-gantt-pane .kbg-picker-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.kb-gantt-pane .kbg-picker-chevron {
+  flex: none;
+  display: flex;
+  color: var(--text-muted);
+  transition: transform .12s ease;
+}
+.kb-gantt-pane .kbg-picker-chevron svg { display: block; width: 13px; height: 13px; }
+.kb-gantt-pane .kbg-picker.is-open .kbg-picker-chevron { transform: rotate(180deg); }
+.kbg-picker-popup {
+  position: fixed;
+  z-index: var(--layer-menu, 65);
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-small, 13px);
+}
+.kbg-picker-option {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 0 !important;
+  border-radius: 4px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-normal) !important;
+  font: inherit;
+  white-space: nowrap;
+  cursor: var(--cursor, pointer);
+}
+.kbg-picker-option:hover { background: var(--background-modifier-hover) !important; }
+.kbg-picker-option.is-selected { background: color-mix(in srgb, var(--interactive-accent) 14%, transparent) !important; }
+.kbg-picker-check { display: flex; color: var(--interactive-accent); }
+.kbg-picker-check svg { display: block; width: 14px; height: 14px; }
+
+/* Chart */
+.kb-gantt-pane .kbg-chart-host {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--kbg-border);
+}
+.kb-gantt-pane .kbg-controls-slot {
+  position: absolute;
+  z-index: 35;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.kb-gantt-pane .kbg-toolbar ~ .kbg-chart-host .kbg-controls-slot,
+.kb-gantt-pane .kbg-chart-host .kbg-controls-slot {
+  top: 0;
+}
+.kb-gantt-pane .kbg-controls-toggle {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0 !important;
+  border-radius: 6px;
+  background: var(--background-primary) !important;
+  box-shadow: none !important;
+  color: var(--text-muted);
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease, color .12s ease;
+}
+.kb-gantt-pane .kbg-controls-toggle:hover { background: var(--kbg-hover) !important; color: var(--text-normal); }
+.kb-gantt-pane .kbg-controls-toggle.is-open { color: var(--interactive-accent); }
+.kb-gantt-pane .kbg-controls-toggle svg { display: block; width: 16px; height: 16px; }
+/* With the toolbar shown, the toggle sits in the toolbar's left end instead. */
+.kb-gantt-pane:has(> .kbg-toolbar) > .kbg-chart-host > .kbg-controls-slot {
+  top: -41px;
+  height: 40px;
+}
+.kb-gantt-pane .kbg-chart-host { overflow: visible; }
+.kb-gantt-pane .kbg-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.kb-gantt-pane .kbg-canvas {
+  position: relative;
+  min-width: 100%;
+}
+.kb-gantt-pane .kbg-header {
+  position: sticky;
+  top: 0;
+  z-index: 22;
+  display: flex;
+  height: 52px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--kbg-border);
+  background: var(--background-primary);
+}
+.kb-gantt-pane .kbg-corner {
+  position: sticky;
+  left: 0;
+  z-index: 24;
+  flex: 0 0 var(--kbg-lw);
+  width: var(--kbg-lw);
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 10px 8px 44px;
+  border-right: 1px solid var(--kbg-border);
+  background: var(--background-primary);
+}
+.kb-gantt-pane .kbg-corner-title {
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kb-gantt-pane .kbg-axis {
+  position: relative;
+  flex: none;
+  height: 100%;
+  overflow: hidden;
+}
+.kb-gantt-pane .kbg-month-label {
+  position: absolute;
+  top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kb-gantt-pane .kbg-axis-tick {
+  position: absolute;
+  top: 25px;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid var(--kbg-border);
+}
+.kb-gantt-pane .kbg-axis-tick-label {
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Month view: a clear line where a month ends, through the axis and the chart. */
+.kb-gantt-pane .kbg-month-sep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+.kb-gantt-pane .kbg-month-sep-body {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  border-left: 1px solid color-mix(in srgb, var(--text-muted) 40%, transparent);
+  pointer-events: none;
+}
+.kb-gantt-pane .kbg-weekend {
+  position: absolute;
+  z-index: 0;
+  background: var(--kbg-weekend);
+  pointer-events: none;
+}
+.kb-gantt-pane .kbg-today-line {
+  position: absolute;
+  z-index: 5;
+  width: 1px;
+  margin-left: -.5px;
+  background: var(--color-red, #d65c5c);
+  opacity: .78;
+  pointer-events: none;
+}
+.kb-gantt-pane .kbg-today-line::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: inherit;
+}
+.kb-gantt-pane .kbg-row {
+  position: absolute;
+  left: 0;
+  box-sizing: border-box;
+  border-bottom: 1px solid color-mix(in srgb, var(--kbg-border) 70%, transparent);
+}
+.kb-gantt-pane .kbg-row.is-alt { background: color-mix(in srgb, #7f7f7f 4.5%, transparent); }
+.kb-gantt-pane .kbg-lane-row {
+  position: absolute;
+  left: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  border-top: 1px solid var(--kbg-border);
+  border-bottom: 1px solid var(--kbg-border);
+  background: color-mix(in srgb, var(--background-secondary) 82%, var(--background-primary));
+}
+.kb-gantt-pane .kbg-lane-title {
+  position: sticky;
+  left: 0;
+  z-index: 16;
+  box-sizing: border-box;
+  height: 100%;
+  max-width: min(420px, 70vw);
+  margin: 0;
+  padding: 0 10px 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease;
+}
+.kb-gantt-pane .kbg-lane-title:hover { background: var(--background-modifier-hover) !important; }
+.kb-gantt-pane .kbg-lane-chevron { display: flex; color: var(--text-muted); }
+.kb-gantt-pane .kbg-lane-chevron svg { display: block; width: 13px; height: 13px; }
+.kb-gantt-pane .kbg-lane-name { overflow: hidden; text-overflow: ellipsis; }
+.kb-gantt-pane .kbg-lane-count { color: var(--text-faint); font-size: 10px; font-weight: 500; }
+
+/* Task list: priority flag in front, the name fades out instead of clipping; on hover
+   the fade moves to end before the jump buttons (start: locate, deadline: target). */
+.kb-gantt-pane .kbg-name-cell {
+  position: sticky;
+  left: 0;
+  z-index: 12;
+  box-sizing: border-box;
+  width: var(--kbg-lw);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  border-right: 1px solid var(--kbg-border);
+  background: var(--background-primary);
+  font-size: 12px;
+}
+.kb-gantt-pane .kbg-row.is-alt .kbg-name-cell { background: var(--kbg-row); }
+.kb-gantt-pane .kbg-name-cell .kbg-flag { flex: none; }
+.kb-gantt-pane .kbg-name-cell .kbg-flag.is-none { visibility: hidden; }
+.kb-gantt-pane .kbg-name-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  margin-right: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  transition: margin-right .14s ease;
+}
+.kb-gantt-pane .kbg-row.is-checked .kbg-name-content { color: var(--text-muted); }
+.kb-gantt-pane .kbg-name-cell.has-buttons:hover .kbg-name-content,
+.kb-gantt-pane .kbg-name-cell.has-buttons:focus-within .kbg-name-content {
+  margin-right: var(--kbg-buttons, 28px);
+}
+.kb-gantt-pane .kbg-name-buttons {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .14s ease;
+}
+.kb-gantt-pane .kbg-name-cell:hover .kbg-name-buttons,
+.kb-gantt-pane .kbg-name-cell:focus-within .kbg-name-buttons {
+  opacity: 1;
+  pointer-events: auto;
+}
+.kb-gantt-pane .kbg-jump {
+  appearance: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0 !important;
+  border-radius: 6px;
+  /* Solid colours: the hover highlight must not let the name show through. */
+  background: var(--background-primary) !important;
+  box-shadow: none !important;
+  color: var(--text-muted);
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease, color .12s ease;
+}
+.kb-gantt-pane .kbg-row.is-alt .kbg-jump { background: var(--kbg-row) !important; }
+.kb-gantt-pane .kbg-jump:hover,
+.kb-gantt-pane .kbg-row.is-alt .kbg-jump:hover {
+  background: var(--kbg-hover) !important;
+  color: var(--text-normal);
+}
+.kb-gantt-pane .kbg-row .kbg-jump.is-deadline,
+.kb-gantt-pane .kbg-row .kbg-jump.is-deadline:hover { color: var(--kbg-deadline); }
+.kb-gantt-pane .kbg-jump svg { display: block; flex: none; }
+.kb-gantt-pane .kbg-resize {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--kbg-lw) - 3px);
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.kb-gantt-pane .kbg-resize::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+  background: var(--interactive-accent);
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+.kb-gantt-pane .kbg-resize:hover::after,
+.kb-gantt-pane .kbg-resize.is-dragging::after { opacity: 1; }
+
+/* Inline Markdown in names and bars */
+.kb-gantt-pane .kbg-inline-markdown {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.kb-gantt-pane .kbg-inline-markdown > *,
+.kb-gantt-pane .kbg-inline-markdown .kbg-inline-p {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+.kb-gantt-pane .kbg-inline-markdown code { font-size: .92em; padding: 0 2px; }
+
+/* Bars */
+.kb-gantt-pane .kbg-bar {
+  position: absolute;
+  top: 6px;
+  z-index: 8;
+  box-sizing: border-box;
+  height: 26px;
+  min-width: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 7px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.16);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transition: filter .12s ease, box-shadow .12s ease;
+}
+.kb-gantt-pane .kbg-bar:hover { z-index: 15; filter: brightness(1.05); box-shadow: 0 2px 7px rgba(0,0,0,.22); }
+.kb-gantt-pane .kbg-bar.is-dragging { z-index: 25; cursor: grabbing; opacity: .88; transition: none; }
+.kb-gantt-pane .kbg-bar-future,
+.kb-gantt-pane .kbg-bar-neutral { background: color-mix(in srgb, var(--kbg-future) 25%, var(--background-secondary)); color: var(--kbg-bar-text); }
+.kb-gantt-pane .kbg-bar-active { background: color-mix(in srgb, var(--kbg-active) 78%, var(--background-primary)); color: var(--kbg-bar-text); }
+.kb-gantt-pane .kbg-bar-overdue { background: color-mix(in srgb, var(--kbg-overdue) 78%, var(--background-primary)); color: var(--kbg-bar-text); }
+.kb-gantt-pane .kbg-bar-done { background: color-mix(in srgb, var(--kbg-done) 70%, var(--background-primary)); color: var(--kbg-bar-text); opacity: .78; }
+.kb-gantt-pane .kbg-bar.kbg-bar-custom-color { background: color-mix(in srgb, var(--kbg-bar-custom) 30%, var(--background-secondary)) !important; }
+.kb-gantt-pane .kbg-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 7px;
+  cursor: ew-resize;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.kb-gantt-pane .kbg-bar:hover .kbg-handle { opacity: 1; }
+.kb-gantt-pane .kbg-handle-start { left: -2px; }
+.kb-gantt-pane .kbg-handle-end { right: -2px; }
+.kb-gantt-pane .kbg-handle::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 2px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(255,255,255,.7);
+}
+.kb-gantt-pane .kbg-bar-label {
+  position: absolute;
+  inset: 0 7px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1.2;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+}
+.kb-gantt-pane .kbg-bar-label:not(.kbg-bar-label-outside) {
+  color: var(--kbg-bar-text);
+  --link-color: var(--kbg-bar-text);
+  --link-external-color: var(--kbg-bar-text);
+  --tag-color: var(--kbg-bar-text);
+}
+.kb-gantt-pane .kbg-bar-label.kbg-bar-label-outside {
+  left: calc(100% + 6px);
+  right: auto;
+  width: var(--kbg-short-label-width, 220px);
+  max-width: var(--kbg-short-label-width, 220px);
+  color: var(--text-normal);
+}
+.kb-gantt-pane .kbg-bar.is-past-deadline {
+  box-shadow: 0 1px 4px rgba(0,0,0,.16), inset 0 0 0 1px var(--kbg-deadline);
+}
+.kb-gantt-pane .kbg-done-badge {
+  position: absolute;
+  z-index: 9;
+  left: 1px;
+  top: -7px;
+  width: 17px;
+  height: 17px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--background-primary);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-green, #58a66d) 78%, var(--background-primary));
+  color: var(--text-on-accent);
+  transform: rotate(-9deg);
+  pointer-events: none;
+}
+.kb-gantt-pane .kbg-done-badge svg { display: block; width: 10px; height: 10px; stroke-width: 3; }
+.kb-gantt-pane .kbg-bar.kbg-label-outside .kbg-done-badge { left: calc(100% + 1px); top: -5px; }
+
+/* Deadline marker: the target on the deadline day, draggable. */
+.kb-gantt-pane .kbg-deadline {
+  position: absolute;
+  top: 10px;
+  z-index: 16; /* above a hovered bar (15): a deadline on the bar's last day stays draggable */
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--background-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--kbg-deadline) 35%, transparent);
+  color: var(--kbg-deadline);
+  cursor: ew-resize;
+  touch-action: none;
+  transition: box-shadow .12s ease;
+}
+.kb-gantt-pane .kbg-deadline:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--kbg-deadline) 45%, transparent); }
+.kb-gantt-pane .kbg-deadline.is-over { background: var(--kbg-deadline); color: #fff; }
+.kb-gantt-pane .kbg-deadline.is-dragging { z-index: 26; transition: none; }
+.kb-gantt-pane .kbg-deadline svg { display: block; flex: none; }
+
+/* Empty state */
+.kb-gantt-pane .kbg-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+}
+.kb-gantt-pane .kbg-empty-icon { color: var(--text-faint); }
+.kb-gantt-pane .kbg-empty-icon svg { width: 32px; height: 32px; }
+.kb-gantt-pane .kbg-empty-title { font-size: 13px; font-weight: 600; }
+.kb-gantt-pane .kbg-empty-sub { max-width: 320px; color: var(--text-muted); font-size: 12px; }
+
+/* Tooltip */
+.kbg-tooltip {
+  position: fixed;
+  z-index: var(--layer-tooltip, 70);
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 6px 9px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+  font-size: 11px;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 80ms ease;
+}
+.kbg-tooltip.is-visible { opacity: 1; }
+.kbg-tooltip-dates { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.kbg-tooltip-deadline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-red, #e05252);
+  font-variant-numeric: tabular-nums;
+}
+.kbg-tooltip-deadline svg { display: block; }
+.kbg-tooltip-hint { margin-top: 2px; color: var(--text-faint); font-size: 10px; }
+
+/* Board: the card a double-click in the Gantt points to. */
+.kanban-plugin__item.kb-gantt-flash {
+  animation: kb-gantt-flash 1.5s ease-out;
+}
+@keyframes kb-gantt-flash {
+  0%, 30% { box-shadow: 0 0 0 2px var(--interactive-accent); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+.kb-gantt-pane.kbg-names-hidden .kbg-corner { padding: 0; }
+.kb-gantt-pane.kbg-names-hidden .kbg-controls-slot { width: var(--kbg-lw); }

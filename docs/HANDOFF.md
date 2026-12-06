@@ -28,9 +28,17 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.21.0, 2026-12-05)
+## Current state (as of 6.22.0, 2026-12-06)
 
-6.16.0 to 6.21.0 are released. Patrick has looked at 6.20.0 in Obsidian (his feedback led to 6.21.0); 6.21.0 is **not yet confirmed**.
+6.16.0 to 6.22.0 are released. Patrick has looked at 6.20.0 in Obsidian; 6.21.0 and 6.22.0 are **not yet confirmed**.
+
+6.22.0:
+- Built-in Gantt below the board (toolbar button), adapted from Obsidian-Gantt-Evo v43; see AGENTS.md. Its changes against v43: deadline markers and a jump-to-deadline button (target icon), jump-to-start icon `locate` (one ring), month zoom with day numbers only and month-end lines, flags in front of names, faded names that end before the hover buttons, solid hover backgrounds, resizable task list. The changes were not pushed to the Gantt repo.
+- Deadline: `[deadline::YYYY-MM-DD]`, card menu "Add deadline", a deadline button in the button row.
+- Date row under the card text: start, end, deadline (red, target icon).
+- Links from a board open in a new tab. Unverified in Obsidian for links inside card editors: that relies on overriding the editor's `triggerClickableToken`, which Obsidian does not document.
+- Swimlanes popover: click a name to rename it.
+- Search box focus ring no longer clipped.
 
 6.21.0:
 - Double-click on a folded card opens the side pane without the card flashing open first. Cause: the first click starts editing, and editing a folded card showed everything until the double-click ended it. Now a mouse click on a folded card keeps the folded look for 400 ms (`KbFoldHoldMs`); typing ends that early. Single-click editing of a folded card therefore unfolds 400 ms after the click.
@@ -74,12 +82,18 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
-- Folded card: double-click opens the side pane with no flash (also on a folded metadata header card). Single click: caret at once, the card unfolds after 0.4 s or at the first key press; typing right away works.
-- Folded card whose first line is a pasted heading: plain bold text at card size, no `#`; unfolded or while editing it is a heading again.
-- Corner buttons: chevron and open-in-pane are squares in the top-right corner, icons centred; the radius matches the card corner (with the button row: smaller squares on the first text line).
-- Long card text: only the first line stops before the buttons; the second line runs to the right edge. Cursor and selection on the first line still right (the room is made by a float in the editor).
-- Metadata header card: the first header line stops before the buttons; folding keeps the whole header and hides the text; double-click on the header opens the side pane.
-- Lane header ⊕ and ⋯, swimlane +: icons centred in their hover boxes.
+- Gantt: toolbar button opens it below the board in the same tab; drag the divider; drag bars, their ends and deadline targets (undo with Ctrl/Cmd+Z); D/W/M/Q, grouping, colour, task list and checked toggles; resize the task list; hover a long name (fade before the two buttons, both buttons jump); double-click a bar to find the card; the pane stays per board after reopening.
+- Links in cards (editing and not editing) and in the metadata header open in a new tab; Ctrl/Cmd-click still splits.
+- Deadline from the card menu and the button row; the date row's height without and with the button row; clicking a date pill opens the right picker.
+- Swimlanes popover rename; search box focus ring.
+- From 6.21, still open:
+  - Folded card: double-click opens the side pane with no flash (also on a folded metadata header card). Single click: caret at once, the card unfolds after 0.4 s or at the first key press; typing right away works.
+  - Folded card whose first line is a pasted heading: plain bold text at card size, no `#`; unfolded or while editing it is a heading again.
+- From 6.20, still open:
+  - Corner buttons: chevron and open-in-pane are squares in the top-right corner, icons centred; the radius matches the card corner (with the button row: smaller squares on the first text line).
+  - Long card text: only the first line stops before the buttons; the second line runs to the right edge. Cursor and selection on the first line still right (the room is made by a float in the editor).
+  - Metadata header card: the first header line stops before the buttons; folding keeps the whole header and hides the text; double-click on the header opens the side pane.
+  - Lane header ⊕ and ⋯, swimlane +: icons centred in their hover boxes.
 - From 6.19, still open: 450px pane on double-click and its reuse, right click menu, long citekey links, card tab "Open board", swimlane bar +, mobile padding without `kanban-fix.css`.
 - From 6.17/6.18, still open: settings carried over after the rename, popout click-outside, multi-select drags, phone long press.
 

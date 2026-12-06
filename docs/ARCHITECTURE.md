@@ -14,6 +14,11 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `Delete swimlane` — swimlane deletion/migration
 - `assignee::` — assignment metadata projection
 - `start::` / `due::` — date metadata projection
+- `deadline::` / `KbExtractDeadline` / `KbSetDeadlineText` / `KbOpenCardDeadline` — deadline metadata, menu item and picker
+- `KbDateRow` / `KbDeadlineBubble` / `Date row (6.22)` (styles.css) — start, end and deadline under the card text; deadline button in the button row
+- `KbGantt` / `Built-in Gantt (6.22)` — the Gantt pane below the board (class `KbGantt`, view methods `kbGanttToggle` / `kbGanttSync`, styles under `.kb-gantt-pane`, class names `kbg-`)
+- `KbSwimRenameInline` — click a name in the Swimlanes popover to rename it
+- `KbLinkPane` / `triggerClickableToken` — links opened from a board go to a new tab
 - `#P1` / `#P2` / `#P3` — priority parsing/projection
 - `KbAddCardToCell` / `swimlane-segment` — + on a swimlane bar, per column
 - `Due before` — search date filtering

@@ -5755,8 +5755,9 @@ var { compare: uN } = new Intl.Collator(void 0, { usage: "sort", sensitivity: "b
 var hs = require("obsidian"), cN = /\u00A0/g;
 function Km(e) { let r = e.replace(cN, " ").normalize("NFC").split(/\|(.*)/), n = r[0].split(/#(.*)/); return { root: n[0], subpath: n[1] ? "#" + n[1] : "", alias: r[1] || "" }; }
 function VS(e) { e.querySelectorAll(".task-list-item-checkbox").forEach((r, n) => { r.dataset.checkboxIndex = n.toString(); }); }
+function KbLinkPane(t, m) { return m && m !== !0 ? m : String(t || "").startsWith("#") ? m : "tab"; }
 function $S(e) { let { contentEl: t, app: r } = e, n = a => { let o = a.getAttr("data-href") || a.getAttr("href"); return o ? { href: o, displayText: a.getText().trim() } : null; }, i = (a, o) => { if (a.button !== 0 && a.button !== 1)
-    return; let s = n(o); s && (a.preventDefault(), r.workspace.openLinkText(s.href, e.file.path, hs.Keymap.isModEvent(a))); }; t.on("click", "a.internal-link", i), t.on("auxclick", "a.internal-link", i), t.on("dragstart", "a.internal-link", a => { a.preventDefault(); }), t.on("contextmenu", "a.internal-link", (a, o) => { let s = n(o); if (!s)
+    return; let s = n(o); if (!s) return; a.preventDefault(); let m = hs.Keymap.isModEvent(a); r.workspace.openLinkText(s.href, e.file.path, KbLinkPane(s.href, m)); }; t.on("click", "a.internal-link", i), t.on("auxclick", "a.internal-link", i), t.on("dragstart", "a.internal-link", a => { a.preventDefault(); }), t.on("contextmenu", "a.internal-link", (a, o) => { let s = n(o); if (!s)
     return; let u = new hs.Menu; u.addSections(["title", "open", "action", "view", "info", "", "danger"]), r.workspace.handleLinkContextMenu(u, s.href, e.file.path), u.showAtMouseEvent(a); }), t.on("mouseover", "a.internal-link", (a, o) => { let s = n(o); s && r.workspace.trigger("hover-link", { event: a, source: "preview", hoverParent: e, targetEl: o, linktext: s.href, sourcePath: e.file.path }); }), t.on("click", "a.external-link", (a, o) => { let s = n(o); if (!s || (a.preventDefault(), !s.href || s.href.contains(" ")))
     return; try {
     new URL(s.href);
@@ -5928,7 +5929,7 @@ function KbManagedCategoryToken(e, t) { let r = KbFirstLineParts(t).line; for (l
         return n; return null; }
 function KbGetAssignee(e) { let t = String(e && e.data ? e.data.titleRaw : e || ""), r = KbFirstLineParts(t).line.match(/(?:^|\s)\[assignee::\s*([^\]]+?)\s*\](?=\s|$)/i); return r ? r[1].trim() : null; }
 function KbAssigneeInitials(e) { let t = String(e || "").trim().split(/\s+/).filter(Boolean).slice(0, 2); return t.map(r => Array.from(r)[0] || "").join("").toUpperCase(); }
-function KbStripManagedCardText(e, t) { let r = KbFirstLineParts(e), n = r.line, a = n, i = t && t.getSetting ? t.getSetting("story-points-trigger") || "sp" : "sp"; n = n.replace(/(^|\s)\[(?:start|due)::\s*\d{4}-\d{2}-\d{2}\s*\](?=\s|$)/gi, " ").replace(/(^|\s)@\{\s*\d{4}-\d{2}-\d{2}(?:\s+to\s+\d{4}-\d{2}-\d{2})?\s*\}(?=\s|$)/gi, " ").replace(/(^|\s)\[assignee::\s*[^\]]+?\s*\](?=\s|$)/gi, " ").replace(/(^|\s)#P[123](?=\s|$)/gi, " ").replace(/(^|\s)!!\{[^}]+\}(?=\s|$)/g, " ").replace(new RegExp(`(^|\\s)${KbEscRe(i)}\\{[^}]+\\}(?=\\s|$)`, `g`), " "); for (let o of KbConfiguredCategoryTags(t))
+function KbStripManagedCardText(e, t) { let r = KbFirstLineParts(e), n = r.line, a = n, i = t && t.getSetting ? t.getSetting("story-points-trigger") || "sp" : "sp"; n = n.replace(/(^|\s)\[(?:start|due|deadline)::\s*\d{4}-\d{2}-\d{2}\s*\](?=\s|$)/gi, " ").replace(/(^|\s)@\{\s*\d{4}-\d{2}-\d{2}(?:\s+to\s+\d{4}-\d{2}-\d{2})?\s*\}(?=\s|$)/gi, " ").replace(/(^|\s)\[assignee::\s*[^\]]+?\s*\](?=\s|$)/gi, " ").replace(/(^|\s)#P[123](?=\s|$)/gi, " ").replace(/(^|\s)!!\{[^}]+\}(?=\s|$)/g, " ").replace(new RegExp(`(^|\\s)${KbEscRe(i)}\\{[^}]+\\}(?=\\s|$)`, `g`), " "); for (let o of KbConfiguredCategoryTags(t))
     n = n.replace(new RegExp(`(^|\\s)${KbEscRe(o)}(?=\\s|$)`, `gi`), " "); n = n.replace(/(^|\s)cat\{[^}]+\}(?=\s|$)/g, " "); if (n === a)
     return e; n = n.replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/g, ""); return n + r.tail; }
 function KbPriorityToken(e) { let t = (e && e.data && e.data.metadata && e.data.metadata.tags) || []; for (let r of t) {
@@ -5937,7 +5938,7 @@ function KbPriorityToken(e) { let t = (e && e.data && e.data.metadata && e.data.
         return n;
 } let r = String(e && e.data ? e.data.titleRaw : e || ""); let n = r.match(/(?:^|\s)#(P[123])(?=\s|$)/i); if (n)
     return "#" + n[1].toUpperCase(); let i = r.match(/(?:^|\s)!!\{(high|medium|low)\}(?=\s|$)/i); return i ? i[1].toLowerCase() === "high" ? "#P1" : i[1].toLowerCase() === "medium" ? "#P2" : "#P3" : null; }
-function KbMergeManagedCardText(e, t, r, n) { let i = KbFirstLineParts(t), a = KbExtractDateRange(e), o = KbGetAssignee(e), u = KbPriorityToken(n || e), l = KbManagedCategoryToken(r, e), c = KbManagedStoryToken(r, e), d = []; a && (d.push(`[start::${a.start}]`), d.push(`[due::${a.end || a.start}]`)), o && d.push(`[assignee:: ${o}]`), u && d.push(u), l && d.push(l), c && d.push(c); let m = d.join(" "), h = i.line; return (m + (m && h ? " " : "") + h) + i.tail; }
+function KbMergeManagedCardText(e, t, r, n) { let i = KbFirstLineParts(t), a = KbExtractDateRange(e), KbDl = KbExtractDeadline(e), o = KbGetAssignee(e), u = KbPriorityToken(n || e), l = KbManagedCategoryToken(r, e), c = KbManagedStoryToken(r, e), d = []; a && (d.push(`[start::${a.start}]`), d.push(`[due::${a.end || a.start}]`)), KbDl && d.push(`[deadline::${KbDl}]`), o && d.push(`[assignee:: ${o}]`), u && d.push(u), l && d.push(l), c && d.push(c); let m = d.join(" "), h = i.line; return (m + (m && h ? " " : "") + h) + i.tail; }
 function KbVisibleTags(e, t) { let r = KbConfiguredCategoryTags(t).map(a => a.toLowerCase()); return ((e && e.data && e.data.metadata && e.data.metadata.tags) || []).filter(a => !/^#P[123]$/i.test(a) && !r.includes(String(a).toLowerCase())); }
 function KbGetPriority(e) { let t = KbPriorityToken(e); return t ? t.slice(1) : null; }
 function KbGetCategoryName(e, t) { let r = t && t.getSetting ? t.getSetting("categories") || [] : [], n = (e && e.data && e.data.metadata && e.data.metadata.tags) || []; for (let i of r) {
@@ -5949,15 +5950,18 @@ function KbExtractDateRange(e) { let t = KbFirstLineParts(e).line, r = t.match(/
     return { start: r ? r[1] : n[1], end: n ? n[1] : r[1] }; let i = t.match(/@\{\s*(\d{4}-\d{2}-\d{2})(?:\s+to\s+(\d{4}-\d{2}-\d{2}))?\s*\}/i); return i ? { start: i[1], end: i[2] || i[1] } : null; }
 function KbSetDateRangeText(e, t, r) { let n = KbFirstLineParts(e), i = n.line.replace(/(^|\s)\[(?:start|due)::\s*\d{4}-\d{2}-\d{2}\s*\](?=\s|$)/gi, " ").replace(/(^|\s)@\{[^}]+\}(?=\s|$)/g, " ").replace(/\s+/g, " ").trim(); if (!t)
     return i + n.tail; let a = `[start::${t}] [due::${r || t}]`; return a + (i ? " " + i : "") + n.tail; }
-function KbSetPriorityText(e, t) { let r = KbFirstLineParts(e), n = r.line.replace(/(^|\s)#P[123](?=\s|$)/gi, " ").replace(/(^|\s)!!\{[^}]+\}(?=\s|$)/g, " ").replace(/\s+/g, " ").trim(), i = ""; let a = n.match(/^((?:\[(?:start|due)::\s*\d{4}-\d{2}-\d{2}\s*\]\s*){1,2}|@\{[^}]+\}\s*)/i); a && (i = a[1].trim(), n = n.slice(a[0].length)); let o = [i, t ? "#" + t : null, n].filter(Boolean).join(" "); return o + r.tail; }
+function KbExtractDeadline(e) { let t = String(e && e.data ? e.data.titleRaw : e || ""), r = KbFirstLineParts(t).line.match(/(?:^|\s)\[deadline::\s*(\d{4}-\d{2}-\d{2})\s*\](?=\s|$)/i); return r ? r[1] : null; }
+function KbSetDeadlineText(e, t) { let r = KbFirstLineParts(e), n = r.line.replace(/(^|\s)\[deadline::\s*\d{4}-\d{2}-\d{2}\s*\](?=\s|$)/gi, " ").replace(/\s+/g, " ").trim(); if (!t)
+    return n + r.tail; let i = "", a = n.match(/^((?:\[(?:start|due)::\s*\d{4}-\d{2}-\d{2}\s*\]\s*|@\{[^}]+\}\s*){1,3})/i); a && (i = a[1].trim(), n = n.slice(a[0].length)); return [i, `[deadline::${t}]`, n].filter(Boolean).join(" ") + r.tail; }
+function KbSetPriorityText(e, t) { let r = KbFirstLineParts(e), n = r.line.replace(/(^|\s)#P[123](?=\s|$)/gi, " ").replace(/(^|\s)!!\{[^}]+\}(?=\s|$)/g, " ").replace(/\s+/g, " ").trim(), i = ""; let a = n.match(/^((?:\[(?:start|due|deadline)::\s*\d{4}-\d{2}-\d{2}\s*\]\s*|@\{[^}]+\}\s*){1,4})/i); a && (i = a[1].trim(), n = n.slice(a[0].length)); let o = [i, t ? "#" + t : null, n].filter(Boolean).join(" "); return o + r.tail; }
 function KbSetCategoryText(e, t, r) { let n = KbFirstLineParts(e), i = n.line.replace(/(^|\s)cat\{[^}]+\}(?=\s|$)/g, " "), a = (r || []).map(o => KbCategoryTag(o.name)).filter(Boolean); for (let o of a)
-    i = i.replace(new RegExp(`(^|\\s)${KbEscRe(o)}(?=\\s|$)`, `gi`), " "); i = i.replace(/\s+/g, " ").trim(); let o = "", u = "", l = i.match(/^((?:\[(?:start|due)::\s*\d{4}-\d{2}-\d{2}\s*\]\s*){1,2}|@\{[^}]+\}\s*)/i); l && (o = l[1].trim(), i = i.slice(l[0].length)); let c = i.match(/^(#P[123])\s*/i); c && (u = c[1].toUpperCase(), i = i.slice(c[0].length)); let d = t ? KbCategoryTag(t) : null, m = [o, u, d, i].filter(Boolean).join(" "); return m + n.tail; }
+    i = i.replace(new RegExp(`(^|\\s)${KbEscRe(o)}(?=\\s|$)`, `gi`), " "); i = i.replace(/\s+/g, " ").trim(); let o = "", u = "", l = i.match(/^((?:\[(?:start|due|deadline)::\s*\d{4}-\d{2}-\d{2}\s*\]\s*|@\{[^}]+\}\s*){1,4})/i); l && (o = l[1].trim(), i = i.slice(l[0].length)); let c = i.match(/^(#P[123])\s*/i); c && (u = c[1].toUpperCase(), i = i.slice(c[0].length)); let d = t ? KbCategoryTag(t) : null, m = [o, u, d, i].filter(Boolean).join(" "); return m + n.tail; }
 function KbSetAssigneeText(e, t) { let r = KbFirstLineParts(e), n = r.line.replace(/(^|\s)\[assignee::\s*[^\]]+?\s*\](?=\s|$)/gi, " ").replace(/\s+/g, " ").trim(); if (!t)
-    return n + r.tail; let i = "", a = n.match(/^((?:\[(?:start|due)::\s*\d{4}-\d{2}-\d{2}\s*\]\s*){1,2}|@\{[^}]+\}\s*)/i); a && (i = a[1].trim(), n = n.slice(a[0].length)); let o = String(t).replace(/[\]\r\n]/g, " ").trim(), u = [i, o ? `[assignee:: ${o}]` : null, n].filter(Boolean).join(" "); return u + r.tail; }
+    return n + r.tail; let i = "", a = n.match(/^((?:\[(?:start|due|deadline)::\s*\d{4}-\d{2}-\d{2}\s*\]\s*|@\{[^}]+\}\s*){1,4})/i); a && (i = a[1].trim(), n = n.slice(a[0].length)); let o = String(t).replace(/[\]\r\n]/g, " ").trim(), u = [i, o ? `[assignee:: ${o}]` : null, n].filter(Boolean).join(" "); return u + r.tail; }
 function KbSetStoryPointsText(e, t, r = "sp") { let n = KbFirstLineParts(e), i = new RegExp(`(^|\\s)${KbEscRe(r)}\\{[^}]+\\}(?=\\s|$)`, `g`), a = n.line.replace(i, " ").replace(/\s+/g, " ").trim(); return (t === null || t === void 0 || t === "") ? a + n.tail : (a + (a ? " " : "") + `${r}{${t}}`) + n.tail; }
 function KbOpenDateRangePicker(e, t, r, n, i, a) { return e.document.body.createDiv({ cls: `${H("date-picker")} ${H("date-range-picker")} ${H("ignore-click-outside")}` }, o => { o.style.left = `${r.x || 0}px`, o.style.top = `${r.y || 0}px`; let s = o.createEl("input", { type: "text" }); s.style.display = "none"; let u = o.createDiv({ cls: H("date-range-picker-actions") }), l = u.createEl("button", { cls: "clickable-icon" }); l.type = "button", l.setAttribute("aria-label", "Delete date"), Ma.setIcon(l, "lucide-trash-2"), l.createSpan({ text: "Delete" }); let c = null, d = !1, m = (g = !1) => { if (d)
     return; d = !0, g && c && c.selectedDates && c.selectedDates.length === 1 && a(c.selectedDates[0], c.selectedDates[0]), c && c.destroy(), o.remove(), e.document.body.removeEventListener("mousedown", h, !0), e.document.removeEventListener("keydown", v); }, h = g => { g.target instanceof g.view.HTMLElement && g.target.closest(`.${H("date-picker")}`) === null && m(!0); }, v = g => { g.key === "Escape" && m(!1); }; l.addEventListener("click", g => { g.stopPropagation(), a(null, null), m(!1); }), o.win.setTimeout(() => { c = rd(s, { locale: Jc(t), defaultDate: n ? [n, i || n] : void 0, inline: !0, mode: "range", onChange: g => { g.length === 2 && (a(g[0], g[1]), m(!1)); }, win: e }); let g = o.clientHeight, y = o.clientWidth; r.y + g > e.innerHeight && (o.style.top = `${(r.y || 0) - g}px`), r.x + y > e.innerWidth && (o.style.left = `${(r.x || 0) - y}px`), e.document.body.addEventListener("mousedown", h, !0), e.document.addEventListener("keydown", v); }); }); }
-function KbOpenSingleDatePicker(e, t, r, n, i) { return e.document.body.createDiv({ cls: `${H("date-picker")} ${H("date-range-picker")} ${H("date-single-picker")} ${H("ignore-click-outside")}` }, a => { a.style.left = `${r.x || 0}px`, a.style.top = `${r.y || 0}px`; let o = a.createEl("input", { type: "text" }); o.style.display = "none"; let s = a.createDiv({ cls: H("date-range-picker-actions") }), u = s.createEl("button", { cls: "clickable-icon" }); u.type = "button", u.setAttribute("aria-label", "Delete due-before filter"), Ma.setIcon(u, "lucide-trash-2"), u.createSpan({ text: "Delete" }); let l = null, c = !1, d = () => { if (c)
+function KbOpenSingleDatePicker(e, t, r, n, i, KbDeleteLabel) { return e.document.body.createDiv({ cls: `${H("date-picker")} ${H("date-range-picker")} ${H("date-single-picker")} ${H("ignore-click-outside")}` }, a => { a.style.left = `${r.x || 0}px`, a.style.top = `${r.y || 0}px`; let o = a.createEl("input", { type: "text" }); o.style.display = "none"; let s = a.createDiv({ cls: H("date-range-picker-actions") }), u = s.createEl("button", { cls: "clickable-icon" }); u.type = "button", u.setAttribute("aria-label", KbDeleteLabel || "Delete due-before filter"), Ma.setIcon(u, "lucide-trash-2"), u.createSpan({ text: "Delete" }); let l = null, c = !1, d = () => { if (c)
     return; c = !0, l && l.destroy(), a.remove(), e.document.body.removeEventListener("mousedown", m, !0), e.document.removeEventListener("keydown", h); }, m = g => { g.target instanceof g.view.HTMLElement && g.target.closest(`.${H("date-picker")}`) === null && d(); }, h = g => { g.key === "Escape" && d(); }; u.addEventListener("click", g => { g.stopPropagation(), i(null), d(); }), a.win.setTimeout(() => { l = rd(o, { locale: Jc(t), defaultDate: n || void 0, inline: !0, mode: "single", onChange: g => { g.length && (i(g[0]), d()); }, win: e }); let g = a.clientHeight, v = a.clientWidth; r.y + g > e.innerHeight && (a.style.top = `${Math.max(4, (r.y || 0) - g)}px`), r.x + v > e.innerWidth && (a.style.left = `${Math.max(4, (r.x || 0) - v)}px`), e.document.body.addEventListener("mousedown", m, !0), e.document.addEventListener("keydown", h); }); }); }
 var ft = { Item: "item", Lane: "lane", Board: "board", MetadataSetting: "metadata-setting", TagColorSetting: "tag-color", TagSortSetting: "tag-sort", DateColorSetting: "date-color" }, Vc = { accepts: [ft.Item], type: ft.Item, children: [] }, Ca = { accepts: [ft.Lane], type: ft.Lane }, $c = { accepts: [], type: ft.Board }, Uc = { accepts: [ft.MetadataSetting], type: ft.MetadataSetting, children: [] }, Wc = { accepts: [ft.TagSortSetting], type: ft.TagSortSetting, children: [] }, Yc = { accepts: [], type: ft.TagColorSetting, children: [] }, Kc = { accepts: [], type: ft.DateColorSetting, children: [] };
 function xn(e) { return !(e === null || typeof e == "number"); }
@@ -6704,6 +6708,10 @@ function Fa({ editorRef: e, onEnter: t, onEscape: r, onChange: n, onPaste: i, cl
         return !1; if (j && L.line === 0)
         return !0; }
     updateBottomPadding() { }
+    triggerClickableToken(L, V) { try {
+        L && L.type === "internal-link" && (V = KbLinkPane(L.text, V));
+    }
+    catch { } let f = super.triggerClickableToken; return f ? f.call(this, L, V) : void 0; }
     onUpdate(L, V) { super.onUpdate(L, V); if (p && b.current)
         try {
             KbLang.foldedRanges(L.startState) !== KbLang.foldedRanges(L.state) && KbSaveFolds(b.current, L.state);
@@ -6739,18 +6747,28 @@ function pk({ item: e, isStatic: t, explicitPath: r }) { let { stateManager: n, 
 var gk = require("obsidian");
 function _N(e) { let t = (0, gk.moment)().startOf("day"), r = e.clone().startOf("day").diff(t, "days"); return r === 0 ? N("today") : r === 1 ? `1 ${N("day")}` : r === -1 ? `-1 ${N("day")}` : `${r} ${r > 0 ? N("days") : N("days")}`; }
 function KbDateFormatWithoutYear(e) { let t = String(e || ""); return (t = t.replace(/^Y{2,4}([ .,/\-]+)?/, "").replace(/([ .,/\-]+)?Y{2,4}$/, "").replace(/([ .,/\-]+)Y{2,4}([ .,/\-]+)/, "$1").trim()) || String(e || ""); }
-function yk({ item: e, isStatic: t, explicitPath: r }) { let { stateManager: n, boardModifiers: i } = Se(We), a = r || Yn(), o = n.useSetting("date-display-format"), s = KbExtractDateRange(e.data.titleRaw), u = s ? (0, gk.moment)(s.start, "YYYY-MM-DD", !0) : e.data.metadata.date, l = s ? (0, gk.moment)(s.end, "YYYY-MM-DD", !0) : u, c = !!(u && u.isValid && u.isValid()), d = c ? u.format(o) : null, m = c && l && l.isValid && l.isValid() && !l.isSame(u, "day") ? l.format(l.isSame(u, "year") ? KbDateFormatWithoutYear(o) : o) : null, h = Ie(y => { t || (y.stopPropagation(), y.preventDefault(), KbOpenDateRangePicker(y.view, n, { x: y.clientX, y: y.clientY }, c ? u.toDate() : null, c && l && l.isValid() ? l.toDate() : null, (w, _) => { let E = w ? (0, gk.moment)(w).format("YYYY-MM-DD") : null, x = _ ? (0, gk.moment)(_).format("YYYY-MM-DD") : E, F = KbSetDateRangeText(e.data.titleRaw, E, x); i.updateItem(a, n.updateItemContent(e, F)); })); }, [n, i, e, a, t, c, u, l]); return S("span", { className: `${H("item-date-bubble")} ${c ? "has-date has-value" : "is-empty"}`, onClick: h, "data-ignore-drag": "true", "aria-label": c ? "Change date range" : "Add date range", children: c ? S(tt, { children: [S("span", { className: H("item-date-bubble-date"), children: m ? `${d} – ${m}` : d })] }) : S("span", { className: H("item-date-bubble-empty"), children: S(Ut, { name: "lucide-calendar-range" }) }) }); }
+function yk({ item: e, isStatic: t, explicitPath: r, iconOnly: KbIconOnly }) { let { stateManager: n, boardModifiers: i } = Se(We), a = r || Yn(), o = n.useSetting("date-display-format"), s = KbExtractDateRange(e.data.titleRaw), u = s ? (0, gk.moment)(s.start, "YYYY-MM-DD", !0) : e.data.metadata.date, l = s ? (0, gk.moment)(s.end, "YYYY-MM-DD", !0) : u, c = !!(u && u.isValid && u.isValid()), d = c ? u.format(o) : null, m = c && l && l.isValid && l.isValid() && !l.isSame(u, "day") ? l.format(l.isSame(u, "year") ? KbDateFormatWithoutYear(o) : o) : null, h = Ie(y => { t || (y.stopPropagation(), y.preventDefault(), KbOpenDateRangePicker(y.view, n, { x: y.clientX, y: y.clientY }, c ? u.toDate() : null, c && l && l.isValid() ? l.toDate() : null, (w, _) => { let E = w ? (0, gk.moment)(w).format("YYYY-MM-DD") : null, x = _ ? (0, gk.moment)(_).format("YYYY-MM-DD") : E, F = KbSetDateRangeText(e.data.titleRaw, E, x); i.updateItem(a, n.updateItemContent(e, F)); })); }, [n, i, e, a, t, c, u, l]); return S("span", { className: `${H("item-date-bubble")} ${c ? "has-date has-value" : "is-empty"}`, onClick: h, "data-ignore-drag": "true", "aria-label": c ? "Change date range" : "Add date range", children: c && !KbIconOnly ? S(tt, { children: [S("span", { className: H("item-date-bubble-date"), children: m ? `${d} – ${m}` : d })] }) : S("span", { className: H("item-date-bubble-empty"), children: S(Ut, { name: "lucide-calendar-range" }) }) }); }
+/* Deadline button in the card's button row and the date row under the text (6.22). Both
+   resolve the card by id when they write (KbOpenCardDateRange / KbOpenCardDeadline). */
+function KbDeadlineBubble({ item: e, isStatic: t }) { let { stateManager: r, boardModifiers: n } = Se(We), i = KbExtractDeadline(e); return S("span", { className: `${H("item-deadline-bubble")} ${i ? "has-value" : "is-empty"}`, "data-ignore-drag": "true", "aria-label": i ? "Change deadline" : "Add deadline", onClick: a => { a.stopPropagation(), a.preventDefault(), t || KbOpenCardDeadline(a.view || window, r, n, e.id, { x: a.clientX, y: a.clientY }); }, children: S("span", { className: `${H("icon")} ${H("deadline-icon")}`, children: S(KbDeadlineIcon, { size: 11 }) }) }); }
+function KbDatePillLabel(e, t) { let r = (0, gk.moment)(e, "YYYY-MM-DD", !0); return r.isValid() ? r.format(r.isSame((0, gk.moment)(), "year") ? KbDateFormatWithoutYear(t) : t) : e; }
+function KbDateRow({ item: e, isStatic: t }) { let { stateManager: r, boardModifiers: n } = Se(We), i = r.useSetting("date-display-format"), a = KbExtractDateRange(e.data.titleRaw), o = KbExtractDeadline(e); if (!a && !o)
+    return null; let s = (0, gk.moment)().format("YYYY-MM-DD"), u = (c, d) => { if (c.preventDefault(), c.stopPropagation(), t)
+    return; let m = c.currentTarget.getBoundingClientRect(), h = { x: m.left, y: m.bottom + 4 }, g = c.view || window; d ? KbOpenCardDeadline(g, r, n, e.id, h) : KbOpenCardDateRange(g, r, n, e.id, h); }, l = a && a.end && a.end !== a.start; return S("div", { className: H("item-date-row"), children: [a && S("button", { type: "button", className: `${H("date-pill")} is-start`, "data-ignore-drag": "true", "aria-label": l ? "Start date" : "Date", onClick: c => u(c, !1), children: KbDatePillLabel(a.start, i) }), l && S("span", { className: H("date-pill-sep"), "aria-hidden": "true" }), l && S("button", { type: "button", className: `${H("date-pill")} is-end`, "data-ignore-drag": "true", "aria-label": "End date", onClick: c => u(c, !1), children: KbDatePillLabel(a.end, i) }), o && S("button", { type: "button", className: Je([H("date-pill"), "is-deadline", { "is-over": !e.data.checked && o < s, "is-today": !e.data.checked && o === s }]), "data-ignore-drag": "true", "aria-label": `Deadline ${o}`, onClick: c => u(c, !0), children: [S(KbDeadlineIcon, { size: 10 }), S("span", { children: KbDatePillLabel(o, i) })] })] }); }
 function vk({ item: e, stateManager: t }) { let r = Se(jn), n = t.getSetting("metadata-keys"), i = t.useSetting("inline-metadata-position") === "footer", a = t.useSetting("move-task-metadata"), { inlineMetadata: o } = e.data.metadata; if (!o || !i && !a)
-    return null; let s = ll(); return S("span", { className: H("item-task-metadata"), children: o.map((u, l) => { var F, T; let c = Vu(u, n), { metadataKey: d, value: m, label: h } = c, g = Di.has(d); if (["start", "due", "assignee"].includes(String(d).toLowerCase()))
+    return null; let s = ll(); return S("span", { className: H("item-task-metadata"), children: o.map((u, l) => { var F, T; let c = Vu(u, n), { metadataKey: d, value: m, label: h } = c, g = Di.has(d); if (["start", "due", "deadline", "assignee"].includes(String(d).toLowerCase()))
         return null; if (!a && g || !i && !g)
         return null; let v = u.wrapping === "emoji-shorthand", y = (T = (F = s == null ? void 0 : s.api) == null ? void 0 : F.parse(m)) != null ? T : m, w = v && d === "priority", _ = !!(y != null && y.ts), E = d.replace(/[^a-zA-Z0-9_]/g, "-"), x = ""; return h && !g ? x = h : x = v ? pb(d, m) : Vo(d), v || (x += ": "), S("span", { className: Je([H("item-task-inline-metadata-item"), H(`inline-metadata__${E}`), { "is-task-metadata": g, "is-emoji": v, "is-date": _ }]), children: [!_ && S("span", { className: H("item-task-inline-metadata-item-key"), children: x }), !w && S("span", { className: H("item-task-inline-metadata-item-value"), children: S(ws, { searchQuery: r == null ? void 0 : r.query, dateLabel: _ ? x : void 0, data: c }) })] }, l); }) }); }
 var wk = { P1: "P1", P2: "P2", P3: "P3" }, MN = [null, "P1", "P2", "P3"];
 /* Priority flag (Vitro Tasks' pennant): filled in the priority colour, outlined for none. */
 var KbFlagPath = "M4 14V2.5M4 3h7.5l-1.8 2.6L11.5 8H4";
 function KbFlag({ p: e }) { return S("span", { className: `${H("icon")} ${H("priority-flag")} ${e ? "is-" + String(e).toLowerCase() : "is-none"}`, children: S("svg", { className: "kb-flag-svg", width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": "true", children: S("path", { d: KbFlagPath, fill: e ? "currentColor" : "none", stroke: "currentColor", "stroke-width": "1.4", "stroke-linecap": "round", "stroke-linejoin": "round" }) }) }); }
+function KbDeadlineIcon({ size: e = 12 }) { return S("svg", { className: "kb-deadline-svg", width: e, height: e, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.4", "aria-hidden": "true", children: [S("circle", { cx: "8", cy: "8", r: "5.6" }), S("circle", { cx: "8", cy: "8", r: "2.6" }), S("circle", { cx: "8", cy: "8", r: ".6", fill: "currentColor" })] }); }
 function KbRegisterFlagIcons(e) { try {
     let t = r => `<path d="${KbFlagPath}" transform="scale(6.25)" fill="${r ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
     e.addIcon("kanban-vitro-flag", t(!0)), e.addIcon("kanban-vitro-flag-outline", t(!1));
+    e.addIcon("kanban-vitro-gantt", '<g transform="scale(4.1667)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 7h7"/><path d="M11 12h8"/><path d="M8 17h6"/></g>');
+    e.addIcon("kanban-vitro-deadline", '<g transform="scale(6.25)" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.6"/><circle cx="8" cy="8" r=".6" fill="currentColor"/></g>');
 }
 catch (t) {
     console.error("[Kanban Vitro] Could not register the flag icons", t);
@@ -6810,12 +6828,12 @@ var ld = Kt(function ({ item: t, editState: r, setEditState: n, searchQuery: i, 
         return;
     let T = parseInt(F.dataset.checkboxIndex, 10), L = TN(s, t.data.titleRaw, T), V = s.updateItemContent(t, L);
     u.updateItem(c, V);
-} }, [c, u, s, t]), x = KbCardFoldKey(t), KbEditorValue = KbStripManagedCardText(t.data.titleRaw, s), KbShowDate = s.useSetting("show-card-date"), KbShowPriority = s.useSetting("show-card-priority"), KbShowCategories = s.useSetting("show-card-categories"), KbShowStory = s.useSetting("show-card-story-points"), KbShowAssign = s.useSetting("show-card-assignment"), KbMetaHeader = s.useSetting("metadata-header-style"), KbShowRow = s.useSetting("show-card-header"), KbHasHeader = KbShowRow !== !1 && (KbShowDate || KbShowPriority || KbShowCategories || KbShowStory || KbShowAssign); return Ae(() => { xn(r) || v(); }, [r, v]), S("div", { onClick: g, className: H("item-title"), children: [KbHasHeader && a && S("div", { className: H("item-card-header"), onDoubleClick: KbE => { let KbT = KbE.target; o || !f || !f.emitter || KbT !== KbE.currentTarget && !(KbT.classList && KbT.classList.contains(H("item-card-header-spacer"))) || (KbE.preventDefault(), KbE.stopPropagation(), f.emitter.emit("kbOpenFullEditor", { id: t.id, mode: "split" })); }, children: [KbShowDate && S(yk, { item: t, isStatic: o }), KbShowStory && S(Dk, { item: t, isStatic: o }), S("span", { className: H("item-card-header-spacer") }), KbShowCategories && S(pk, { item: t, isStatic: o }), KbShowAssign && S(KbAssignPicker, { item: t, isStatic: o }), KbShowPriority && S(bk, { item: t, isStatic: o })] }), KbMetaHeader && a && S(Sk, { item: t, searchQuery: i, kbHeader: !0 }), o ? S("div", { className: H("item-live-editor-wrapper"), children: S(Fa, { liveCard: !0, editState: 1, className: H("item-input"), value: KbEditorValue, foldKey: x, onEscape: () => !0 }) }) : S("div", { ref: _, className: H("item-live-editor-wrapper"), children: S(Fa, { liveCard: !0, editState: r, className: H("item-input"), onEnter: h, onEscape: y, onSubmit: w, value: KbEditorValue, foldKey: x, onChange: F => { if (F.docChanged) {
+} }, [c, u, s, t]), x = KbCardFoldKey(t), KbEditorValue = KbStripManagedCardText(t.data.titleRaw, s), KbShowDate = s.useSetting("show-card-date"), KbShowPriority = s.useSetting("show-card-priority"), KbShowCategories = s.useSetting("show-card-categories"), KbShowStory = s.useSetting("show-card-story-points"), KbShowAssign = s.useSetting("show-card-assignment"), KbMetaHeader = s.useSetting("metadata-header-style"), KbShowRow = s.useSetting("show-card-header"), KbHasHeader = KbShowRow !== !1 && (KbShowDate || KbShowPriority || KbShowCategories || KbShowStory || KbShowAssign); return Ae(() => { xn(r) || v(); }, [r, v]), S("div", { onClick: g, className: H("item-title"), children: [KbHasHeader && a && S("div", { className: H("item-card-header"), onDoubleClick: KbE => { let KbT = KbE.target; o || !f || !f.emitter || KbT !== KbE.currentTarget && !(KbT.classList && KbT.classList.contains(H("item-card-header-spacer"))) || (KbE.preventDefault(), KbE.stopPropagation(), f.emitter.emit("kbOpenFullEditor", { id: t.id, mode: "split" })); }, children: [KbShowDate && S(yk, { item: t, isStatic: o, iconOnly: !0 }), KbShowDate && S(KbDeadlineBubble, { item: t, isStatic: o }), KbShowStory && S(Dk, { item: t, isStatic: o }), S("span", { className: H("item-card-header-spacer") }), KbShowCategories && S(pk, { item: t, isStatic: o }), KbShowAssign && S(KbAssignPicker, { item: t, isStatic: o }), KbShowPriority && S(bk, { item: t, isStatic: o })] }), KbMetaHeader && a && S(Sk, { item: t, searchQuery: i, kbHeader: !0 }), o ? S("div", { className: H("item-live-editor-wrapper"), children: S(Fa, { liveCard: !0, editState: 1, className: H("item-input"), value: KbEditorValue, foldKey: x, onEscape: () => !0 }) }) : S("div", { ref: _, className: H("item-live-editor-wrapper"), children: S(Fa, { liveCard: !0, editState: r, className: H("item-input"), onEnter: h, onEscape: y, onSubmit: w, value: KbEditorValue, foldKey: x, onChange: F => { if (F.docChanged) {
                     let T = F.state.doc.toString(), KbCurrentPath = KbFindItemPathById(s.state, t.id), KbCurrentItem = KbCurrentPath ? cn(s.state, KbCurrentPath) : t, KbRawText = KbMergeManagedCardText(KbCurrentItem.data.titleRaw, T, s, KbCurrentItem), L = KbCardFoldKey(KbCurrentItem), V = KbCurrentItem.data.blockId ? L : KbCardFoldKey(KbRawText);
                     KbMoveFolds(f, L, V), l.current = KbRawText, u.updateItemLive(c, KbLiveItemText(KbCurrentItem, KbRawText));
                     let j = f.getWindow();
                     p.current !== null && j.clearTimeout(p.current), p.current = j.setTimeout(() => { p.current = null, l.current !== null && (u.refreshItemDerived(c, t.id), l.current = null); }, 120);
-                } } }) }), a && S("div", { className: H("item-metadata"), children: [S(vk, { item: t, stateManager: s }), S(Ds, { tags: KbVisibleTags(t, s), searchQuery: i })] })] }); });
+                } } }) }), a && S("div", { className: H("item-metadata"), children: [S(vk, { item: t, stateManager: s }), S(Ds, { tags: KbVisibleTags(t, s), searchQuery: i })] }), a && KbShowDate && S(KbDateRow, { item: t, isStatic: o })] }); });
 function FN(e, t = [], r) { return t.reduce((n, i) => { if (Di.has(i.key))
     return n; let a = Vu(i, r); return n[i.key] = a, n; }, e || {}); }
 function Sk({ item: e, searchQuery: t, kbHeader: KbHeader }) { let { stateManager: r } = Se(We), n = r.useSetting("inline-metadata-position") === "metadata-table", i = r.useSetting("metadata-keys"), { fileMetadata: a, fileMetadataOrder: o, inlineMetadata: s } = e.data.metadata, u = Re(() => { let c = n ? FN(a, s, i || []) : a; return !c || !Object.keys(c).length ? null : c; }, [a, s, i]), l = Re(() => { let c = new Set(o || []); return n && (s != null && s.length) && s.forEach(d => { c.has(d.key) || c.add(d.key); }), Array.from(c); }, [o, n, s]); return u ? S("div", { className: Je([H("item-metadata-wrapper"), { [H("meta-header")]: !!KbHeader }]), children: S(LN, { metadata: u, order: l, searchQuery: t }) }) : null; }
@@ -7563,11 +7581,17 @@ function KbOpenCardDateRange(e, t, r, n, i) { let a = KbFindItemPathById(t.state
     console.error("[Kanban Vitro] Refusing date write: card identity no longer exists", n);
     return;
 } let g = cn(t.state, h), v = d ? (0, gk.moment)(d).format("YYYY-MM-DD") : null, y = m ? (0, gk.moment)(m).format("YYYY-MM-DD") : v; r.updateItem(h, t.updateItemContent(g, KbSetDateRangeText(g.data.titleRaw, v, y))); }); }
+function KbOpenCardDeadline(e, t, r, n, i) { let a = KbFindItemPathById(t.state, n); if (!a)
+    return; let o = KbExtractDeadline(cn(t.state, a)), s = o ? (0, gk.moment)(o, "YYYY-MM-DD", !0) : null; KbOpenSingleDatePicker(e, t, i, s && s.isValid() ? s.toDate() : null, u => { let l = KbFindItemPathById(t.state, n); if (!l) {
+    console.error("[Kanban Vitro] Refusing deadline write: card identity no longer exists", n);
+    return;
+} let c = cn(t.state, l), d = u ? (0, gk.moment)(u).format("YYYY-MM-DD") : null; r.updateItem(l, t.updateItemContent(c, KbSetDeadlineText(c.data.titleRaw, d))); }, "Delete deadline"); }
 function gd({ setEditState: e, item: t, path: r, boardModifiers: n, stateManager: i, view: KbView, kbCollapsed: KbCollapsed }) {
     return Ie(a => {
         let o = { x: a.clientX, y: a.clientY }, s = !!t.data.metadata.date, u = !!t.data.metadata.time, KbWin = a.view || (KbView && KbView.getWindow ? KbView.getWindow() : window), l = new Yl.Menu();
         KbMenuPriorityRow(l, KbGetPriority(t), y => KbSetPriorityById(i, n, t.id, y));
-        l.addItem(y => { y.setIcon("lucide-calendar-range").setTitle(KbExtractDateRange(t.data.titleRaw) || t.data.metadata.date ? "Change date range" : "Add date range").onClick(() => KbOpenCardDateRange(KbWin, i, n, t.id, o)); }).addSeparator();
+        l.addItem(y => { y.setIcon("lucide-calendar-range").setTitle(KbExtractDateRange(t.data.titleRaw) || t.data.metadata.date ? "Change date range" : "Add date range").onClick(() => KbOpenCardDateRange(KbWin, i, n, t.id, o)); });
+        l.addItem(y => { y.setIcon("kanban-vitro-deadline").setTitle(KbExtractDeadline(t) ? "Change deadline" : "Add deadline").onClick(() => KbOpenCardDeadline(KbWin, i, n, t.id, o)); }).addSeparator();
         l.addItem(y => { y.setIcon("lucide-edit").setTitle(N("Edit card")).onClick(() => e(o)); });
         KbView && KbView.emitter && l.addItem(y => { y.setIcon("lucide-maximize-2").setTitle("Open in full editor").onClick(() => KbView.emitter.emit("kbOpenFullEditor", t.id)); });
         KbView && KbView.emitter && !Yl.Platform.isMobile && l.addItem(y => { y.setIcon("lucide-panel-right-open").setTitle("Open in side pane").onClick(() => KbView.emitter.emit("kbOpenFullEditor", { id: t.id, mode: "split" })); });
@@ -7619,7 +7643,7 @@ y.button === 0 && y.detail === 2 && !KbWasEditing.current[0] && !KbControl && !(
        the card flashing open first. Typing, the end of editing or the timeout ends it. */
     KbCollapsed && !a && !xn(u) && KbPointerMouse.current && (KbHoldTimer.current && clearTimeout(KbHoldTimer.current), KbSetHold(!0), KbHoldTimer.current = setTimeout(() => { KbHoldTimer.current = 0, KbSetHold(!1); }, KbFoldHoldMs)), l({ x: y.clientX, y: y.clientY }); }, [l, o, t.id, a, u, KbCollapsed]), KbHoldKey = Ie(() => { KbHoldTimer.current && KbEndHold(); }, [KbEndHold]); Ae(() => () => { KbHoldTimer.current && clearTimeout(KbHoldTimer.current); }, []), Ae(() => { xn(u) || KbEndHold(); }, [u, KbEndHold]); return S("div", { onClick: g, onContextMenu: h, onPointerDownCapture: KbPointerDown, onMouseDownCapture: KbMouseDown, onDblClickCapture: KbDblClick, onContextMenuCapture: KbContextMenu, onKeyDownCapture: KbHoldKey, className: Je([H("item-content-wrapper"), { "kb-fold-hold": KbHold }]), children: [S("div", { className: H("item-title-wrapper"), children: [S(pd, { boardModifiers: s, item: t, path: d, shouldMarkItemsComplete: r, stateManager: o }), S(ld, { item: t, searchQuery: n ? i : void 0, setEditState: l, editState: u, isStatic: a }), S(Kk, { editState: u, setEditState: l, showMenu: m, kbCollapsed: KbCollapsed, kbToggleCollapse: a ? null : KbToggleCollapse, kbOpenTab: a ? null : KbOpenTab })] }), !KbMetaHeader && S(Sk, { searchQuery: n ? i : void 0, item: t })] }); }), yg = Kt(function (t) { let r = xe(null), n = xe(null), i = Se(jn), { stateManager: a } = Se(We), { itemIndex: o, ...s } = t, u = Aa(n, n), l = i != null && i.query ? s.item.data.titleSearch.includes(i.query) : !1, c = Pk(s.item), KbCollapsed = KbUseCardCollapsed(s.item, a), KbSelState = KbUseSelection(a, s.item.id), d = Re(() => { let m = KbGetCategoryName(s.item, a); if (!m)
     return; let g = (a.getSetting("categories") || []).find(v => v.name === m); if (g)
-    return { "--category-color": g.color }; }, [s.item.data.titleRaw, s.item.data.metadata.tags, a]); return S("div", { ref: m => { n.current = m, u(m); }, className: Je([H("item-wrapper"), { "kb-has-drag-stack": t.isStatic && KbSelState.lead }]), children: [t.isStatic && KbSelState.lead && S("span", { className: H("item-drag-count"), children: KbSelState.count }), S("div", { ref: r, className: Je([H("item"), ...c, d && "has-category", KbCollapsed && "kb-is-collapsed", { "kb-is-selected": KbSelState.selected && !t.isStatic, "kb-is-drag-companion": KbSelState.companion && !t.isStatic }]), style: d, children: t.isStatic ? S(zk, { ...s, isMatch: l, searchQuery: i == null ? void 0 : i.query, isStatic: !0, kbCollapsed: KbCollapsed }) : S(ii, { elementRef: r, measureRef: n, id: t.item.id, index: o, data: t.item, children: S(zk, { ...s, isMatch: l, searchQuery: i == null ? void 0 : i.query, kbCollapsed: KbCollapsed }) }) })] }); }), jk = Kt(function ({ isStatic: t, items: r, shouldMarkItemsComplete: n }) { let i = Se(jn), { view: a } = Se(We), o = a.useViewState(_t); return S(tt, { children: r.map((s, u) => i != null && i.active && !i.items.has(s) ? null : S(yg, { item: s, itemIndex: u, shouldMarkItemsComplete: n, isStatic: t }, o + s.id)) }); });
+    return { "--category-color": g.color }; }, [s.item.data.titleRaw, s.item.data.metadata.tags, a]); return S("div", { ref: m => { n.current = m, u(m); }, className: Je([H("item-wrapper"), { "kb-has-drag-stack": t.isStatic && KbSelState.lead }]), children: [t.isStatic && KbSelState.lead && S("span", { className: H("item-drag-count"), children: KbSelState.count }), S("div", { ref: r, "data-kb-id": t.isStatic ? void 0 : t.item.id, className: Je([H("item"), ...c, d && "has-category", KbCollapsed && "kb-is-collapsed", { "kb-is-selected": KbSelState.selected && !t.isStatic, "kb-is-drag-companion": KbSelState.companion && !t.isStatic }]), style: d, children: t.isStatic ? S(zk, { ...s, isMatch: l, searchQuery: i == null ? void 0 : i.query, isStatic: !0, kbCollapsed: KbCollapsed }) : S(ii, { elementRef: r, measureRef: n, id: t.item.id, index: o, data: t.item, children: S(zk, { ...s, isMatch: l, searchQuery: i == null ? void 0 : i.query, kbCollapsed: KbCollapsed }) }) })] }); }), jk = Kt(function ({ isStatic: t, items: r, shouldMarkItemsComplete: n }) { let i = Se(jn), { view: a } = Se(We), o = a.useViewState(_t); return S(tt, { children: r.map((s, u) => i != null && i.active && !i.items.has(s) ? null : S(yg, { item: s, itemIndex: u, shouldMarkItemsComplete: n, isStatic: t }, o + s.id)) }); });
 var XN = function (e, t, r, n) { function i(a) { return a instanceof r ? a : new r(function (o) { o(a); }); } return new (r || (r = Promise))(function (a, o) { function s(c) { try {
     l(n.next(c));
 }
@@ -7907,6 +7931,14 @@ function KbOpenRenameSwimlaneModal(e, t, r) { let n = new Cd.Modal(e.app); n.onO
     a.addClass("is-invalid");
     return;
 } t.setState(m => KbRenameSwimlaneState(m, r, c)); let h = { ...(e.getViewState("swimlane-collapse") || {}) }; Object.prototype.hasOwnProperty.call(h, r) && (h[c] = h[r], delete h[r], e.setViewState("swimlane-collapse", h)), n.close(); }; s.addEventListener("click", () => n.close()), u.addEventListener("click", l), a.addEventListener("keydown", c => { c.key === "Enter" && l(), c.key === "Escape" && n.close(); }), e.getWindow().setTimeout(() => { a.focus(), a.select(); }, 0); }, n.open(); }
+function KbSwimRenameDuplicate(e, t, r) { r = String(r || "").trim(); return !!r && r !== t && KbBoardSwimlanes(e.state).some(n => n !== t && n.toLocaleLowerCase() === r.toLocaleLowerCase()); }
+function KbSwimRenameInline(e, t, r, n, i) { if (!r.isConnected || r.dataset.kbRenaming)
+    return; r.dataset.kbRenaming = "1"; let a = r.ownerDocument.createElement("input"); a.type = "text", a.value = n, a.spellcheck = !1, a.className = H("swimlane-manager-rename"), a.setAttribute("aria-label", `Rename swimlane ${n}`), r.replaceWith(a), a.focus(), a.select(); let o = !1, s = u => { if (o)
+    return; o = !0; let l = a.value.trim(); if (u && l && l !== n && !KbSwimRenameDuplicate(t, n, l)) {
+    t.setState(d => KbRenameSwimlaneState(d, n, l));
+    let c = { ...(e.getViewState("swimlane-collapse") || {}) };
+    Object.prototype.hasOwnProperty.call(c, n) && (c[l] = c[n], delete c[n], e.setViewState("swimlane-collapse", c));
+} i(); }; a.addEventListener("input", () => a.classList.toggle("is-invalid", KbSwimRenameDuplicate(t, n, a.value))), a.addEventListener("keydown", u => { u.key === "Enter" ? (u.preventDefault(), u.stopPropagation(), KbSwimRenameDuplicate(t, n, a.value) || s(!0)) : u.key === "Escape" && (u.preventDefault(), u.stopPropagation(), s(!1)); }), a.addEventListener("blur", () => s(!0)); }
 function KbOpenDeleteSwimlaneModal(e, t, r) { let n = KbBoardSwimlanes(t.state), i = n.indexOf(r), a = i > 0 ? n[i - 1] : null, o = i >= 0 && i < n.length - 1 ? n[i + 1] : null, s = t.state.children.reduce((u, l) => u + l.children.filter(c => String(c.data.swimlane || "") === r).length, 0), d = new Cd.Modal(e.app); d.onOpen = () => { let { contentEl: u } = d; u.empty(), u.addClass(H("swimlane-delete-modal")), u.createEl("h3", { text: `Delete swimlane “${r}”?` }); let l = u.createDiv({ cls: H("swimlane-delete-actions") }), c = g => { t.setState(v => KbDeleteSwimlaneState(v, r, g)); let y = { ...(e.getViewState("swimlane-collapse") || {}) }; delete y[r], e.setViewState("swimlane-collapse", y), d.close(); }; if (n.length === 1) {
     u.createEl("p", { text: "This is the last swimlane. Removing it returns the board to normal column mode and keeps every card." });
     let m = l.createEl("button", { text: "Delete swimlane and keep all cards" });
@@ -7920,7 +7952,7 @@ else {
 function KbOpenSwimlaneManagerPopover(e, t, r) { var n; e._kbSwimlaneManagerClose && e._kbSwimlaneManagerClose(); let i = e.getWindow(), a = i.document, o = r && r.currentTarget ? r.currentTarget : r; if (!(o instanceof HTMLElement))
     o = (n = e.actionButtons) == null ? void 0 : n["add-swimlane"]; if (!(o instanceof HTMLElement))
     return; let s = a.createElement("div"); s.className = H("swimlane-manager-popover"), a.body.appendChild(s); let u = !1, l = null, c = null, d = null, m = () => { s.querySelectorAll(`.${H("swimlane-manager-row")}`).forEach(P => P.classList.remove(H("is-dragging"), H("drop-before"), H("drop-after"))); }, h = () => { if (u)
-    return; u = !0, m(), s.remove(), a.removeEventListener("pointerdown", R, !0), a.removeEventListener("keydown", w, !0), i.removeEventListener("resize", _), e._kbSwimlaneManagerClose === h && (e._kbSwimlaneManagerClose = null); }, g = () => { let P = o.getBoundingClientRect(), T = s.getBoundingClientRect(), L = Math.min(Math.max(8, P.right - T.width), i.innerWidth - T.width - 8), I = Math.min(P.bottom + 6, i.innerHeight - T.height - 8); s.style.left = `${L}px`, s.style.top = `${Math.max(8, I)}px`; }, v = () => { s.empty(); let P = s.createDiv({ cls: H("swimlane-manager-title") }); P.createSpan({ text: "Swimlanes" }); let T = KbBoardSwimlanes(t.state), L = s.createDiv({ cls: H("swimlane-manager-list") }); T.length ? T.forEach((I, A) => { let O = L.createDiv({ cls: H("swimlane-manager-row") }); O.dataset.swimlaneIndex = String(A); let C = O.createDiv({ cls: H("swimlane-manager-grip"), attr: { "aria-label": `Drag to reorder ${I}` } }); C.addClass("clickable-icon"), C.draggable = !0, Cd.setIcon(C, "grip-vertical"); let M = O.createSpan({ cls: H("swimlane-manager-name"), text: I }); M.title = I, C.addEventListener("dragstart", k => { l = A, c = I, O.classList.add(H("is-dragging")); try {
+    return; u = !0, m(), s.remove(), a.removeEventListener("pointerdown", R, !0), a.removeEventListener("keydown", w, !0), i.removeEventListener("resize", _), e._kbSwimlaneManagerClose === h && (e._kbSwimlaneManagerClose = null); }, g = () => { let P = o.getBoundingClientRect(), T = s.getBoundingClientRect(), L = Math.min(Math.max(8, P.right - T.width), i.innerWidth - T.width - 8), I = Math.min(P.bottom + 6, i.innerHeight - T.height - 8); s.style.left = `${L}px`, s.style.top = `${Math.max(8, I)}px`; }, v = () => { s.empty(); let P = s.createDiv({ cls: H("swimlane-manager-title") }); P.createSpan({ text: "Swimlanes" }); let T = KbBoardSwimlanes(t.state), L = s.createDiv({ cls: H("swimlane-manager-list") }); T.length ? T.forEach((I, A) => { let O = L.createDiv({ cls: H("swimlane-manager-row") }); O.dataset.swimlaneIndex = String(A); let C = O.createDiv({ cls: H("swimlane-manager-grip"), attr: { "aria-label": `Drag to reorder ${I}` } }); C.addClass("clickable-icon"), C.draggable = !0, Cd.setIcon(C, "grip-vertical"); let M = O.createSpan({ cls: H("swimlane-manager-name"), text: I }); M.title = "Click to rename", M.addEventListener("click", k => { k.preventDefault(), k.stopPropagation(), KbSwimRenameInline(e, t, M, I, () => i.setTimeout(v, 0)); }), C.addEventListener("dragstart", k => { l = A, c = I, O.classList.add(H("is-dragging")); try {
     k.dataTransfer.effectAllowed = "move", k.dataTransfer.setData("text/plain", I), k.dataTransfer.setDragImage(O, 14, 16);
 }
 catch { } }), C.addEventListener("dragend", () => { l = null, c = null, d = null, m(); }), O.addEventListener("dragover", k => { if (l === null)
@@ -7928,7 +7960,7 @@ catch { } }), C.addEventListener("dragend", () => { l = null, c = null, d = null
     k.dataTransfer.dropEffect = "move";
 }
 catch { } let B = O.getBoundingClientRect(), D = k.clientY < B.top + B.height / 2 ? "before" : "after"; d = { index: A, side: D }, m(), O.classList.add(H(D === "before" ? "drop-before" : "drop-after")); }), O.addEventListener("dragleave", k => { O.contains(k.relatedTarget) || O.classList.remove(H("drop-before"), H("drop-after")); }), O.addEventListener("drop", k => { if (l === null || !d)
-    return; k.preventDefault(), k.stopPropagation(); let B = d.index + (d.side === "after" ? 1 : 0); l < B && B--, B = Math.max(0, Math.min(T.length - 1, B)); let D = l; l = null, c = null, d = null, m(), D !== B && (t.setState(V => KbReorderSwimlanesState(V, D, B)), i.setTimeout(v, 0)); }); }) : L.createDiv({ cls: H("swimlane-manager-empty"), text: "No swimlanes yet" }); let I = s.createDiv({ cls: H("swimlane-manager-add") }), A = I.createEl("input", { type: "text", placeholder: "New swimlane" }), O = I.createEl("button", { attr: { "aria-label": "Add swimlane" } }); O.addClass("clickable-icon"), Cd.setIcon(O, "plus"); let C = () => { let M = A.value.trim(); M && (t.setState(k => KbAddSwimlaneState(k, M)), A.value = "", i.setTimeout(() => { v(), A.focus(); }, 0)); }; O.addEventListener("click", C), A.addEventListener("keydown", M => { M.key === "Enter" && C(), M.key === "Escape" && h(); }), i.requestAnimationFrame(g), i.setTimeout(() => A.focus(), 0); }, R = P => { s.contains(P.target) || o.contains(P.target) || h(); }, w = P => { P.key === "Escape" && h(); }, _ = () => g(); e._kbSwimlaneManagerClose = h, v(), i.requestAnimationFrame(() => { a.addEventListener("pointerdown", R, !0), a.addEventListener("keydown", w, !0), i.addEventListener("resize", _); }); return h; }
+    return; k.preventDefault(), k.stopPropagation(); let B = d.index + (d.side === "after" ? 1 : 0); l < B && B--, B = Math.max(0, Math.min(T.length - 1, B)); let D = l; l = null, c = null, d = null, m(), D !== B && (t.setState(V => KbReorderSwimlanesState(V, D, B)), i.setTimeout(v, 0)); }); }) : L.createDiv({ cls: H("swimlane-manager-empty"), text: "No swimlanes yet" }); let I = s.createDiv({ cls: H("swimlane-manager-add") }), A = I.createEl("input", { type: "text", placeholder: "New swimlane" }), O = I.createEl("button", { attr: { "aria-label": "Add swimlane" } }); O.addClass("clickable-icon"), Cd.setIcon(O, "plus"); let C = () => { let M = A.value.trim(); M && (t.setState(k => KbAddSwimlaneState(k, M)), A.value = "", i.setTimeout(() => { v(), A.focus(); }, 0)); }; O.addEventListener("click", C), A.addEventListener("keydown", M => { M.key === "Enter" && C(), M.key === "Escape" && h(); }), i.requestAnimationFrame(g), i.setTimeout(() => A.focus(), 0); }, R = P => { s.contains(P.target) || o.contains(P.target) || h(); }, w = P => { P.key === "Escape" && !(P.target instanceof HTMLElement && P.target.closest(`.${H("swimlane-manager-rename")}`)) && h(); }, _ = () => g(); e._kbSwimlaneManagerClose = h, v(), i.requestAnimationFrame(() => { a.addEventListener("pointerdown", R, !0), a.addEventListener("keydown", w, !0), i.addEventListener("resize", _); }); return h; }
 function KbSwimPlaceholder({ path: e, swimlane: t, index: r, isStatic: n }) { let i = xe(null), a = xe(null), o = Re(() => ({ id: nt(), type: "placeholder", accepts: [ft.Item], kbPath: e, kbSwimlane: t, kbEndOfSwimlane: !0, kbLaneIndex: e[0] }), [e[0], e[1], t]); return S("div", { ref: a, className: Je([H("swimlane-placeholder"), H("placeholder")]), children: S("div", { ref: i, children: n ? null : S(ii, { elementRef: i, measureRef: a, id: o.id, index: r, data: o }) }) }); }
 function KbSwimCell({ lane: e, laneIndex: t, swimlane: r, swimlanes: n, isStatic: i }) { let a = Se(jn), { stateManager: o, boardModifiers: s } = Se(We), [KbCellEditState, KbSetCellEditState] = Le(0), u = o.useSetting("new-card-insertion-method"), l = u === "prepend" || u === "prepend-compact", c = []; e.children.forEach((m, h) => { String(m.data.swimlane || "") === r && c.push({ item: m, index: h }); }); let d = KbSwimInsertIndex(e, r, n, l), KbEndIndex = KbSwimInsertIndex(e, r, n, !1), g = Ie(m => { let h = m.map(v => ({ ...v, data: { ...v.data, swimlane: r } })); s.insertItems([t, d], h); }, [s, t, d, r]); return S("div", { className: H("swimlane-cell"), children: S(La, { axis: "vertical", children: [...c.map(({ item: m, index: h }) => { if (a != null && a.active && !a.items.has(m))
                 return null; let v = { ...m, kbPath: [t, h], kbSwimlane: r }; return S(yg, { item: v, itemIndex: h, shouldMarkItemsComplete: !!e.data.shouldMarkItemsComplete, isStatic: i }, m.id); }), S(KbSwimPlaceholder, { path: [t, KbEndIndex], swimlane: r, index: KbEndIndex, isStatic: i })] }) }); }
@@ -8822,6 +8854,313 @@ var HC = ({ view: e, stateManager: t }) => { let r = t.useState(), n = px(), i =
     return S("div", { className: H("loading"), children: S("div", { className: "sk-pulse" }) }); if (r.data.errors.length > 0)
     return S("div", { children: [S("div", { children: "Error:" }), r.data.errors.map((J, Q) => S("div", { children: [S("div", { children: J.description }), S("pre", { children: J.stack })] }, Q))] }); let V = _ === "list" ? "vertical" : "horizontal", j = bb(r, u, s, l, d, { dateBefore: KbDateBefore, priority: KbPriorityFilter }); return S(Ts, { id: e.id, children: S(We.Provider, { value: T, children: S(jn.Provider, { value: j, children: S("div", { ref: i, className: Je([kh, { "something-is-dragging": n }, ...n3(r.data.frontmatter)]), ...L, children: [S(KbFullEditorHost, {}), S(KbSelectionHost, {}), (m || r.children.length === 0) && S(tC, { onNewLane: x, closeLaneForm: E }), c && (() => { let J = KbEnsureSearchToolbarSlot(e), KbSearchEl = S("div", { className: H("search-wrapper"), children: [S("input", { ref: a, value: o, onChange: Q => { s(Q.target.value); }, onKeyDown: Q => { Q.key === "Escape" && (s(""), l(""), KbSetDateBefore(""), KbSetPriorityFilter(""), Q.target.blur(), d(!1)); }, type: "text", className: H("filter-input"), placeholder: N("Search...") }), S("button", { type: "button", className: `${H("search-due-button")} ${KbDateBefore ? "has-value" : "is-empty"}`, onMouseDown: Q => { Q.preventDefault(), Q.stopPropagation(); let oe = Q.currentTarget.getBoundingClientRect(), te = KbDateBefore ? (0, gk.moment)(KbDateBefore, "YYYY-MM-DD", !0) : null, re = te && te.isValid() ? te.toDate() : null; KbOpenSingleDatePicker(e.getWindow(), t, { x: oe.left, y: oe.bottom + 4 }, re, ne => KbSetDateBefore(ne ? (0, gk.moment)(ne).format("YYYY-MM-DD") : "")); }, "aria-label": KbDateBefore ? `Due before ${KbDateBefore}` : "Due before", children: [S(Ut, { name: "lucide-calendar-clock" }), KbDateBefore && S("span", { children: KbDateBefore })] }), S(KbSearchPriorityPicker, { value: KbPriorityFilter, onChange: KbSetPriorityFilter }), S("button", { type: "button", className: `${H("search-cancel-button")} clickable-icon`, onClick: () => { s(""), l(""), KbSetDateBefore(""), KbSetPriorityFilter(""), d(!1); }, "aria-label": N("Cancel"), children: S(Ut, { name: "lucide-x" }) })] }); return J ? _r(KbSearchEl, J) : S("div", { className: H("search-inline"), children: KbSearchEl }); })(), _ === "table" ? S(NC, { boardData: r, stateManager: t }) : S(Sd, { id: e.id, className: Je([H("board"), { [H("horizontal")]: _ !== "list", [H("vertical")]: _ === "list", [H("swimlane-mode")]: V === "horizontal" && KbBoardSwimlanes(r).length > 0, "is-adding-lane": m }]), triggerTypes: e3, children: S("div", { children: V === "horizontal" && KbBoardSwimlanes(r).length ? S(KbSwimlaneBoard, { board: r }) : S(La, { axis: V, children: [S(hx, { lanes: r.children, collapseDir: V }), S(Oa, { accepts: t3, className: H("lane-placeholder"), index: r.children.length })] }) }) })] }) }) }) }); };
 function KbOpenAddSwimlaneModal(e, t) { let r = new ea.Modal(e.app); r.onOpen = () => { let { contentEl: n } = r; n.empty(), n.addClass(H("swimlane-modal")); n.createEl("h3", { text: "Add swimlane" }); let i = n.createEl("input", { type: "text", placeholder: "Swimlane name" }); i.addClass("mod-search-input"); let a = n.createDiv({ cls: H("swimlane-modal-actions") }), o = a.createEl("button", { text: "Add" }); o.addClass("mod-cta"); let s = () => { let u = i.value.trim(); u && (t.setState(l => KbAddSwimlaneState(l, u)), r.close()); }; o.addEventListener("click", s), i.addEventListener("keydown", u => { u.key === "Enter" && s(), u.key === "Escape" && r.close(); }), e.getWindow().setTimeout(() => i.focus(), 0); }, r.open(); }
+/* Built-in Gantt (6.22) ----------------------------------------------------------------
+   Adapted from pad-mac/Obsidian-Gantt-Evo v43, "current note" scope only: a bottom split
+   inside the board's own tab (no tab bar of its own), opened from the board toolbar, showing
+   this board's cards that have a date range or a deadline. It reads the board state, not the
+   file. Every write resolves the card by id first and refuses if it is gone (invariant 2),
+   then goes through stateManager.setState, so undo/redo, saving and Relay take their normal
+   path. Pane state is per device and board, in localStorage. Class names use kbg-, so the
+   stand-alone Gantt plugin's stylesheet cannot reach in. */
+var KbObs = require("obsidian");
+var KbGanttDayMs = 864e5, KbGanttRowH = 38, KbGanttAxisH = 52, KbGanttLaneH = 26, KbGanttGutter = 34, KbGanttShortLabel = 220;
+var KbGanttStoreKey = "kanban-vitro-gantt-v1";
+var KbGanttDefaults = { open: !1, height: 300, zoom: "week", groupBy: "column", colorMode: "status", showNames: !0, showDone: !0, labelWidth: 238, collapsed: [], toolbar: !0 };
+function KbGanttStoreAll(e) { try {
+    return JSON.parse(window.localStorage.getItem(`${KbGanttStoreKey}:${e.vault.getName()}`) || "{}") || {};
+}
+catch {
+    return {};
+} }
+function KbGanttLoad(e, t) { let r = Object.assign({}, KbGanttDefaults, KbGanttStoreAll(e)[t] || {}); return Array.isArray(r.collapsed) || (r.collapsed = []), r; }
+function KbGanttSave(e, t, r) { try {
+    let n = KbGanttStoreAll(e);
+    n[t] = r, window.localStorage.setItem(`${KbGanttStoreKey}:${e.vault.getName()}`, JSON.stringify(n));
+}
+catch { } }
+function KbGPad(e) { return String(e).padStart(2, "0"); }
+function KbGIso(e) { return `${e.getFullYear()}-${KbGPad(e.getMonth() + 1)}-${KbGPad(e.getDate())}`; }
+function KbGParse(e) { let t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(e || "")); if (!t)
+    return null; let r = new Date(+t[1], +t[2] - 1, +t[3]); return isNaN(r.getTime()) ? null : r; }
+function KbGStart(e) { return new Date(e.getFullYear(), e.getMonth(), e.getDate()); }
+function KbGAdd(e, t) { let r = new Date(e); return r.setDate(r.getDate() + t), r; }
+function KbGDayNo(e) { return Date.UTC(e.getFullYear(), e.getMonth(), e.getDate()) / KbGanttDayMs; }
+function KbGBetween(e, t) { return Math.round(KbGDayNo(t) - KbGDayNo(e)); }
+function KbGZoom(e) { switch (e) {
+    case "week": return { pxPerDay: 12, pad: 21, tick: 7 };
+    case "month": return { pxPerDay: 5, pad: 45, tick: 7 };
+    case "quarter": return { pxPerDay: 2.1, pad: 100, tick: 30 };
+    default: return { pxPerDay: 28, pad: 10, tick: 1 };
+} }
+var KbGLocateSvg = '<line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/>';
+var KbGTargetSvg = '<g transform="scale(1.5)" stroke-width="1.4"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.6"/><circle cx="8" cy="8" r=".6" fill="currentColor"/></g>';
+function KbGIcon(e, t, r = 16) { let n = e.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg"); n.setAttribute("width", String(r)), n.setAttribute("height", String(r)), n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("fill", "none"), n.setAttribute("stroke", "currentColor"), n.setAttribute("stroke-width", "2"), n.setAttribute("stroke-linecap", "round"), n.setAttribute("stroke-linejoin", "round"), n.setAttribute("aria-hidden", "true"), n.innerHTML = t, e.appendChild(n); return n; }
+function KbGFlag(e, t) { let r = e.createSpan({ cls: `${H("icon")} ${H("priority-flag")} kbg-flag ${t ? "is-" + String(t).toLowerCase() : "is-none"}` }), n = r.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg"); n.setAttribute("class", "kb-flag-svg"), n.setAttribute("width", "14"), n.setAttribute("height", "14"), n.setAttribute("viewBox", "0 0 16 16"), n.setAttribute("aria-hidden", "true"), n.innerHTML = `<path d="${KbFlagPath}" fill="${t ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`, r.appendChild(n); return r; }
+var KbGantt = class {
+    constructor(e) { this.view = e, this.app = e.app, this.path = e.file ? e.file.path : "", this.st = KbGanttLoad(this.app, this.path), this.sm = null, this.tasks = [], this.sig = "", this.timer = 0, this.renderEpoch = 0, this.scrollState = { left: 0, top: 0, anchorDay: null, initialized: !1 }, this.comp = null, this.tip = null, this.picker = null, this.tagColors = new Map, this.root = null, this.receiver = () => this.schedule(); }
+    get doc() { return this.view.containerEl.ownerDocument; }
+    get win() { return this.doc.defaultView || window; }
+    save() { KbGanttSave(this.app, this.path, this.st); }
+    labelW() { return this.st.showNames ? Math.max(140, Math.min(600, Math.round(Number(this.st.labelWidth) || 238))) : KbGanttGutter; }
+    mount() { if (this.root)
+        return; let e = this.view.containerEl, t = this.view.contentEl; e.addClass("kb-gantt-open"), this.divider = this.doc.createElement("div"), this.divider.className = "kb-gantt-divider", this.divider.setAttribute("aria-label", "Drag to resize the Gantt"), this.root = this.doc.createElement("div"), this.root.className = "kb-gantt-pane", t.after(this.divider, this.root), this.applyHeight(), this.attachDivider(); try {
+        this.ro = new (this.win.ResizeObserver || ResizeObserver)(() => { let r = this.root ? this.root.clientWidth : 0; this.lastWidth && Math.abs(r - this.lastWidth) > 40 && this.schedule(60, !0), this.lastWidth = r; }), this.ro.observe(this.root);
+    }
+    catch { } this.bind(), this.refresh(!0); }
+    unmount() { this.timer && this.win.clearTimeout(this.timer), this.timer = 0, this.unbind(), this.hideTip(), this.closePicker(), this.ro && this.ro.disconnect(), this.ro = null, this.comp && this.comp.unload(), this.comp = null, this.divider && this.divider.remove(), this.root && this.root.remove(), this.divider = null, this.root = null, this.sig = "", this.view.containerEl.removeClass("kb-gantt-open"); }
+    applyHeight() { this.root && (this.root.style.height = `${Math.max(120, Math.round(Number(this.st.height) || 300))}px`); }
+    attachDivider() { let e = this.divider; e.addEventListener("pointerdown", t => { if (t.button !== 0)
+        return; t.preventDefault(); let r = t.clientY, n = this.root.getBoundingClientRect().height, i = this.view.containerEl.getBoundingClientRect().height, a = t.pointerId; try {
+        e.setPointerCapture(a);
+    }
+    catch { } e.addClass("is-dragging"); let o = u => { u.pointerId === a && (this.st.height = Math.max(120, Math.min(i - 160, n - (u.clientY - r))), this.applyHeight()); }, s = u => { if (u.pointerId === a) {
+        e.removeEventListener("pointermove", o), e.removeEventListener("pointerup", s), e.removeEventListener("pointercancel", s), e.removeClass("is-dragging");
+        try {
+            e.releasePointerCapture(a);
+        }
+        catch { }
+        this.save();
+    } }; e.addEventListener("pointermove", o), e.addEventListener("pointerup", s), e.addEventListener("pointercancel", s); }); }
+    bind() { let e = this.view.file && this.view.plugin.stateManagers.get(this.view.file) || null; e !== this.sm && (this.unbind(), this.sm = e, e && e.stateReceivers.push(this.receiver)); }
+    unbind() { if (this.sm) {
+        let e = this.sm.stateReceivers.indexOf(this.receiver);
+        e >= 0 && this.sm.stateReceivers.splice(e, 1);
+    } this.sm = null; }
+    schedule(e = 120, t = !1) { this.root && (this.timer && this.win.clearTimeout(this.timer), this.timer = this.win.setTimeout(() => { this.timer = 0, this.refresh(t); }, e)); }
+    refresh(e = !1) { if (!this.root)
+        return; this.bind(); let t = this.collect(), r = JSON.stringify(t.map(n => [n.id, n.text, n.start && KbGIso(n.start), n.end && KbGIso(n.end), n.deadline && KbGIso(n.deadline), n.checked, n.priority, n.columnIndex, n.column, n.swimlane, n.category, n.categoryColor])); !e && r === this.sig || (this.sig = r, this.tasks = t, this.render()); }
+    collect() { let e = this.sm, t = e && e.state; if (!t || !Array.isArray(t.children))
+        return []; let r = [], n = e.getSetting("categories") || []; return t.children.forEach((i, a) => (i.children || []).forEach(o => { let s = o.data && o.data.titleRaw || "", u = KbExtractDateRange(s), l = KbExtractDeadline(s), c = u ? KbGParse(u.start) : null, d = u ? KbGParse(u.end || u.start) : null; c && d && d < c && ([c, d] = [d, c]), c && !d && (d = c); let m = l ? KbGParse(l) : null; if (!c && !m)
+        return; let h = KbFirstLineParts(KbStripManagedCardText(s, e)).line.replace(/(^|\s)\^[\w-]+\s*$/, "").replace(/^#{1,6}\s+/, "").trim(), g = KbGetCategoryName(o, e), v = g ? n.find(y => y.name === g) : null; r.push({ id: o.id, text: h || "Untitled card", start: c, end: d, deadline: m, checked: !!o.data.checked, priority: KbGetPriority(o), column: i.data && i.data.title || "", columnIndex: a, swimlane: String(o.data.swimlane || ""), category: g || "", categoryColor: v && v.color || "" }); })), r; }
+    visibleTasks() { return this.st.showDone ? this.tasks : this.tasks.filter(e => !e.checked); }
+    /* ---- writes: identity first, then the normal state path ---- */
+    writeCard(e, t) { let r = this.sm; if (!r || !KbFindItemPathById(r.state, e)) {
+        console.error("[Kanban Vitro] Refusing Gantt write: card identity no longer exists", e), new KbObs.Notice("This card is no longer on the board."), this.refresh(!0);
+        return;
+    } r.setState(n => { let i = KbFindItemPathById(n, e); if (!i)
+        return n; let a = cn(n, i), o = a.data.titleRaw, s = t(o); return s === o ? n : sh(n, i, { children: { [i[i.length - 1]]: { $set: r.updateItemContent(a, s) } } }); }), this.refresh(); }
+    commitDates(e, t, r) { this.writeCard(e.id, n => KbSetDateRangeText(n, KbGIso(t), KbGIso(r))); }
+    commitDeadline(e, t) { this.writeCard(e.id, r => KbSetDeadlineText(r, t ? KbGIso(t) : null)); }
+    /* ---- rendering ---- */
+    render() { if (!this.root)
+        return; let e = ++this.renderEpoch; this.hideTip(), this.closePicker(), this.comp && this.comp.unload(), this.comp = new KbObs.Component, this.comp.load(); let t = this.root; t.empty(), t.style.setProperty("--kbg-lw", `${this.labelW()}px`), t.toggleClass("kbg-names-hidden", !this.st.showNames), this.st.toolbar && this.renderToolbar(t); let r = t.createDiv({ cls: "kbg-chart-host" }), n = this.visibleTasks(); if (!n.length) {
+        let i = r.createDiv({ cls: "kbg-empty" });
+        KbObs.setIcon(i.createDiv({ cls: "kbg-empty-icon" }), "calendar-range"), i.createDiv({ cls: "kbg-empty-title", text: this.tasks.length ? "All dated cards are checked" : "No dated cards on this board" }), i.createDiv({ cls: "kbg-empty-sub", text: this.tasks.length ? "Show checked cards with the ✓ button." : "Add a date range or a deadline to a card (right click a card)." }), this.renderControlsToggle(r, !0);
+        return;
+    } this.renderChart(r, n, e), this.renderControlsToggle(r, !1), this.st.showNames && this.renderResizeHandle(r); }
+    renderControlsToggle(e, t) { let r = e.createDiv({ cls: `kbg-controls-slot${t ? " is-floating" : ""}` }), n = r.createEl("button", { cls: `kbg-controls-toggle${this.st.toolbar ? " is-open" : ""}`, attr: { type: "button", "aria-label": this.st.toolbar ? "Hide timeline controls" : "Show timeline controls", "aria-expanded": this.st.toolbar ? "true" : "false" } }); KbObs.setIcon(n, "sliders-horizontal"), n.addEventListener("click", () => { this.st.toolbar = !this.st.toolbar, this.save(), this.render(); }); }
+    renderResizeHandle(e) { let t = e.createDiv({ cls: "kbg-resize", attr: { "aria-label": "Drag to resize the task list" } }); t.addEventListener("pointerdown", r => { if (r.button !== 0)
+        return; r.preventDefault(), r.stopPropagation(); let n = r.clientX, i = this.labelW(), a = r.pointerId; try {
+        t.setPointerCapture(a);
+    }
+    catch { } t.addClass("is-dragging"), this.hideTip(); let o = i, s = l => { l.pointerId === a && (o = Math.max(140, Math.min(600, Math.round(i + l.clientX - n))), this.root && this.root.style.setProperty("--kbg-lw", `${o}px`)); }, u = l => { if (l.pointerId !== a)
+        return; t.removeEventListener("pointermove", s), t.removeEventListener("pointerup", u), t.removeEventListener("pointercancel", u), t.removeClass("is-dragging"); try {
+        t.releasePointerCapture(a);
+    }
+    catch { } o !== i && (this.st.labelWidth = o, this.save(), this.render()); }; t.addEventListener("pointermove", s), t.addEventListener("pointerup", u), t.addEventListener("pointercancel", u); }); }
+    renderToolbar(e) { let t = e.createDiv({ cls: "kbg-toolbar" }), r = t.createDiv({ cls: "kbg-zoom" }); for (let [s, u] of [["D", "day"], ["W", "week"], ["M", "month"], ["Q", "quarter"]]) {
+        let l = r.createEl("button", { cls: `kbg-button${this.st.zoom === u ? " is-active" : ""}`, text: s, attr: { type: "button", "aria-label": `${u[0].toUpperCase()}${u.slice(1)} zoom` } });
+        l.addEventListener("click", () => { this.st.zoom !== u && (this.st.zoom = u, this.save(), this.render()); });
+    } let n = this.sm ? KbBoardSwimlanes(this.sm.state) : [], i = [["column", "Column"]]; n.length && i.push(["swimlane", "Swimlane"]), i.push(["priority", "Priority"], ["none", "None"]); let a = t.createDiv({ cls: "kbg-control" }); a.createSpan({ cls: "kbg-control-label", text: "Grouping" }), this.createPicker(a, { cls: "kbg-group-picker", ariaLabel: "Timeline lanes", options: i, value: i.some(s => s[0] === this.st.groupBy) ? this.st.groupBy : "column", onSelect: s => { this.st.groupBy = s, this.save(), this.render(); } }); let o = t.createDiv({ cls: "kbg-control" }); o.createSpan({ cls: "kbg-control-label", text: "Color" }), this.createPicker(o, { cls: "kbg-color-picker", ariaLabel: "Bar colors", options: [["status", "Status"], ["priority", "Priority"], ["category", "Category"], ["tag", "First tag"]], value: this.st.colorMode, onSelect: s => { this.st.colorMode = s, this.tagColors.clear(), this.save(), this.render(); } }); for (let [s, u, l, c] of [["showNames", "panel-left", "Hide the task list", "Show the task list"], ["showDone", "circle-check", "Hide checked cards", "Show checked cards"]]) {
+        let d = t.createEl("button", { cls: `kbg-icon-button${this.st[s] ? " is-active" : ""}`, attr: { type: "button", "aria-label": this.st[s] ? l : c, "aria-pressed": this.st[s] ? "true" : "false" } });
+        KbObs.setIcon(d, u), d.addEventListener("click", () => { this.st[s] = !this.st[s], this.save(), this.render(); });
+    } t.createSpan({ cls: "kbg-toolbar-spacer" }); let p = t.createEl("button", { cls: "kbg-icon-button", attr: { type: "button", "aria-label": "Close Gantt" } }); KbObs.setIcon(p, "x"), p.addEventListener("click", () => this.view.kbGanttToggle(!1)); }
+    layout(e) { let t = this.st.groupBy; if (t === "none")
+        return e.map(o => ({ type: "task", task: o, height: KbGanttRowH })); let r = this.sm ? KbBoardSwimlanes(this.sm.state) : []; t === "swimlane" && !r.length && (t = "column"); let n = new Map, i = o => { if (t === "swimlane") {
+        let s = r.indexOf(o.swimlane);
+        return { key: `s:${o.swimlane}`, label: o.swimlane || "No swimlane", order: s < 0 ? 999 : s };
+    } if (t === "priority") {
+        let s = { P1: 1, P2: 2, P3: 3 }[o.priority] || 4;
+        return { key: `p:${s}`, label: s < 4 ? `P${s}` : "No priority", order: s, priority: s < 4 ? `P${s}` : null };
+    } return { key: `c:${o.columnIndex}`, label: o.column || "Untitled column", order: o.columnIndex }; }; for (let o of e) {
+        let s = i(o);
+        n.has(s.key) || n.set(s.key, { ...s, tasks: [] }), n.get(s.key).tasks.push(o);
+    } let a = []; for (let o of Array.from(n.values()).sort((s, u) => s.order - u.order)) {
+        let s = this.st.collapsed.includes(o.key);
+        if (a.push({ type: "lane", group: o, collapsed: s, height: KbGanttLaneH }), !s)
+            for (let u of o.tasks)
+                a.push({ type: "task", task: u, height: KbGanttRowH });
+    } return a; }
+    toggleLane(e) { let t = this.st.collapsed.indexOf(e); t >= 0 ? this.st.collapsed.splice(t, 1) : this.st.collapsed.push(e), this.save(), this.render(); }
+    renderChart(e, t, r) { let n = KbGZoom(this.st.zoom), i = n.pxPerDay, a = this.labelW(), o = null, s = null; for (let x of t)
+        for (let F of [x.start, x.end, x.deadline])
+            F && ((!o || F < o) && (o = F), (!s || F > s) && (s = F)); let u = Math.max(e.clientWidth || 0, this.root.clientWidth || 0), l = Math.max(500, u - a), c = Math.max(1, Math.ceil(l / i)), d = Math.max(n.pad, c), m = KbGAdd(o, -d), h = KbGAdd(s, d), g = Math.max(1, KbGBetween(m, h) + 1); g < c && (h = KbGAdd(h, c - g), g = c); let v = Math.max(g * i, l), y = this.layout(t), w = y.reduce((x, F) => x + F.height, 0); this.bodyH = w; let _ = e.createDiv({ cls: "kbg-scroll" }); _.addEventListener("scroll", () => this.hideTip(), { passive: !0 }); let E = _.createDiv({ cls: "kbg-canvas" }), C = x => `calc(var(--kbg-lw) + ${x}px)`; E.style.width = C(v), E.style.height = `${KbGanttAxisH + w}px`; let T = E.createDiv({ cls: "kbg-header" }); T.style.width = C(v); let L = T.createDiv({ cls: "kbg-corner" }); this.st.showNames && L.createSpan({ cls: "kbg-corner-title", text: `${t.length} ${t.length === 1 ? "card" : "cards"}` }); let V = T.createDiv({ cls: "kbg-axis" }); V.style.width = `${v}px`, this.renderAxisRange(E, V, m, 0, g, n, w); let j = (x = l) => { let F = Math.max(1, Math.ceil(x / i)), M = g; g += F, h = KbGAdd(h, F), v = Math.max(g * i, l), E.style.width = C(v), T.style.width = C(v), V.style.width = `${v}px`, E.querySelectorAll(".kbg-row, .kbg-lane-row").forEach(k => { k.style.width = C(v); }), this.renderAxisRange(E, V, m, M, g, n, w); }, J = x => { if (x <= 0)
+        return !1; let F = _.scrollWidth - (_.scrollLeft + _.clientWidth); return F > Math.max(180, _.clientWidth * .6) ? !1 : (j(Math.max(l, _.clientWidth)), !0); }, Q = KbGStart(new Date), te = KbGBetween(m, Q) * i; if (te >= 0) {
+        let x = E.createDiv({ cls: "kbg-today-line" });
+        x.style.left = C(te), x.style.top = `${KbGanttAxisH}px`, x.style.height = `${w}px`;
+    } let re = KbGanttAxisH, ne = 0; for (let x of y) {
+        if (x.type === "lane") {
+            let { group: P, collapsed: R } = x, O = E.createDiv({ cls: "kbg-lane-row" });
+            O.style.top = `${re}px`, O.style.width = C(v), O.style.height = `${KbGanttLaneH}px`;
+            let A = O.createEl("button", { cls: "kbg-lane-title", attr: { type: "button", "aria-expanded": R ? "false" : "true", "aria-label": `${R ? "Expand" : "Collapse"} ${P.label}` } });
+            KbObs.setIcon(A.createSpan({ cls: "kbg-lane-chevron" }), R ? "chevron-right" : "chevron-down"), P.priority && KbGFlag(A, P.priority), A.createSpan({ cls: "kbg-lane-name", text: P.label }), A.createSpan({ cls: "kbg-lane-count", text: String(P.tasks.length) }), A.addEventListener("click", () => this.toggleLane(P.key)), re += x.height;
+            continue;
+        }
+        let F = x.task, M = E.createDiv({ cls: `kbg-row${ne % 2 ? " is-alt" : ""}${F.checked ? " is-checked" : ""}` });
+        M.style.top = `${re}px`, M.style.width = C(v), M.style.height = `${KbGanttRowH}px`;
+        let k = F.start ? KbGBetween(m, F.start) * i : null, B = F.deadline ? KbGBetween(m, F.deadline) * i : null, D = (P, R) => { this.hideTip(); let O = Math.max(0, P - (R ? (_.clientWidth - this.labelW()) * .5 : 16)); _.scrollTo({ left: O, behavior: "smooth" }), this.scrollState.left = O, this.scrollState.anchorDay = KbGDayNo(m) + O / i, this.scrollState.initialized = !0; };
+        if (this.st.showNames) {
+            let P = M.createDiv({ cls: "kbg-name-cell" });
+            KbGFlag(P, F.priority);
+            let R = P.createDiv({ cls: "kbg-name-content" });
+            this.renderLabel(F, R);
+            let O = P.createDiv({ cls: "kbg-name-buttons" });
+            if (k !== null) {
+                let A = O.createEl("button", { cls: "kbg-jump", attr: { type: "button", "aria-label": "Jump to start" } });
+                KbGIcon(A, KbGLocateSvg, 15), A.addEventListener("click", I => { I.preventDefault(), I.stopPropagation(), D(k, !1); });
+            }
+            if (B !== null) {
+                let A = O.createEl("button", { cls: "kbg-jump is-deadline", attr: { type: "button", "aria-label": "Jump to deadline" } });
+                KbGIcon(A, KbGTargetSvg, 15), A.addEventListener("click", I => { I.preventDefault(), I.stopPropagation(), D(B, !0); });
+            }
+            P.toggleClass("has-buttons", O.childElementCount > 0), P.style.setProperty("--kbg-buttons", `${O.childElementCount * 24 + Math.max(0, O.childElementCount - 1) * 2 + 4}px`), P.addEventListener("dblclick", A => { A.target.closest("a,button") || this.locate(F); });
+        }
+        if (k !== null) {
+            let P = Math.max((KbGBetween(F.start, F.end) + 1) * i, 6), R = F.checked ? "done" : KbGDayNo(F.end) < KbGDayNo(Q) ? "overdue" : KbGDayNo(F.start) <= KbGDayNo(Q) ? "active" : "future", O = M.createDiv({ cls: this.st.colorMode === "status" ? `kbg-bar kbg-bar-${R}` : "kbg-bar kbg-bar-neutral" });
+            O.style.left = C(k), O.style.width = `${P}px`, O.dataset.x = String(k), O.dataset.taskId = F.id, F.deadline && !F.checked && F.end > F.deadline && O.addClass("is-past-deadline");
+            let A = O.createDiv({ cls: "kbg-handle kbg-handle-start" }), I = O.createDiv({ cls: "kbg-handle kbg-handle-end" }), K = O.createDiv({ cls: "kbg-bar-label" });
+            F.checked && KbObs.setIcon(O.createSpan({ cls: "kbg-done-badge", attr: { "aria-hidden": "true" } }), "check"), this.colorBar(O, F), this.renderLabel(F, K).then(() => { this.st.colorMode === "tag" && this.colorBarFromTag(O, K), this.positionLabel(K, P, B !== null && B + i / 2 >= k + P - 9 ? B + i / 2 + 15 - k : null); }), this.attachTip(O, F), O.addEventListener("dblclick", z => { z.target.closest("a") || this.locate(F); }), this.attachDrag(O, F, A, I, i, _, J, m);
+        }
+        if (B !== null) {
+            let P = M.createDiv({ cls: `kbg-deadline${!F.checked && KbGDayNo(F.deadline) < KbGDayNo(Q) ? " is-over" : ""}` });
+            P.style.left = C(B + i / 2), P.dataset.x = String(B + i / 2), KbGIcon(P, KbGTargetSvg, 14), this.attachTip(P, F, !0), this.attachDeadlineDrag(P, F, i), P.addEventListener("dblclick", R => { R.preventDefault(), this.locate(F); });
+        }
+        re += x.height, ne++;
+    } let fe = () => { r !== this.renderEpoch || !_.isConnected || (this.scrollState.left = _.scrollLeft, this.scrollState.top = _.scrollTop, this.scrollState.anchorDay = KbGDayNo(m) + _.scrollLeft / i, this.scrollState.initialized = !0); }; _.addEventListener("scroll", fe, { passive: !0 }), this.win.requestAnimationFrame(() => { if (r !== this.renderEpoch || !_.isConnected)
+        return; if (this.scrollState.initialized) {
+        let F = Math.max(0, _.scrollWidth - _.clientWidth), M = Number.isFinite(this.scrollState.anchorDay) ? (this.scrollState.anchorDay - KbGDayNo(m)) * i : this.scrollState.left;
+        _.scrollLeft = Math.min(F, Math.max(0, M)), _.scrollTop = Math.max(0, this.scrollState.top), fe();
+        return;
+    } let x = te - (_.clientWidth - a) * .45, F = KbGBetween(m, o) * i - (_.clientWidth - a) * .3; _.scrollLeft = Math.max(0, te >= 0 && te <= v ? x : F), fe(); }); }
+    renderAxisRange(e, t, r, n, i, a, o) { let s = this.st.zoom, u = a.pxPerDay, l = c => `calc(var(--kbg-lw) + ${c}px)`; for (let c = n; c < i; c++) {
+        let d = KbGAdd(r, c), m = c > 0 ? KbGAdd(r, c - 1) : null, h = c * u, g = c === 0 || !m || m.getMonth() !== d.getMonth() || m.getFullYear() !== d.getFullYear();
+        if (s === "quarter") {
+            let y = Math.floor(d.getMonth() / 3), w = m ? Math.floor(m.getMonth() / 3) : -1;
+            if (c === 0 || !m || m.getFullYear() !== d.getFullYear() || w !== y) {
+                let _ = t.createDiv({ cls: "kbg-month-label", text: `Q${y + 1} ${d.getFullYear()}` });
+                _.style.left = `${h + 5}px`;
+            }
+        }
+        else if (g) {
+            let y = t.createDiv({ cls: "kbg-month-label", text: d.toLocaleDateString(void 0, { month: "short", year: "numeric" }) });
+            y.style.left = `${h + 4}px`;
+        }
+        /* Month view: day numbers only (the month is named above), and a line down the
+           whole chart where a month ends. */
+        if (s === "month" && g && c > 0) {
+            let y = t.createDiv({ cls: "kbg-month-sep" });
+            y.style.left = `${h}px`;
+            let w = e.createDiv({ cls: "kbg-month-sep-body" });
+            w.style.left = l(h), w.style.top = `${KbGanttAxisH}px`, w.style.height = `${o}px`;
+        }
+        if ((s === "quarter" ? g : c % a.tick === 0) && !(s === "month" && new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() < 2)) {
+            let y = t.createDiv({ cls: "kbg-axis-tick" });
+            y.style.left = `${h}px`;
+            let w = y.createSpan({ cls: "kbg-axis-tick-label" });
+            w.textContent = s === "quarter" ? d.toLocaleDateString(void 0, { month: "short" }) : a.tick === 1 || s === "month" ? String(d.getDate()) : `${d.getDate()} ${d.toLocaleDateString(void 0, { month: "short" })}`;
+        }
+        if (d.getDay() === 0 || d.getDay() === 6) {
+            let y = e.createDiv({ cls: "kbg-weekend" });
+            y.style.left = l(h), y.style.top = `${KbGanttAxisH}px`, y.style.width = `${u}px`, y.style.height = `${o}px`;
+        }
+    } }
+    colorBar(e, t) { let r = this.st.colorMode, n = r === "priority" ? { P1: "var(--color-red, #e05252)", P2: "var(--color-orange, #d99032)", P3: "#4e75ed" }[t.priority] : r === "category" ? t.categoryColor : ""; n && (e.style.setProperty("--kbg-bar-custom", n), e.addClass("kbg-bar-custom-color")); }
+    colorBarFromTag(e, t) { try {
+        let r = Array.from(t.querySelectorAll("a.tag, .tag")).find(o => /^#\S+/.test(String(o.textContent || "").trim()));
+        if (!r)
+            return;
+        let n = String(r.textContent || "").trim().toLowerCase(), i = this.tagColors.get(n);
+        if (!i) {
+            let o = getComputedStyle(r), s = String(o.backgroundColor || "").trim();
+            i = s && s !== "transparent" && !/rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/.test(s) ? s : String(o.getPropertyValue("--tag-background") || "").trim() || String(o.color || "").trim(), i && this.tagColors.set(n, i);
+        }
+        i && (e.style.setProperty("--kbg-bar-custom", i), e.addClass("kbg-bar-custom-color"));
+    }
+    catch { } }
+    positionLabel(e, t, n = null) { this.win.requestAnimationFrame(() => { if (!e.isConnected)
+        return; let r = e.closest(".kbg-bar"); Math.max(0, t - 14) < KbGanttShortLabel ? (e.style.setProperty("--kbg-short-label-width", `${KbGanttShortLabel}px`), e.addClass("kbg-bar-label-outside"), r && r.addClass("kbg-label-outside"), e.style.left = n !== null && n > t + 6 && n - 15 < t + 6 + KbGanttShortLabel ? `${n}px` : "") : (e.removeClass("kbg-bar-label-outside"), r && r.removeClass("kbg-label-outside"), e.style.left = ""); }); }
+    async renderLabel(e, t) { t.empty(), t.addClass("kbg-inline-markdown"); let r = String(e.text || "Untitled card"); try {
+        await KbObs.MarkdownRenderer.render(this.app, r, t, this.path, this.comp);
+    }
+    catch {
+        t.textContent = r;
+    } t.querySelectorAll("h1,h2,h3,h4,h5,h6,p").forEach(n => { let i = this.doc.createElement("span"); for (i.className = `${n.className} kbg-inline-p`.trim(); n.firstChild;)
+        i.appendChild(n.firstChild); n.replaceWith(i); }), t.querySelectorAll("a").forEach(n => { n.setAttribute("draggable", "false"), n.addEventListener("pointerdown", i => i.stopPropagation()), n.addEventListener("dblclick", i => i.stopPropagation()), n.addEventListener("click", i => this.activateLink(i, n)); }); }
+    activateLink(e, t) { e.preventDefault(), e.stopPropagation(); let r = t.getAttribute("data-href") || t.getAttribute("href") || ""; if (t.hasClass("tag")) {
+        let n = this.app.internalPlugins && this.app.internalPlugins.getPluginById("global-search");
+        n && n.instance && n.instance.openGlobalSearch(`tag:${r.replace(/^#/, "")}`);
+        return;
+    } if (t.hasClass("internal-link")) {
+        this.app.workspace.openLinkText(r, this.path, KbLinkPane(r, KbObs.Keymap.isModEvent(e)));
+        return;
+    } if (/^[a-z][\w+.-]*:/i.test(r))
+        try {
+            this.win.open(r);
+        }
+        catch { } }
+    locate(e) { let t = this.view.contentEl, r = null; try {
+        r = t.querySelector(`.${H("item")}[data-kb-id="${CSS.escape(e.id)}"]`);
+    }
+    catch { } if (!r) {
+        new KbObs.Notice("This card is not visible on the board (a filter or a collapsed list may hide it).");
+        return;
+    } r.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }), r.removeClass("kb-gantt-flash"), r.offsetWidth, r.addClass("kb-gantt-flash"), this.win.setTimeout(() => r.removeClass("kb-gantt-flash"), 1600); }
+    /* ---- tooltip and pickers ---- */
+    hideTip() { let e = this.tip; this.tip = null, e && e.remove(); }
+    attachTip(e, t, r = !1) { let n = null, i = s => { if (!n || !n.isConnected)
+        return; let u = s.clientX + 12, l = s.clientY + 12, c = n.getBoundingClientRect(); u + c.width + 8 > this.win.innerWidth && (u = Math.max(8, s.clientX - c.width - 12)), l + c.height + 8 > this.win.innerHeight && (l = Math.max(8, s.clientY - c.height - 12)), n.style.left = `${u}px`, n.style.top = `${l}px`; }, a = s => { this.hideTip(), n = this.doc.body.createDiv({ cls: "kbg-tooltip" }), n.setAttribute("role", "tooltip"), t.start && n.createDiv({ cls: "kbg-tooltip-dates", text: `${KbGIso(t.start)} → ${KbGIso(t.end)}` }); if (t.deadline) {
+        let u = n.createDiv({ cls: "kbg-tooltip-deadline" });
+        KbGIcon(u, KbGTargetSvg, 11), u.createSpan({ text: `Deadline ${KbGIso(t.deadline)}` });
+    } n.createDiv({ cls: "kbg-tooltip-hint", text: r ? "Drag to move the deadline · double-click to show the card" : "Double-click to show the card" }), this.tip = n, n.addClass("is-visible"), i(s); }, o = () => { n && this.tip === n ? this.hideTip() : n && n.remove(), n = null; }; e.addEventListener("mouseenter", a), e.addEventListener("mousemove", i), e.addEventListener("mouseleave", o), e.addEventListener("pointerdown", o); }
+    closePicker() { let e = this.picker; if (this.picker = null, e) {
+        try {
+            e.cleanup();
+        }
+        catch { }
+        e.anchor.removeClass("is-open"), e.popup.remove();
+    } }
+    createPicker(e, { cls: t = "", ariaLabel: r = "", options: n = [], value: i, onSelect: a }) { let o = e.createEl("button", { cls: `kbg-picker ${t}`.trim(), attr: { type: "button", "aria-label": r, "aria-haspopup": "listbox", "aria-expanded": "false" } }), s = o.createSpan({ cls: "kbg-picker-label" }); KbObs.setIcon(o.createSpan({ cls: "kbg-picker-chevron" }), "chevron-down"); let u = i; s.setText((n.find(c => c[0] === u) || [0, String(u || "")])[1]); let l = () => { if (this.picker && this.picker.anchor === o) {
+        this.closePicker();
+        return;
+    } this.closePicker(), this.hideTip(); let c = this.doc.body.createDiv({ cls: "kbg-picker-popup", attr: { role: "listbox", "aria-label": r } }); for (let [g, v] of n) {
+        let y = c.createEl("button", { cls: `kbg-picker-option${g === u ? " is-selected" : ""}`, text: v, attr: { type: "button", role: "option", "aria-selected": g === u ? "true" : "false" } });
+        g === u && KbObs.setIcon(y.createSpan({ cls: "kbg-picker-check" }), "check"), y.addEventListener("click", w => { w.preventDefault(), w.stopPropagation(), this.closePicker(), g !== u && (u = g, s.setText(v), a(g)); });
+    } o.addClass("is-open"), o.setAttribute("aria-expanded", "true"); let d = () => { if (!c.isConnected || !o.isConnected)
+        return; let g = o.getBoundingClientRect(); c.style.minWidth = `${Math.max(g.width, 140)}px`, c.style.left = `${Math.max(8, Math.min(g.left, this.win.innerWidth - c.offsetWidth - 8))}px`; let v = g.bottom + 6; c.style.top = `${this.win.innerHeight - v - 8 >= c.offsetHeight ? v : Math.max(8, g.top - c.offsetHeight - 6)}px`; }; d(); let m = g => { o.contains(g.target) || c.contains(g.target) || this.closePicker(); }, h = g => { g.key === "Escape" && (g.preventDefault(), g.stopPropagation(), this.closePicker(), o.focus()); }; this.doc.addEventListener("pointerdown", m, !0), this.doc.addEventListener("keydown", h, !0), this.win.addEventListener("resize", d), this.picker = { anchor: o, popup: c, cleanup: () => { o.setAttribute("aria-expanded", "false"), this.doc.removeEventListener("pointerdown", m, !0), this.doc.removeEventListener("keydown", h, !0), this.win.removeEventListener("resize", d); } }; }; return o.addEventListener("click", c => { c.preventDefault(), c.stopPropagation(), l(); }), o; }
+    /* ---- dragging: bars (move, resize) and deadline markers ---- */
+    attachDrag(e, t, r, n, i, a, o, s) { let u = (l, c) => { if (l.button !== 0 || (this.hideTip(), l.target.closest("a")))
+        return; l.preventDefault(), l.stopPropagation(); let d = l.pointerId, m = l.clientX, h = a.scrollLeft, g = e.style.left, v = parseFloat(e.style.width) || i, y = t.start, w = t.end, _ = 0, E = l.clientX, x = 0, F = !0, M = performance.now(); e.addClass("is-dragging"); try {
+        e.setPointerCapture(d);
+    }
+    catch { } let k = P => { let R = a.getBoundingClientRect(), O = Math.min(R.right, R.left + this.labelW()), A = R.right; return P < O + 88 ? -900 * Math.pow(Math.min(1, Math.max(0, (O + 88 - P) / 88)), 2) : P > A - 88 ? 900 * Math.pow(Math.min(1, Math.max(0, (P - (A - 88)) / 88)), 2) : 0; }, B = () => { let P = E - m + (a.scrollLeft - h); if (c === "move") {
+        _ = Math.round(P / i), e.style.transform = `translate3d(${P}px, 0, 0)`;
+        return;
+    } if (c === "start") {
+        let O = Math.min(P, Math.max(0, v - i));
+        _ = Math.min(Math.round(O / i), KbGBetween(y, w)), e.style.transform = `translate3d(${O}px, 0, 0)`, e.style.width = `${Math.max(i, v - O)}px`;
+        return;
+    } let R = Math.max(P, -Math.max(0, v - i)); _ = Math.max(Math.round(R / i), -KbGBetween(y, w)), e.style.width = `${Math.max(i, v + R)}px`; }, D = P => { if (x = 0, !F)
+        return; let R = Math.min(24, Math.max(1, P - M)); M = P; let O = k(E), A = 0; if (O) {
+        O > 0 && o(1);
+        let I = a.scrollLeft;
+        a.scrollLeft = Math.min(Math.max(0, a.scrollWidth - a.clientWidth), Math.max(0, I + O * (R / 1e3))), A = a.scrollLeft - I, A && (this.scrollState.left = a.scrollLeft, this.scrollState.anchorDay = KbGDayNo(s) + a.scrollLeft / i, this.scrollState.initialized = !0);
+    } B(), O && (A || (O < 0 ? a.scrollLeft > 0 : O > 0)) && (x = this.win.requestAnimationFrame(D)); }, z = () => { x || (M = performance.now(), x = this.win.requestAnimationFrame(D)); }, X = () => { F = !1, x && this.win.cancelAnimationFrame(x), x = 0, e.removeEventListener("pointermove", U), e.removeEventListener("pointerup", Y), e.removeEventListener("pointercancel", Z), e.removeClass("is-dragging"); try {
+        e.releasePointerCapture(d);
+    }
+    catch { } }, U = P => { P.pointerId === d && (E = P.clientX, z()); }, Y = P => { if (P.pointerId !== d)
+        return; if (E = P.clientX, B(), this.scrollState.left = a.scrollLeft, this.scrollState.top = a.scrollTop, this.scrollState.anchorDay = KbGDayNo(s) + a.scrollLeft / i, this.scrollState.initialized = !0, X(), !_) {
+        e.style.transform = "", e.style.left = g, e.style.width = `${v}px`;
+        return;
+    } let R = y, O = w; c === "move" ? (R = KbGAdd(y, _), O = KbGAdd(w, _)) : c === "start" ? R = KbGAdd(y, _) : O = KbGAdd(w, _), this.commitDates(t, R, O); }, Z = P => { P.pointerId === d && (X(), e.style.transform = "", e.style.left = g, e.style.width = `${v}px`); }; e.addEventListener("pointermove", U), e.addEventListener("pointerup", Y), e.addEventListener("pointercancel", Z), z(); }; e.addEventListener("pointerdown", l => { l.target === r ? u(l, "start") : l.target === n ? u(l, "end") : u(l, "move"); }); }
+    attachDeadlineDrag(e, t, r) { e.addEventListener("pointerdown", n => { if (n.button !== 0)
+        return; n.preventDefault(), n.stopPropagation(), this.hideTip(); let i = n.pointerId, a = n.clientX, o = 0; try {
+        e.setPointerCapture(i);
+    }
+    catch { } e.addClass("is-dragging"); let s = c => { c.pointerId === i && (o = Math.round((c.clientX - a) / r), e.style.transform = `translate3d(${o * r}px, 0, 0)`); }, u = () => { e.removeEventListener("pointermove", s), e.removeEventListener("pointerup", l), e.removeEventListener("pointercancel", u), e.removeClass("is-dragging"); try {
+        e.releasePointerCapture(i);
+    }
+    catch { } e.style.transform = ""; }, l = c => { c.pointerId === i && (u(), o && this.commitDeadline(t, KbGAdd(t.deadline, o))); }; e.addEventListener("pointermove", s), e.addEventListener("pointerup", l), e.addEventListener("pointercancel", u); }); }
+};
 var Jr = "kanban", yo = "lucide-trello", gn = class extends ea.TextFileView {
     constructor(r, n) { super(r); this.actionButtons = {}; this.viewSettings = {}; this.kbLocalSyncHistory = []; this.initHeaderButtons = (0, ea.debounce)(() => this._initHeaderButtons(), 10, !0); this._initHeaderButtons = async () => { if (ea.Platform.isPhone) {
         let KbSm = this.plugin.getStateManager(this.file);
@@ -8840,6 +9179,11 @@ var Jr = "kanban", yo = "lucide-trello", gn = class extends ea.TextFileView {
         }
         else
             this.actionButtons["add-swimlane"] && this.actionButtons["add-swimlane"].setAttribute("aria-label", N("Manage swimlanes"));
+        if (!this.actionButtons["show-gantt"]) {
+            let n = this.addAction("kanban-vitro-gantt", "Gantt", () => this.kbGanttToggle());
+            n.addClass(H("ignore-click-outside")), this.actionButtons["show-gantt"] = n;
+        }
+        this.kbGanttSync();
         if (r.getSetting("show-add-list") && !this.actionButtons["show-add-list"]) {
             let n = this.addAction("lucide-plus-circle", N("Add a list"), () => { this.emitter.emit("showLaneForm", void 0); });
             n.addClass(H("ignore-click-outside")), this.actionButtons["show-add-list"] = n;
@@ -8881,7 +9225,7 @@ var Jr = "kanban", yo = "lucide-trello", gn = class extends ea.TextFileView {
         throw i == null || i.setError(n), n;
     } }
     onload() { super.onload(), ea.Platform.isMobile && this.containerEl.setCssProps({ "--mobile-navbar-height": this.app.mobileNavbar.containerEl.clientHeight + "px" }), this.register(this.containerEl.onWindowMigrated(() => { this.plugin.removeView(this), this.plugin.addView(this, this.data, this.isPrimary); })); }
-    onunload() { super.onunload(), this.previewQueue.clear(), this.previewCache.clear(), this.emitter.emit("queueEmpty"), this.plugin.removeView(this), this.emitter.removeAllListeners(), this.activeEditor = null, this.kbSearchToolbarSlot && this.kbSearchToolbarSlot.remove(), this.kbSearchToolbarSlot = null, this.actionButtons = {}; }
+    onunload() { this.kbGantt && this.kbGantt.unmount(), this.kbGantt = null, super.onunload(), this.previewQueue.clear(), this.previewCache.clear(), this.emitter.emit("queueEmpty"), this.plugin.removeView(this), this.emitter.removeAllListeners(), this.activeEditor = null, this.kbSearchToolbarSlot && this.kbSearchToolbarSlot.remove(), this.kbSearchToolbarSlot = null, this.actionButtons = {}; }
     handleRename(r, n) { this.file.path === r && this.plugin.handleViewFileRename(this, n); }
     requestSaveToDisk(r) { let n = Date.now(), i = r.length + ":" + KbFoldHash(r); this.kbLocalSyncHistory = (this.kbLocalSyncHistory || []).filter(a => n - a.t < 2500), this.kbLocalSyncHistory.push({ k: i, t: n }), this.kbLocalSyncHistory.length > 96 && this.kbLocalSyncHistory.splice(0, this.kbLocalSyncHistory.length - 96), this.data !== r && this.isPrimary ? (this.data = r, this.requestSave()) : this.data = r; }
     getViewData() { return this.data; }
@@ -8902,6 +9246,12 @@ var Jr = "kanban", yo = "lucide-trello", gn = class extends ea.TextFileView {
     getViewState(r) { var a; let i = this.plugin.stateManagers.get(this.file).getSetting(r); return (a = this.viewSettings[r]) != null ? a : i; }
     useViewState(r) { var a; let i = this.plugin.stateManagers.get(this.file).useSetting(r); return (a = this.viewSettings[r]) != null ? a : i; }
     getPortal() { let r = this.plugin.stateManagers.get(this.file); return S(HC, { stateManager: r, view: this }); }
+    /* Built-in Gantt: a bottom split inside this tab (KbGantt), per device and board. */
+    kbGanttToggle(r) { if (!this.file)
+        return; let n = this.kbGantt; n && n.path !== this.file.path && (n.unmount(), n = this.kbGantt = null); let i = r === void 0 ? !(n && n.root) : !!r; n || (n = this.kbGantt = new KbGantt(this)), n.st.open = i, n.save(), i ? n.mount() : n.unmount(), this.kbGanttSyncButton(); }
+    kbGanttSync() { if (!this.file)
+        return; let r = this.kbGantt; r && r.path !== this.file.path && (r.unmount(), r = this.kbGantt = null); (r ? r.st.open : KbGanttLoad(this.app, this.file.path).open) ? (r || (r = this.kbGantt = new KbGantt(this)), r.root ? r.sm !== (this.plugin.stateManagers.get(this.file) || null) && r.refresh(!0) : r.mount()) : r && r.root && r.unmount(), this.kbGanttSyncButton(); }
+    kbGanttSyncButton() { let r = this.actionButtons["show-gantt"]; r && r.toggleClass("is-active", !!(this.kbGantt && this.kbGantt.root)); }
     getBoardSettings() { let r = this.plugin.stateManagers.get(this.file), n = r.state; new $d(this, { onSettingsChange: i => { r.setState(KbLatest => { let KbS = KbLatest && KbLatest.data && KbLatest.data.settings || {}, KbNext = { ...i }; KbS["zotflow-imported"] !== void 0 ? KbNext["zotflow-imported"] = KbS["zotflow-imported"] : delete KbNext["zotflow-imported"]; return (0, BC.default)(KbLatest, { data: { settings: { $set: KbNext } } }); }); } }, n.data.settings).open(); }
     onPaneMenu(r, n, i = !0) { if (n !== "more-options") {
         super.onPaneMenu(r, n);
