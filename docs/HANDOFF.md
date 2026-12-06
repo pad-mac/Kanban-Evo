@@ -28,9 +28,17 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.22.0, 2026-12-06)
+## Current state (as of 6.23.0, 2026-12-06)
 
-6.16.0 to 6.22.0 are released. Patrick has looked at 6.20.0 in Obsidian; 6.21.0 and 6.22.0 are **not yet confirmed**.
+6.16.0 to 6.23.0 are released. Patrick has looked at 6.22.0 in Obsidian (his feedback led to 6.23.0); 6.23.0 is **not yet confirmed**.
+
+6.23.0:
+- Gantt back to the original v43 header and list: the axis slides over the task list, the list is translucent with a blur, the settings toggle has its own slot with a separator again; the card count corner is gone. 6.22 had changed these without being asked; Patrick wanted the original's parts kept.
+- Gantt: no empty flag slot (only cards with a priority get a flag), deadline markers stay under the task list, a date pill ("15 Jan") beside every deadline marker, no double line at the top when the toolbar is closed.
+- Board settings "Date format on cards" (as before / 15.01.2027 / 15 Jan 2027) and "Long card height" (0 = never cut off).
+- The date row stays visible on long cards that are cut off.
+- Swimlane bars scroll under the column headers.
+- Minimal "Low contrast": swimlane bars slightly grey instead of white.
 
 6.22.0:
 - Built-in Gantt below the board (toolbar button), adapted from Obsidian-Gantt-Evo v43; see AGENTS.md. Its changes against v43: deadline markers and a jump-to-deadline button (target icon), jump-to-start icon `locate` (one ring), month zoom with day numbers only and month-end lines, flags in front of names, faded names that end before the hover buttons, solid hover backgrounds, resizable task list. The changes were not pushed to the Gantt repo.
@@ -82,10 +90,14 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
-- Gantt: toolbar button opens it below the board in the same tab; drag the divider; drag bars, their ends and deadline targets (undo with Ctrl/Cmd+Z); D/W/M/Q, grouping, colour, task list and checked toggles; resize the task list; hover a long name (fade before the two buttons, both buttons jump); double-click a bar to find the card; the pane stays per board after reopening.
-- Links in cards (editing and not editing) and in the metadata header open in a new tab; Ctrl/Cmd-click still splits.
-- Deadline from the card menu and the button row; the date row's height without and with the button row; clicking a date pill opens the right picker.
-- Swimlanes popover rename; search box focus ring.
+- Gantt (6.23): axis slides over the blurred task list when scrolled sideways; settings toggle in its own slot; only flagged rows indented; deadline markers and their date pills pass under the list; pill follows a deadline drag; one line at the top with the toolbar closed.
+- Date format setting (each option, a date this year and one next year); long card height setting (e.g. 200, 0, empty); dates visible on a cut-off long card, with and without the button row.
+- Swimlane board scrolled down: bars go under the column headers; a collapsed column's vertical title still starts at the top, hover and click on it in the header row; Minimal low contrast bars.
+- From 6.22, still open:
+  - Gantt: toolbar button opens it below the board in the same tab; drag the divider; drag bars, their ends and deadline targets (undo with Ctrl/Cmd+Z); D/W/M/Q, grouping, colour, task list and checked toggles; resize the task list; hover a long name (fade before the two buttons, both buttons jump); double-click a bar to find the card; the pane stays per board after reopening.
+  - Links in cards (editing and not editing) and in the metadata header open in a new tab; Ctrl/Cmd-click still splits.
+  - Deadline from the card menu and the button row; the date row's height without and with the button row; clicking a date pill opens the right picker.
+  - Swimlanes popover rename; search box focus ring.
 - From 6.21, still open:
   - Folded card: double-click opens the side pane with no flash (also on a folded metadata header card). Single click: caret at once, the card unfolds after 0.4 s or at the first key press; typing right away works.
   - Folded card whose first line is a pasted heading: plain bold text at card size, no `#`; unfolded or while editing it is a heading again.
@@ -116,3 +128,4 @@ Commit author: `pad-mac`.
 - Never be destructive with his data. Treat ZotFlow's database and his vault's notes as read-only unless he explicitly says otherwise.
 - **"Build" means build and release.** When he says build, implement, bump the version, merge to `main`, run the release workflow, and verify the asset. Never build or release before he says build.
 - When a release is out, tell him the version and what to test.
+- When porting code from one of his other plugins, keep its parts and look as they are. Change only what he asked for, and ask before redesigning anything (6.22 reworked the Gantt's header and task list unasked; 6.23 had to restore them).

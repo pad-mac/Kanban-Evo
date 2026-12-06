@@ -18,6 +18,10 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbDateRow` / `KbDeadlineBubble` / `Date row (6.22)` (styles.css) — start, end and deadline under the card text; deadline button in the button row
 - `KbGantt` / `Built-in Gantt (6.22)` — the Gantt pane below the board (class `KbGantt`, view methods `kbGanttToggle` / `kbGanttSync`, styles under `.kb-gantt-pane`, class names `kbg-`)
 - `KbSwimRenameInline` — click a name in the Swimlanes popover to rename it
+- `KbFmtCardMoment` / `KbDatePillLabel` / `card-date-format` — the per-board date format of the date row and the card tab's date button
+- `KbLongCardVars` / `long-card-height` — per-board height at which long cards are cut off until hovered (CSS variables on the board root)
+- `KbGShortDate` / `kbg-deadline-label` — the date pill next to a Gantt deadline marker
+- `KbRailLift` / `swimlane-rail-head` — the copy of a collapsed column's vertical title in the sticky header row
 - `KbLinkPane` / `triggerClickableToken` — links opened from a board go to a new tab
 - `#P1` / `#P2` / `#P3` — priority parsing/projection
 - `KbAddCardToCell` / `swimlane-segment` — + on a swimlane bar, per column
