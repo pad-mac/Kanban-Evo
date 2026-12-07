@@ -44,6 +44,10 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbPointerDown` / `KbMouseDown` / `KbDblClick` / `KbContextMenu` — double-click and right-click on a card that is not being edited (edit state taken at `pointerdown`, the pane opened on `dblclick`, because the drag hook's cancelled `pointerdown` suppresses `mousedown`)
 - `KbHold` / `KbEndHold` / `KbHoldKey`, `KbFoldHoldMs` — the folded look held for the double-click window after a click starts editing a folded card (class `kb-fold-hold`)
 - `KbMenuPriorityRow` — priority flags at the top of the card menu
+- `KbCardMenuTop` / `KbMenuLaneItems` / `KbMoveCardToLaneById` / `KbRemoveDateRangeById` — first section of the card menu and the Gantt menu (id-resolved)
+- `cardMenu` / `editCard` / `kbEditCard` — Gantt right-click menu; edit a card on the board from the Gantt
+- `kanban-vitro-card` / `yo` — card tab icon / board icon
+- `constructUI` — settings sections (plugin tab and board modal)
 - `Card geometry (6.19)` (styles.css) — card padding, button row and side column sizes
 - `swimlane-knockout` — fade of collapsed column titles behind swimlane bars
 - `KbSel` / `KbMoveSelectedWith` — multi-select and group drop

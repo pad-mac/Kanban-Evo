@@ -28,9 +28,16 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.25.0, 2026-12-07)
+## Current state (as of 6.26.0, 2026-12-07)
 
-6.16.0 to 6.25.0 are released. Patrick has looked at 6.24.0 in Obsidian (his feedback led to 6.25.0); 6.25.0 is **not yet confirmed**.
+6.16.0 to 6.26.0 are released. 6.25.0 and 6.26.0 are **not yet confirmed** in Obsidian (the 6.26 request did not report on 6.25).
+
+6.26.0:
+- Gantt: right-click menu on bars, deadline markers and task-list names: priority flags, date range, remove date, deadline, move to list, edit card (scrolls to the card on the board and starts editing it), open in full editor, open in side pane.
+- Card menu: "Remove date" and "Move to list" moved up into the first section (flags, date range, deadline). Both menus share that section, and its writes resolve the card by id.
+- Tab icons: the board tab shows `square-kanban` (the old `lucide-trello` no longer exists in lucide, so board tabs, the ribbon button and "Open as kanban board" had no icon); the card tab shows the same icon with the middle card filled.
+- View header: the Board view (table/list), Open as markdown and Archive completed cards buttons are gone, with their settings, commands and pane-menu items. Open as markdown is still in the tab's more-options menu. Boards stored as table or list view open as boards. A better archive is planned.
+- Settings: regrouped into sections (Cards, Button row, Dates, Inline dates, Lists, Board header buttons, Tags, Linked page metadata, Inline metadata, Archive, ZotFlow collection). Removed: date trigger, time trigger, list-view width and the removed buttons' toggles. Stored values are kept.
 
 6.25.0:
 - Gantt: active buttons (D/W/M/Q, task list, checked) and the board's Gantt button use the hover background with normal text; the theme's pale accent had faded their labels.
@@ -106,6 +113,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.26: Gantt right click on a bar, a deadline marker and a name in the task list: each item (flags, date range picker, remove date, deadline picker, move to list, edit card scrolls and puts the caret at the end, full editor tab, side pane); edit card on a card in a collapsed list gives a notice; undo after each write. Board card menu: new first section, Move to list submenu. Tab icons for a board and a card tab (light and dark). No table/list/markdown/archive buttons; a board with `kanban-plugin: list` in its frontmatter opens as a board. Settings: plugin tab and board settings, each section; values set before the update are still shown.
 - 6.25: Gantt active buttons and the board's Gantt button (label not lighter); Sort picker, each option; ticks on Mondays after moving a bar; empty rows down to the bottom while resizing the divider, also on a board without dates; drag a card from the board onto the timeline (empty row and a row with a bar), ghost bar and its dates, drop gives a week, a card with a range keeps its length, undo works, dropping on the task list or back on the board does nothing odd; a cut-off long card entered from below at its dates stays cut, moving up opens it; header pills (next start, next deadline), click opens the side pane, narrow pane hides titles then pills; swimlane names with g/p/y; ZotFlow: a standalone PDF and an image in the followed collection appear in the inbox and open from the card, a dragged standalone file drops as its link.
 - 6.24: a card with a footnote at the end of a line (`text[^1]`) and its definition: edit and leave it several times, no ` ^1]` appears; "Copy link to card" still works on cards with a block id; typing `@`, `@@` and `[[@citekey` in a card opens nothing; Gantt double-click on a name, a bar and a deadline marker opens the side pane; swimlane header: gap under the view buttons equals the gap above them, line under the header row, interrupted over collapsed columns.
 - Gantt (6.23): axis slides over the blurred task list when scrolled sideways; settings toggle in its own slot; only flagged rows indented; deadline markers and their date pills pass under the list; pill follows a deadline drag; one line at the top with the toolbar closed.
