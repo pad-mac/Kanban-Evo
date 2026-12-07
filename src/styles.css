@@ -1927,6 +1927,11 @@ body .kanban-plugin__lane.will-prepend .kanban-plugin__lane-items::-webkit-scrol
 .kanban-plugin__item-title-wrapper:hover {
   max-height: var(--kb-long-card-hover, 2500px);
 }
+/* 6.25: entered at its date row, a cut-off card stays cut off (see KbHoldCutRef). */
+.kanban-plugin__item-title-wrapper.kb-hold-cut,
+.kanban-plugin__item-title-wrapper.kb-hold-cut:hover {
+  max-height: var(--kb-long-card-height, 500px);
+}
 .kanban-plugin__item-title-wrapper::-webkit-scrollbar {
   width: 0 !important;
 }
@@ -2979,10 +2984,16 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban-vitro-card"] > .v
   background: var(--kbg-hover) !important;
   color: var(--text-normal);
 }
+/* Active (6.25): the hover background with normal text, as the file explorer's active
+   item; the accent made the label fade where a theme's accent is pale. */
 .kb-gantt-pane .kbg-button.is-active,
 .kb-gantt-pane .kbg-icon-button.is-active {
-  background: color-mix(in srgb, var(--interactive-accent) 16%, var(--background-primary)) !important;
-  color: var(--interactive-accent);
+  background: var(--background-modifier-hover) !important;
+  color: var(--text-normal);
+}
+.kb-gantt-pane .kbg-button.is-active:hover,
+.kb-gantt-pane .kbg-icon-button.is-active:hover {
+  background: color-mix(in srgb, var(--text-normal) 12%, transparent) !important;
 }
 .kb-gantt-pane .kbg-icon-button .svg-icon,
 .kb-gantt-pane .kbg-icon-button svg {
@@ -3036,6 +3047,7 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban-vitro-card"] > .v
 }
 .kb-gantt-pane .kbg-group-picker { width: 112px; }
 .kb-gantt-pane .kbg-color-picker { width: 104px; }
+.kb-gantt-pane .kbg-sort-picker { width: 118px; }
 .kb-gantt-pane .kbg-picker-label {
   flex: 1 1 auto;
   min-width: 0;
@@ -3640,3 +3652,120 @@ body.minimal-dark-tonal.theme-dark .kanban-plugin__swimlane-header:hover::before
 .kanban-plugin__swimlane-columns > .kanban-plugin__swimlane-collapsed-rail.kanban-plugin__swimlane-rail-head {
   background: var(--background-primary) !important;
 }
+
+/* Kanban Vitro 6.25: the board's Gantt button while the Gantt is open ----------------
+   The hover look of the view's icons (background, icon colour and opacity), not the
+   theme's accent, which faded the icon. */
+.view-actions .clickable-icon.kanban-plugin__gantt-action.is-active {
+  background-color: var(--background-modifier-hover);
+  color: var(--icon-color-hover, var(--text-normal));
+  opacity: var(--icon-opacity-hover, 1);
+}
+.view-actions .clickable-icon.kanban-plugin__gantt-action.is-active:hover {
+  background-color: color-mix(in srgb, var(--text-normal) 12%, transparent);
+}
+
+/* Kanban Vitro 6.25: dropping board cards on the Gantt ------------------------------
+   Empty rows fill the pane below the cards; a card dragged over the timeline shows a
+   ghost bar of the dates it will get (a week from the day under the pointer), and the
+   dragged card fades so the ghost stays visible. */
+.kb-gantt-pane .kbg-row.kbg-row-empty { border-bottom-color: color-mix(in srgb, var(--kbg-border) 45%, transparent); }
+.kb-gantt-pane .kbg-drop-ghost {
+  position: absolute;
+  z-index: 17;
+  box-sizing: border-box;
+  height: 26px;
+  margin-top: 6px;
+  border: 1.5px dashed color-mix(in srgb, var(--text-normal) 45%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text-normal) 8%, transparent);
+  pointer-events: none;
+}
+.kb-gantt-pane .kbg-drop-ghost-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 6px);
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+body.kb-gantt-drop-over .kanban-plugin__drag-container { opacity: .35; }
+body.kb-gantt-drop-over .kbg-tooltip { display: none; }
+
+/* Kanban Vitro 6.25: swimlane names keep their descenders ---------------------------
+   The name is cut off with an ellipsis (overflow: hidden) inside a button, whose line
+   height can be about 1 (theme), which clipped g, p and y at the bottom. 3px of padding
+   above and below, taken back by negative margins, give the glyphs room without moving
+   anything. */
+.kanban-plugin__swimlane-header .kanban-plugin__swimlane-title {
+  padding-block: 3px;
+  margin-block: -3px;
+}
+
+/* Kanban Vitro 6.25: next start and next deadline in the view header ----------------
+   Two pills after the back/forward buttons, in the view title's font size (set inline
+   from .view-header-title). The deadline is red like the date row's deadline pill. With
+   too little room the card titles go first (.is-compact), then the pills (.is-hidden). */
+.kanban-plugin__next-dates {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-left: 6px;
+}
+.kanban-plugin__next-dates.is-empty,
+.kanban-plugin__next-dates.is-hidden { display: none; }
+.kanban-plugin__next-pill {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  min-width: 0;
+  max-width: 240px;
+  margin: 0;
+  padding: 0 8px 0 7px;
+  border: 0 !important;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--background-modifier-hover) 70%, transparent) !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease;
+}
+.kanban-plugin__next-pill:hover { background: var(--background-modifier-hover) !important; }
+.kanban-plugin__next-pill svg {
+  display: block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--text-muted);
+}
+.kanban-plugin__next-pill-date {
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.kanban-plugin__next-pill-title {
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kanban-plugin__next-dates.is-compact .kanban-plugin__next-pill-title { display: none; }
+.kanban-plugin__next-pill.is-deadline {
+  color: var(--color-red, #e05252);
+  background: color-mix(in srgb, var(--color-red, #e05252) 13%, transparent) !important;
+}
+.kanban-plugin__next-pill.is-deadline:hover { background: color-mix(in srgb, var(--color-red, #e05252) 22%, transparent) !important; }
+.kanban-plugin__next-pill.is-deadline.is-today { background: color-mix(in srgb, var(--color-red, #e05252) 24%, transparent) !important; }
+.kanban-plugin__next-pill.is-deadline svg,
+.kanban-plugin__next-pill.is-deadline .kanban-plugin__next-pill-date { color: inherit; }

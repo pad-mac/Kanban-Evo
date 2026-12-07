@@ -24,6 +24,12 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbRailLift` / `swimlane-rail-head` — the copy of a collapsed column's vertical title in the sticky header row
 - `KbBlockIdChar` / `function H_()` — the micromark tokenizer for card block ids (`^id`)
 - `openCard(` (in `KbGantt`) — Gantt double-click opens the card in the side pane
+- `KbGanttDragOver` / `KbGanttDropEnd` / `dropTarget` / `kbLeaveTargets` — dropping board cards on the Gantt (ghost bar `kbg-drop-ghost`)
+- `fitRows` / `kbg-row-empty` — empty Gantt rows down to the bottom of the pane
+- `sorted(` (in `KbGantt`) / `kbg-sort-picker` — Gantt task order
+- `KbNextDates` / `kbNextSync` / `next-pill` — next start and next deadline in the view header
+- `KbHoldCutRef` / `kb-hold-cut` — long cards entered at the date row stay cut off
+- `KbZfStandaloneFile` / `KbZfFileLink` / `KbZfAddressKey` — ZotFlow inbox cards for standalone attachments
 - `KbLinkPane` / `triggerClickableToken` — links opened from a board go to a new tab
 - `#P1` / `#P2` / `#P3` — priority parsing/projection
 - `KbAddCardToCell` / `swimlane-segment` — + on a swimlane bar, per column

@@ -6756,9 +6756,22 @@ function KbDeadlineBubble({ item: e, isStatic: t }) { let { stateManager: r, boa
 function KbIsCardDateFormat(e) { return e === "german" || e === "day-month"; }
 function KbFmtCardMoment(e, t, r) { let n = e.isSame((0, gk.moment)(), "year"); return r === "german" ? e.format(n ? "DD.MM." : "DD.MM.YYYY") : r === "day-month" ? e.clone().locale("en").format(n ? "D MMM" : "D MMM YYYY") : e.format(n ? KbDateFormatWithoutYear(t) : t); }
 function KbDatePillLabel(e, t, r) { let n = (0, gk.moment)(e, "YYYY-MM-DD", !0); return n.isValid() ? KbFmtCardMoment(n, t, r) : e; }
+/* Next dates in the view header (6.25): the unchecked card that starts next and the one whose
+   deadline comes next (today or later; ties go to board order). */
+function KbNextDates(e) { let t = (0, gk.moment)().format("YYYY-MM-DD"), r = null, n = null; return ((e && e.children) || []).forEach(i => ((i && i.children) || []).forEach(a => { if (!a || !a.data || a.data.checked)
+    return; let o = KbExtractDateRange(a.data.titleRaw || ""), s = KbExtractDeadline(a); o && o.start >= t && (!r || o.start < r.date) && (r = { item: a, date: o.start }), s && s >= t && (!n || s < n.date) && (n = { item: a, date: s }); })), { start: r, deadline: n, today: t }; }
+/** A card's first line as plain text: no managed metadata, block id, heading marks, link syntax or emphasis. */
+function KbCardPlainTitle(e, t) { let r = KbFirstLineParts(KbStripManagedCardText(e && e.data && e.data.titleRaw || "", t)).line; return r.replace(/(^|\s)\^[A-Za-z0-9-]+\s*$/, "").replace(/^#{1,6}\s+/, "").replace(/!?\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/!?\[\[([^\]]+)\]\]/g, (n, i) => i.split("#")[0].split("/").pop()).replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`~=]+/g, "").replace(/\s+/g, " ").trim() || "Untitled card"; }
+/* Long cards (6.25): a cut-off card entered at its date row, or up to KbHoldCutLeeway px above
+   it, stays cut off (kb-hold-cut) until the pointer moves up into the text, so the dates do
+   not run away from the pointer. A card that is already open does not close again when the
+   pointer reaches its dates. Bound once per title wrapper; the row is looked up each time. */
+var KbHoldCutLeeway = 10, KbHoldBound = new WeakSet;
+function KbHoldCutRef(e) { let t = e && e.closest && e.closest(".kanban-plugin__item-title-wrapper"); if (!t || KbHoldBound.has(t))
+    return; KbHoldBound.add(t); let r = n => { let i = t.querySelector(".kanban-plugin__item-date-row"); return !!i && n.clientY >= i.getBoundingClientRect().top - KbHoldCutLeeway; }; t.addEventListener("pointerenter", n => { n.pointerType === "mouse" && r(n) && t.scrollHeight > t.clientHeight + 1 && t.classList.add("kb-hold-cut"); }), t.addEventListener("pointermove", n => { t.classList.contains("kb-hold-cut") && !r(n) && t.classList.remove("kb-hold-cut"); }), t.addEventListener("pointerleave", () => t.classList.remove("kb-hold-cut")); }
 function KbDateRow({ item: e, isStatic: t }) { let { stateManager: r, boardModifiers: n } = Se(We), i = r.useSetting("date-display-format"), KbF = r.useSetting("card-date-format"), a = KbExtractDateRange(e.data.titleRaw), o = KbExtractDeadline(e); if (!a && !o)
     return null; let s = (0, gk.moment)().format("YYYY-MM-DD"), u = (c, d) => { if (c.preventDefault(), c.stopPropagation(), t)
-    return; let m = c.currentTarget.getBoundingClientRect(), h = { x: m.left, y: m.bottom + 4 }, g = c.view || window; d ? KbOpenCardDeadline(g, r, n, e.id, h) : KbOpenCardDateRange(g, r, n, e.id, h); }, l = a && a.end && a.end !== a.start; return S("div", { className: H("item-date-row"), children: [a && S("button", { type: "button", className: `${H("date-pill")} is-start`, "data-ignore-drag": "true", "aria-label": l ? "Start date" : "Date", onClick: c => u(c, !1), children: KbDatePillLabel(a.start, i, KbF) }), l && S("span", { className: H("date-pill-sep"), "aria-hidden": "true" }), l && S("button", { type: "button", className: `${H("date-pill")} is-end`, "data-ignore-drag": "true", "aria-label": "End date", onClick: c => u(c, !1), children: KbDatePillLabel(a.end, i, KbF) }), o && S("button", { type: "button", className: Je([H("date-pill"), "is-deadline", { "is-over": !e.data.checked && o < s, "is-today": !e.data.checked && o === s }]), "data-ignore-drag": "true", "aria-label": `Deadline ${o}`, onClick: c => u(c, !0), children: [S(KbDeadlineIcon, { size: 10 }), S("span", { children: KbDatePillLabel(o, i, KbF) })] })] }); }
+    return; let m = c.currentTarget.getBoundingClientRect(), h = { x: m.left, y: m.bottom + 4 }, g = c.view || window; d ? KbOpenCardDeadline(g, r, n, e.id, h) : KbOpenCardDateRange(g, r, n, e.id, h); }, l = a && a.end && a.end !== a.start; return S("div", { className: H("item-date-row"), ref: KbHoldCutRef, children: [a && S("button", { type: "button", className: `${H("date-pill")} is-start`, "data-ignore-drag": "true", "aria-label": l ? "Start date" : "Date", onClick: c => u(c, !1), children: KbDatePillLabel(a.start, i, KbF) }), l && S("span", { className: H("date-pill-sep"), "aria-hidden": "true" }), l && S("button", { type: "button", className: `${H("date-pill")} is-end`, "data-ignore-drag": "true", "aria-label": "End date", onClick: c => u(c, !1), children: KbDatePillLabel(a.end, i, KbF) }), o && S("button", { type: "button", className: Je([H("date-pill"), "is-deadline", { "is-over": !e.data.checked && o < s, "is-today": !e.data.checked && o === s }]), "data-ignore-drag": "true", "aria-label": `Deadline ${o}`, onClick: c => u(c, !0), children: [S(KbDeadlineIcon, { size: 10 }), S("span", { children: KbDatePillLabel(o, i, KbF) })] })] }); }
 function vk({ item: e, stateManager: t }) { let r = Se(jn), n = t.getSetting("metadata-keys"), i = t.useSetting("inline-metadata-position") === "footer", a = t.useSetting("move-task-metadata"), { inlineMetadata: o } = e.data.metadata; if (!o || !i && !a)
     return null; let s = ll(); return S("span", { className: H("item-task-metadata"), children: o.map((u, l) => { var F, T; let c = Vu(u, n), { metadataKey: d, value: m, label: h } = c, g = Di.has(d); if (["start", "due", "deadline", "assignee"].includes(String(d).toLowerCase()))
         return null; if (!a && g || !i && !g)
@@ -7197,6 +7210,20 @@ async function KbZfListCollections() {
 function KbZfIsLinkableItem(item, libraryID) {
     return !!item && item.libraryID === libraryID && !item.parentItem && !item.trashed && item.itemType !== "attachment" && item.itemType !== "note" && item.itemType !== "annotation";
 }
+/** A standalone attachment's kind when it has a link of its own (pdf, epub, snapshot, image), else null. */
+function KbZfStandaloneFile(item, libraryID) {
+    if (!item || item.libraryID !== libraryID || item.parentItem || item.trashed || item.itemType !== "attachment")
+        return null;
+    let d = item.raw && item.raw.data || {}, ct = String(d.contentType || "");
+    if (d.linkMode === "linked_url")
+        return null;
+    return ct === "application/pdf" ? "pdf" : ct === "application/epub+zip" ? "epub" : ct === "text/html" ? "snapshot" : ct.startsWith("image/") ? "image" : null;
+}
+/** The link ZotFlow Evo drops for a standalone file: one that opens it in the reader, or an image embed. */
+function KbZfFileLink(libraryID, key, title, kind, isGroup) {
+    let text = String(title || "").replace(/[[\]|]/g, "").replace(/\s+/g, " ").trim();
+    return kind === "image" ? `![${text || "Image"}](zotero://select/${isGroup ? `groups/${libraryID}` : "library"}/items/${key})` : `[${text || "Attachment"}](obsidian://zotflow?type=open-attachment&libraryID=${libraryID}&key=${encodeURIComponent(key)})`;
+}
 /** The top-level items of a collection and its sub-collections, oldest first. */
 async function KbZfCollectionItems(cfg) {
     return KbZfWithDb(async (db) => {
@@ -7209,10 +7236,20 @@ async function KbZfCollectionItems(cfg) {
         let keys = new Set, walk = k => { if (keys.has(k))
             return; keys.add(k), (children.get(k) || []).forEach(walk); };
         walk(cfg.key);
-        let items = new Map;
+        let items = new Map, isGroup = !1;
+        try {
+            let lib = await KbZfRequest(db.transaction("libraries", "readonly").objectStore("libraries").get(cfg.libraryID));
+            isGroup = !!lib && lib.type === "group";
+        }
+        catch (e) { }
         for (let k of keys) {
             let rows = await KbZfGetAll(db, "items", k, "collections");
-            rows.forEach(r => { KbZfIsLinkableItem(r, cfg.libraryID) && !items.has(r.key) && items.set(r.key, { key: r.key, title: String(r.title || ""), dateAdded: String(r.dateAdded || "") }); });
+            rows.forEach(r => {
+                if (items.has(r.key))
+                    return;
+                let file = KbZfStandaloneFile(r, cfg.libraryID);
+                (file || KbZfIsLinkableItem(r, cfg.libraryID)) && items.set(r.key, { key: r.key, title: String(r.title || ""), dateAdded: String(r.dateAdded || ""), link: file ? KbZfFileLink(cfg.libraryID, r.key, r.title, file, isGroup) : null });
+            });
         }
         let list = Array.from(items.values()).sort((a, b) => a.dateAdded < b.dateAdded ? -1 : a.dateAdded > b.dateAdded ? 1 : 0);
         return { missing: !1, items: list, keys };
@@ -7251,14 +7288,31 @@ function KbZfEscapeLinkText(t) { return String(t || "").replace(/[\[\]]/g, m => 
 function KbZfProtocolLink(libraryID, key, title) {
     return `[${KbZfEscapeLinkText(title) || key}](obsidian://zotflow?type=open-note&libraryID=${libraryID}&key=${encodeURIComponent(key)})`;
 }
-/** Item keys of source notes the board already links to (cards and archive). */
+/** The item key of a ZotFlow open-note / open-attachment link or a zotero://select item address, else null. */
+function KbZfAddressKey(url) {
+    let z = /^obsidian:\/\/zotflow\?(.*)$/i.exec(url);
+    if (z)
+        try {
+            let q = new URLSearchParams(z[1]), type = q.get("type"), k = q.get("key");
+            return (type === "open-note" || type === "open-attachment") && k ? k : null;
+        }
+        catch (e) {
+            return null;
+        }
+    let s = /^zotero:\/\/select\/(?:library|groups\/\d+)\/items\/([A-Za-z0-9]+)$/i.exec(url);
+    return s ? s[1] : null;
+}
+/** Item keys the board already links to (cards and archive): source notes and ZotFlow addresses. */
 function KbZfBoardKeys(stateManager, board) {
     let app = stateManager.app, from = stateManager.file.path, keys = new Set, re = /\[\[([^\]|#^]+)[^\]]*\]\]|\]\(<([^>]+)>\)|\]\(([^)\s]+)\)/g, visit = item => {
         let t = item && item.data && item.data.titleRaw || "";
         for (let m of t.matchAll(re)) {
             let lp = m[1] || m[2] || m[3] || "";
-            if (!m[1] && /^[a-z][a-z0-9+.-]*:/i.test(lp))
+            if (!m[1] && /^[a-z][a-z0-9+.-]*:/i.test(lp)) {
+                let zk = KbZfAddressKey(lp);
+                zk && keys.add(zk);
                 continue;
+            }
             if (!m[1])
                 try {
                     lp = decodeURI(lp);
@@ -7297,7 +7351,8 @@ async function KbZfDropLinks(stateManager, dataTransfer) {
     let items = payload.items.filter(i => i && typeof i.libraryID == "number" && typeof i.key == "string" && i.key);
     if (!items.length)
         return null;
-    let app = stateManager.app, from = stateManager.file.path, index = KbZfNoteIndex(app), out = items.map(it => { let f = KbZfFindNote(index, it.libraryID, it.key); return f ? app.fileManager.generateMarkdownLink(f, from) : null; }), missing = items.filter((it, i) => !out[i]);
+    let app = stateManager.app, from = stateManager.file.path, index = KbZfNoteIndex(app), out = items.map(it => { if (typeof it.link == "string" && it.link.trim())
+        return it.link.trim(); let f = KbZfFindNote(index, it.libraryID, it.key); return f ? app.fileManager.generateMarkdownLink(f, from) : null; }), missing = items.filter((it, i) => !out[i]);
     if (missing.length) {
         let titles = await KbZfItemTitles(missing);
         items.forEach((it, i) => { out[i] || (out[i] = KbZfProtocolLink(it.libraryID, it.key, titles.get(`${it.libraryID}:${it.key}`) || "")); });
@@ -7420,6 +7475,10 @@ var KbZfInbox = class {
                 marks.push(it.key);
                 continue;
             }
+            if (it.link) {
+                cards.push({ key: it.key, link: it.link });
+                continue;
+            }
             let f = KbZfFindNote(index, cfg.libraryID, it.key);
             f ? cards.push({ key: it.key, link: this.app.fileManager.generateMarkdownLink(f, sm.file.path) }) : pending.add(it.key);
         }
@@ -7522,9 +7581,13 @@ var md = class {
     dragStart(t, r) { var a; let n = (r == null ? void 0 : r.dataset.hitboxid) || t.currentTarget.dataset.hitboxid; if (!n)
         return; let i = getComputedStyle(r || t.currentTarget); this.dragEntityId = n, this.dragOrigin = { x: t.pageX, y: t.pageY }, this.dragPosition = { x: t.pageX, y: t.pageY }, this.dragEntity = this.hitboxEntities.get(n), this.dragOriginHitbox = (a = this.dragEntity) == null ? void 0 : a.getHitbox(), this.dragEntityMargin = [parseFloat(i.marginLeft) || 0, parseFloat(i.marginTop) || 0, parseFloat(i.marginRight) || 0, parseFloat(i.marginBottom) || 0], this.emitter.emit("dragStart", this.getDragEventData()); }
     dragStartHTML(t, r) { this.isHTMLDragging = !0; let n = pg(t.pageX, t.pageY, [], r, t.view); this.dragEntityId = n.entityId, this.dragOrigin = { x: t.pageX, y: t.pageY }, this.dragPosition = { x: t.pageX, y: t.pageY }, this.dragEntity = n, this.dragOriginHitbox = n.getHitbox(), this.dragEntityMargin = [0, 0, 0, 0], this.emitter.emit("dragStart", this.getDragEventData()); }
-    dragMove(t) { this.dragPosition = { x: t.pageX, y: t.pageY }, this.emitter.emit("dragMove", this.getDragEventData()), this.calculateDragIntersect(); }
+    dragMove(t) { this.dragPosition = { x: t.pageX, y: t.pageY }, this.emitter.emit("dragMove", this.getDragEventData()), KbGanttDragOver(t, this) || this.calculateDragIntersect(); }
+    kbLeaveTargets() { if (this.scrollIntersection) {
+        let [r, n] = this.scrollIntersection, i = r.getData(), a = r.entityId;
+        this.emitter.emit("endDragScroll", { ...this.getDragEventData(), scrollEntity: r, scrollEntityId: a, scrollEntitySide: i.side, scrollStrength: n }, a), this.scrollIntersection = void 0;
+    } this.primaryIntersection && (this.emitter.emit("dragLeave", this.getDragEventData(), this.primaryIntersection.entityId), this.primaryIntersection = void 0); }
     dragMoveHTML(t) { this.dragPosition = { x: t.pageX, y: t.pageY }, this.emitter.emit("dragMove", this.getDragEventData()), this.calculateDragIntersect(); }
-    dragEnd(t) { KbDropCardIntoMarkdown(t, this.dragEntity) && (this.primaryIntersection = void 0, this.scrollIntersection = void 0), this.emitter.emit("dragEnd", this.getDragEventData()), this.dragEntityMargin = void 0, this.dragEntity = void 0, this.dragEntityId = void 0, this.dragOrigin = void 0, this.dragOriginHitbox = void 0, this.dragPosition = void 0, this.scrollIntersection = void 0, this.primaryIntersection = void 0; }
+    dragEnd(t) { (KbGanttDropEnd(t, this.dragEntity) || KbDropCardIntoMarkdown(t, this.dragEntity)) && (this.primaryIntersection = void 0, this.scrollIntersection = void 0), this.emitter.emit("dragEnd", this.getDragEventData()), this.dragEntityMargin = void 0, this.dragEntity = void 0, this.dragEntityId = void 0, this.dragOrigin = void 0, this.dragOriginHitbox = void 0, this.dragPosition = void 0, this.scrollIntersection = void 0, this.primaryIntersection = void 0; }
     dragEndHTML(t, r, n, i) { this.isHTMLDragging = !1, i || (this.dragEntity = pg(t.pageX, t.pageY, n, r, t.view), this.emitter.emit("dragEnd", this.getDragEventData())), this.dragEntityMargin = void 0, this.dragEntity = void 0, this.dragEntityId = void 0, this.dragOrigin = void 0, this.dragOriginHitbox = void 0, this.dragPosition = void 0, this.scrollIntersection = void 0, this.primaryIntersection = void 0, i && this.emitter.emit("dragEnd", this.getDragEventData()); }
     onHTMLDragLeave(t) { this.win.clearTimeout(this.dragOverTimeout), this.dragOverTimeout = this.win.setTimeout(t, 351); }
     calculateDragIntersect() { if (!this.dragEntity || !this.dragPosition || !this.dragOrigin || !this.dragOriginHitbox)
@@ -8872,7 +8935,34 @@ function KbOpenAddSwimlaneModal(e, t) { let r = new ea.Modal(e.app); r.onOpen = 
 var KbObs = require("obsidian");
 var KbGanttDayMs = 864e5, KbGanttRowH = 38, KbGanttAxisH = 52, KbGanttLaneH = 26, KbGanttGutter = 44, KbGanttShortLabel = 220;
 var KbGanttStoreKey = "kanban-vitro-gantt-v1";
-var KbGanttDefaults = { open: !1, height: 300, zoom: "week", groupBy: "column", colorMode: "status", showNames: !0, showDone: !0, labelWidth: 238, collapsed: [], toolbar: !0 };
+var KbGanttDefaults = { open: !1, height: 300, zoom: "week", groupBy: "none", colorMode: "priority", sortBy: "board", showNames: !0, showDone: !0, labelWidth: 238, collapsed: [], toolbar: !0 };
+/* Dropping board cards on the Gantt (6.25): the pane each Gantt draws in, and the Gantt a
+   card is being dragged over. */
+var KbGanttPanes = new WeakMap, KbGanttHover = null;
+function KbGanttAt(e) { let t = e && e.view && e.view.document; if (!t || typeof t.elementsFromPoint != "function")
+    return null; for (let r of t.elementsFromPoint(e.clientX, e.clientY)) {
+    let n = r && r.closest && r.closest(".kb-gantt-pane");
+    if (n)
+        return KbGanttPanes.get(n) || null;
+} return null; }
+function KbGanttDragItem(e) { try {
+    let t = e && e.getData();
+    return t && t.type === ft.Item && t.id && t.data ? { id: t.id, data: t.data } : null;
+}
+catch {
+    return null;
+} }
+/** A card dragged over a Gantt: its ghost bar there, and the board's own targets left. True when over a Gantt. */
+function KbGanttDragOver(e, t) { let r = KbGanttDragItem(t.dragEntity), n = r ? KbGanttAt(e) : null; if (KbGanttHover && KbGanttHover !== n && KbGanttHover.clearGhost(), KbGanttHover = n, !n)
+    return !1; n.dropTarget(e, r), n.doc.body.addClass("kb-gantt-drop-over"), t.kbLeaveTargets(); return !0; }
+/** The end of a card drag: dates from the Gantt it was dropped on. True when it ended over a Gantt. */
+function KbGanttDropEnd(e, t) { let r = KbGanttHover; if (!r)
+    return !1; KbGanttHover = null; try {
+    r.finishDrop(e, KbGanttDragItem(t));
+}
+catch (n) {
+    console.error("[Kanban Vitro] Gantt drop failed", n), r.clearGhost();
+} return !0; }
 function KbGanttStoreAll(e) { try {
     return JSON.parse(window.localStorage.getItem(`${KbGanttStoreKey}:${e.vault.getName()}`) || "{}") || {};
 }
@@ -8911,11 +9001,11 @@ var KbGantt = class {
     save() { KbGanttSave(this.app, this.path, this.st); }
     labelW() { return this.st.showNames ? Math.max(140, Math.min(600, Math.round(Number(this.st.labelWidth) || 238))) : KbGanttGutter; }
     mount() { if (this.root)
-        return; let e = this.view.containerEl, t = this.view.contentEl; e.addClass("kb-gantt-open"), this.divider = this.doc.createElement("div"), this.divider.className = "kb-gantt-divider", this.divider.setAttribute("aria-label", "Drag to resize the Gantt"), this.root = this.doc.createElement("div"), this.root.className = "kb-gantt-pane", t.after(this.divider, this.root), this.applyHeight(), this.attachDivider(); try {
-        this.ro = new (this.win.ResizeObserver || ResizeObserver)(() => { let r = this.root ? this.root.clientWidth : 0; this.lastWidth && Math.abs(r - this.lastWidth) > 40 && this.schedule(60, !0), this.lastWidth = r; }), this.ro.observe(this.root);
+        return; let e = this.view.containerEl, t = this.view.contentEl; e.addClass("kb-gantt-open"), this.divider = this.doc.createElement("div"), this.divider.className = "kb-gantt-divider", this.divider.setAttribute("aria-label", "Drag to resize the Gantt"), this.root = this.doc.createElement("div"), this.root.className = "kb-gantt-pane", t.after(this.divider, this.root), KbGanttPanes.set(this.root, this), this.applyHeight(), this.attachDivider(); try {
+        this.ro = new (this.win.ResizeObserver || ResizeObserver)(() => { let r = this.root ? this.root.clientWidth : 0, KbHt = this.root ? this.root.clientHeight : 0; this.lastWidth && Math.abs(r - this.lastWidth) > 40 && this.schedule(60, !0), this.lastWidth = r, KbHt !== this.lastHeight && (this.lastHeight = KbHt, this.fitRows()); }), this.ro.observe(this.root);
     }
     catch { } this.bind(), this.refresh(!0); }
-    unmount() { this.timer && this.win.clearTimeout(this.timer), this.timer = 0, this.unbind(), this.hideTip(), this.closePicker(), this.ro && this.ro.disconnect(), this.ro = null, this.comp && this.comp.unload(), this.comp = null, this.divider && this.divider.remove(), this.root && this.root.remove(), this.divider = null, this.root = null, this.sig = "", this.view.containerEl.removeClass("kb-gantt-open"); }
+    unmount() { this.timer && this.win.clearTimeout(this.timer), this.timer = 0, this.unbind(), this.hideTip(), this.closePicker(), this.clearGhost(), KbGanttHover === this && (KbGanttHover = null), this.geo = null, this.ro && this.ro.disconnect(), this.ro = null, this.comp && this.comp.unload(), this.comp = null, this.divider && this.divider.remove(), this.root && this.root.remove(), this.divider = null, this.root = null, this.sig = "", this.view.containerEl.removeClass("kb-gantt-open"); }
     applyHeight() { this.root && (this.root.style.height = `${Math.max(120, Math.round(Number(this.st.height) || 300))}px`); }
     attachDivider() { let e = this.divider; e.addEventListener("pointerdown", t => { if (t.button !== 0)
         return; t.preventDefault(); let r = t.clientY, n = this.root.getBoundingClientRect().height, i = this.view.containerEl.getBoundingClientRect().height, a = t.pointerId; try {
@@ -8951,11 +9041,7 @@ var KbGantt = class {
     commitDeadline(e, t) { this.writeCard(e.id, r => KbSetDeadlineText(r, t ? KbGIso(t) : null)); }
     /* ---- rendering ---- */
     render() { if (!this.root)
-        return; let e = ++this.renderEpoch; this.hideTip(), this.closePicker(), this.comp && this.comp.unload(), this.comp = new KbObs.Component, this.comp.load(); let t = this.root; t.empty(), t.style.setProperty("--kbg-lw", `${this.labelW()}px`), t.toggleClass("kbg-names-hidden", !this.st.showNames), this.st.toolbar && this.renderToolbar(t); let r = t.createDiv({ cls: "kbg-chart-host" }), n = this.visibleTasks(); if (!n.length) {
-        let i = r.createDiv({ cls: "kbg-empty" });
-        KbObs.setIcon(i.createDiv({ cls: "kbg-empty-icon" }), "calendar-range"), i.createDiv({ cls: "kbg-empty-title", text: this.tasks.length ? "All dated cards are checked" : "No dated cards on this board" }), i.createDiv({ cls: "kbg-empty-sub", text: this.tasks.length ? "Show checked cards with the ✓ button." : "Add a date range or a deadline to a card (right click a card)." }), this.renderControlsToggle(r, !0);
-        return;
-    } this.renderChart(r, n, e), this.renderControlsToggle(r, !1), this.st.showNames && this.renderResizeHandle(r); }
+        return; let e = ++this.renderEpoch; this.hideTip(), this.closePicker(), this.comp && this.comp.unload(), this.comp = new KbObs.Component, this.comp.load(); let t = this.root; t.empty(), t.style.setProperty("--kbg-lw", `${this.labelW()}px`), t.toggleClass("kbg-names-hidden", !this.st.showNames), this.st.toolbar && this.renderToolbar(t); let r = t.createDiv({ cls: "kbg-chart-host" }), n = this.visibleTasks(); this.renderChart(r, n, e), this.renderControlsToggle(r, !1), this.st.showNames && this.renderResizeHandle(r); }
     renderControlsToggle(e, t) { let r = e.createDiv({ cls: `kbg-controls-slot${t ? " is-floating" : ""}` }), n = r.createEl("button", { cls: `kbg-controls-toggle${this.st.toolbar ? " is-open" : ""}`, attr: { type: "button", "aria-label": this.st.toolbar ? "Hide timeline controls" : "Show timeline controls", "aria-expanded": this.st.toolbar ? "true" : "false" } }); KbObs.setIcon(n, "sliders-horizontal"), n.addEventListener("click", () => { this.st.toolbar = !this.st.toolbar, this.save(), this.render(); }); }
     renderResizeHandle(e) { let t = e.createDiv({ cls: "kbg-resize", attr: { "aria-label": "Drag to resize the task list" } }); t.addEventListener("pointerdown", r => { if (r.button !== 0)
         return; r.preventDefault(), r.stopPropagation(); let n = r.clientX, i = this.labelW(), a = r.pointerId; try {
@@ -8969,11 +9055,17 @@ var KbGantt = class {
     renderToolbar(e) { let t = e.createDiv({ cls: "kbg-toolbar" }), r = t.createDiv({ cls: "kbg-zoom" }); for (let [s, u] of [["D", "day"], ["W", "week"], ["M", "month"], ["Q", "quarter"]]) {
         let l = r.createEl("button", { cls: `kbg-button${this.st.zoom === u ? " is-active" : ""}`, text: s, attr: { type: "button", "aria-label": `${u[0].toUpperCase()}${u.slice(1)} zoom` } });
         l.addEventListener("click", () => { this.st.zoom !== u && (this.st.zoom = u, this.save(), this.render()); });
-    } let n = this.sm ? KbBoardSwimlanes(this.sm.state) : [], i = [["column", "Column"]]; n.length && i.push(["swimlane", "Swimlane"]), i.push(["priority", "Priority"], ["none", "None"]); let a = t.createDiv({ cls: "kbg-control" }); a.createSpan({ cls: "kbg-control-label", text: "Grouping" }), this.createPicker(a, { cls: "kbg-group-picker", ariaLabel: "Timeline lanes", options: i, value: i.some(s => s[0] === this.st.groupBy) ? this.st.groupBy : "column", onSelect: s => { this.st.groupBy = s, this.save(), this.render(); } }); let o = t.createDiv({ cls: "kbg-control" }); o.createSpan({ cls: "kbg-control-label", text: "Color" }), this.createPicker(o, { cls: "kbg-color-picker", ariaLabel: "Bar colors", options: [["status", "Status"], ["priority", "Priority"], ["category", "Category"], ["tag", "First tag"]], value: this.st.colorMode, onSelect: s => { this.st.colorMode = s, this.tagColors.clear(), this.save(), this.render(); } }); for (let [s, u, l, c] of [["showNames", "panel-left", "Hide the task list", "Show the task list"], ["showDone", "circle-check", "Hide checked cards", "Show checked cards"]]) {
+    } let n = this.sm ? KbBoardSwimlanes(this.sm.state) : [], i = [["column", "Column"]]; n.length && i.push(["swimlane", "Swimlane"]), i.push(["priority", "Priority"], ["none", "None"]); let a = t.createDiv({ cls: "kbg-control" }); a.createSpan({ cls: "kbg-control-label", text: "Grouping" }), this.createPicker(a, { cls: "kbg-group-picker", ariaLabel: "Timeline lanes", options: i, value: i.some(s => s[0] === this.st.groupBy) ? this.st.groupBy : "column", onSelect: s => { this.st.groupBy = s, this.save(), this.render(); } }); let o = t.createDiv({ cls: "kbg-control" }); o.createSpan({ cls: "kbg-control-label", text: "Color" }), this.createPicker(o, { cls: "kbg-color-picker", ariaLabel: "Bar colors", options: [["status", "Status"], ["priority", "Priority"], ["category", "Category"], ["tag", "First tag"]], value: this.st.colorMode, onSelect: s => { this.st.colorMode = s, this.tagColors.clear(), this.save(), this.render(); } }); let KbSo = t.createDiv({ cls: "kbg-control" }), KbSv = [["board", "Board order"], ["date", "Closest date"], ["priority", "Priority"]]; KbSo.createSpan({ cls: "kbg-control-label", text: "Sort" }), this.createPicker(KbSo, { cls: "kbg-sort-picker", ariaLabel: "Task order", options: KbSv, value: KbSv.some(s => s[0] === this.st.sortBy) ? this.st.sortBy : "board", onSelect: s => { this.st.sortBy = s, this.save(), this.render(); } }); for (let [s, u, l, c] of [["showNames", "panel-left", "Hide the task list", "Show the task list"], ["showDone", "circle-check", "Hide checked cards", "Show checked cards"]]) {
         let d = t.createEl("button", { cls: `kbg-icon-button${this.st[s] ? " is-active" : ""}`, attr: { type: "button", "aria-label": this.st[s] ? l : c, "aria-pressed": this.st[s] ? "true" : "false" } });
         KbObs.setIcon(d, u), d.addEventListener("click", () => { this.st[s] = !this.st[s], this.save(), this.render(); });
     } t.createSpan({ cls: "kbg-toolbar-spacer" }); let p = t.createEl("button", { cls: "kbg-icon-button", attr: { type: "button", "aria-label": "Close Gantt" } }); KbObs.setIcon(p, "x"), p.addEventListener("click", () => this.view.kbGanttToggle(!1)); }
-    layout(e) { let t = this.st.groupBy; if (t === "none")
+    /* Task order (6.25): board order (as collected), closest date to today (a running range
+       counts as today), or priority; ties keep board order. */
+    sorted(e) { let t = this.st.sortBy; if (t !== "date" && t !== "priority")
+        return e; let r = KbGDayNo(KbGStart(new Date)), n = o => { if (o.start && KbGDayNo(o.start) <= r && r <= KbGDayNo(o.end))
+        return 0; let s = 1 / 0; for (let u of [o.start, o.end, o.deadline])
+        u && (s = Math.min(s, Math.abs(KbGDayNo(u) - r))); return s; }, i = o => ({ P1: 1, P2: 2, P3: 3 })[o.priority] || 4; return e.map((o, s) => ({ o, s, k: t === "date" ? n(o) : i(o) })).sort((o, s) => o.k - s.k || o.s - s.s).map(o => o.o); }
+    layout(e) { e = this.sorted(e); let t = this.st.groupBy; if (t === "none")
         return e.map(o => ({ type: "task", task: o, height: KbGanttRowH })); let r = this.sm ? KbBoardSwimlanes(this.sm.state) : []; t === "swimlane" && !r.length && (t = "column"); let n = new Map, i = o => { if (t === "swimlane") {
         let s = r.indexOf(o.swimlane);
         return { key: `s:${o.swimlane}`, label: o.swimlane || "No swimlane", order: s < 0 ? 999 : s };
@@ -8989,13 +9081,31 @@ var KbGantt = class {
             for (let u of o.tasks)
                 a.push({ type: "task", task: u, height: KbGanttRowH });
     } return a; }
+    /* Empty rows below the cards down to the bottom of the pane, at least one (6.25): the grid
+       fills the pane, and a card can be dropped into an empty row. */
+    fitRows() { let e = this.geo; if (!e || !e.scroll.isConnected)
+        return; let t = Math.max(e.fillTop + KbGanttRowH, e.scroll.clientHeight); if (t === e.total)
+        return; e.total = t, e.fill.forEach(r => r.remove()), e.fill = [], e.slots = e.taskSlots.slice(); for (let r = e.fillTop, n = e.count; r < t; r += KbGanttRowH, n++) {
+        let i = e.canvas.createDiv({ cls: `kbg-row kbg-row-empty${n % 2 ? " is-alt" : ""}` });
+        i.style.top = `${r}px`, i.style.width = e.C(e.width()), i.style.height = `${Math.min(KbGanttRowH, t - r)}px`, this.st.showNames && i.createDiv({ cls: "kbg-name-cell" }), e.fill.push(i), e.slots.push({ top: r, height: KbGanttRowH });
+    } e.canvas.style.height = `${t}px`; }
+    /** The dates a card dropped at the pointer gets (a week, or the length of its current range), shown as a ghost bar; null outside the timeline. */
+    dropTarget(e, t) { let r = this.geo, n = this.sm, i = r && n && t && r.scroll.isConnected ? KbFindItemPathById(n.state, t.id) : null, a = () => (this.ghost && this.ghost.remove(), this.ghost = null, null); if (!i)
+        return a(); let o = r.scroll.getBoundingClientRect(), s = this.labelW(), u = e.clientX - o.left, l = e.clientY - o.top; if (u < s || u >= r.scroll.clientWidth || l < KbGanttAxisH || l >= r.scroll.clientHeight)
+        return a(); let c = Math.floor((u + r.scroll.scrollLeft - s) / r.i), d = l + r.scroll.scrollTop, m = r.slots.find(F => d < F.top + F.height) || r.slots[r.slots.length - 1]; if (!m)
+        return a(); let h = cn(n.state, i), g = KbExtractDateRange(h && h.data && h.data.titleRaw || ""), v = g ? KbGParse(g.start) : null, y = g ? KbGParse(g.end || g.start) : null, w = v && y ? Math.abs(KbGBetween(v, y)) + 1 : 7, _ = KbGAdd(r.m, c), E = KbGAdd(_, w - 1), x = this.ghost; (!x || x.parentElement !== r.canvas) && (x && x.remove(), x = this.ghost = r.canvas.createDiv({ cls: "kbg-drop-ghost" }), x.createSpan({ cls: "kbg-drop-ghost-label" })), x.style.left = r.C(c * r.i), x.style.top = `${m.top}px`, x.style.width = `${w * r.i}px`, x.firstChild.textContent = `${KbGShortDate(_)} – ${KbGShortDate(E)}`, this.hideTip(); return { start: _, end: E }; }
+    clearGhost() { this.ghost && this.ghost.remove(), this.ghost = null; try {
+        this.doc.body.removeClass("kb-gantt-drop-over");
+    }
+    catch { } }
+    finishDrop(e, t) { let r = t && e && e.type === "pointerup" && KbGanttAt(e) === this ? this.dropTarget(e, t) : null; this.clearGhost(), r && this.commitDates({ id: t.id }, r.start, r.end); }
     toggleLane(e) { let t = this.st.collapsed.indexOf(e); t >= 0 ? this.st.collapsed.splice(t, 1) : this.st.collapsed.push(e), this.save(), this.render(); }
     renderChart(e, t, r) { let n = KbGZoom(this.st.zoom), i = n.pxPerDay, a = this.labelW(), o = null, s = null; for (let x of t)
         for (let F of [x.start, x.end, x.deadline])
-            F && ((!o || F < o) && (o = F), (!s || F > s) && (s = F)); let u = Math.max(e.clientWidth || 0, this.root.clientWidth || 0), l = Math.max(500, u - a), c = Math.max(1, Math.ceil(l / i)), d = Math.max(n.pad, c), m = KbGAdd(o, -d), h = KbGAdd(s, d), g = Math.max(1, KbGBetween(m, h) + 1); g < c && (h = KbGAdd(h, c - g), g = c); let v = Math.max(g * i, l), y = this.layout(t), w = y.reduce((x, F) => x + F.height, 0); this.bodyH = w; let _ = e.createDiv({ cls: "kbg-scroll" }); _.addEventListener("scroll", () => this.hideTip(), { passive: !0 }); let E = _.createDiv({ cls: "kbg-canvas" }), C = x => `calc(var(--kbg-lw) + ${x}px)`; E.style.width = C(v), E.style.height = `${KbGanttAxisH + w}px`; let V = E.createDiv({ cls: "kbg-axis" }); V.style.width = `${v}px`, this.renderAxisRange(E, V, m, 0, g, n, w); let j = (x = l) => { let F = Math.max(1, Math.ceil(x / i)), M = g; g += F, h = KbGAdd(h, F), v = Math.max(g * i, l), E.style.width = C(v), V.style.width = `${v}px`, E.querySelectorAll(".kbg-row, .kbg-lane-row").forEach(k => { k.style.width = C(v); }), this.renderAxisRange(E, V, m, M, g, n, w); }, J = x => { if (x <= 0)
+            F && ((!o || F < o) && (o = F), (!s || F > s) && (s = F)); o || (o = KbGStart(new Date), s = o); let u = Math.max(e.clientWidth || 0, this.root.clientWidth || 0), l = Math.max(500, u - a), c = Math.max(1, Math.ceil(l / i)), d = Math.max(n.pad, c), m = KbGAdd(o, -d), h = KbGAdd(s, d), g = Math.max(1, KbGBetween(m, h) + 1); g < c && (h = KbGAdd(h, c - g), g = c); let v = Math.max(g * i, l), y = this.layout(t), w = y.reduce((x, F) => x + F.height, 0); this.bodyH = w; let _ = e.createDiv({ cls: "kbg-scroll" }); _.addEventListener("scroll", () => this.hideTip(), { passive: !0 }); let E = _.createDiv({ cls: "kbg-canvas" }), C = x => `calc(var(--kbg-lw) + ${x}px)`; E.style.width = C(v), E.style.height = `${KbGanttAxisH + w}px`; let KbSlots = [], V = E.createDiv({ cls: "kbg-axis" }); V.style.width = `${v}px`, this.renderAxisRange(E, V, m, 0, g, n, w); let j = (x = l) => { let F = Math.max(1, Math.ceil(x / i)), M = g; g += F, h = KbGAdd(h, F), v = Math.max(g * i, l), E.style.width = C(v), V.style.width = `${v}px`, E.querySelectorAll(".kbg-row, .kbg-lane-row").forEach(k => { k.style.width = C(v); }), this.renderAxisRange(E, V, m, M, g, n, w); }, J = x => { if (x <= 0)
         return !1; let F = _.scrollWidth - (_.scrollLeft + _.clientWidth); return F > Math.max(180, _.clientWidth * .6) ? !1 : (j(Math.max(l, _.clientWidth)), !0); }, Q = KbGStart(new Date), te = KbGBetween(m, Q) * i; if (te >= 0) {
         let x = E.createDiv({ cls: "kbg-today-line" });
-        x.style.left = C(te), x.style.top = `${KbGanttAxisH}px`, x.style.height = `${w}px`;
+        x.style.left = C(te), x.style.top = `${KbGanttAxisH}px`, x.style.bottom = "0";
     } let re = KbGanttAxisH, ne = 0; for (let x of y) {
         if (x.type === "lane") {
             let { group: P, collapsed: R } = x, O = E.createDiv({ cls: "kbg-lane-row" });
@@ -9005,7 +9115,7 @@ var KbGantt = class {
             continue;
         }
         let F = x.task, M = E.createDiv({ cls: `kbg-row${ne % 2 ? " is-alt" : ""}${F.checked ? " is-checked" : ""}` });
-        M.style.top = `${re}px`, M.style.width = C(v), M.style.height = `${KbGanttRowH}px`;
+        M.style.top = `${re}px`, M.style.width = C(v), M.style.height = `${KbGanttRowH}px`, KbSlots.push({ top: re, height: KbGanttRowH });
         let k = F.start ? KbGBetween(m, F.start) * i : null, B = F.deadline ? KbGBetween(m, F.deadline) * i : null, D = (P, R) => { this.hideTip(); let O = Math.max(0, P - (R ? (_.clientWidth - this.labelW()) * .5 : 16)); _.scrollTo({ left: O, behavior: "smooth" }), this.scrollState.left = O, this.scrollState.anchorDay = KbGDayNo(m) + O / i, this.scrollState.initialized = !0; };
         if (this.st.showNames) {
             let P = M.createDiv({ cls: "kbg-name-cell" });
@@ -9034,7 +9144,7 @@ var KbGantt = class {
             P.style.left = C(B + i / 2), P.dataset.x = String(B + i / 2), KbGIcon(P, KbGTargetSvg, 14), P.createSpan({ cls: "kbg-deadline-label", text: KbGShortDate(F.deadline) }), this.attachTip(P, F, !0), this.attachDeadlineDrag(P, F, i), P.addEventListener("dblclick", R => { R.preventDefault(), this.openCard(F); });
         }
         re += x.height, ne++;
-    } let fe = () => { r !== this.renderEpoch || !_.isConnected || (this.scrollState.left = _.scrollLeft, this.scrollState.top = _.scrollTop, this.scrollState.anchorDay = KbGDayNo(m) + _.scrollLeft / i, this.scrollState.initialized = !0); }; _.addEventListener("scroll", fe, { passive: !0 }), this.win.requestAnimationFrame(() => { if (r !== this.renderEpoch || !_.isConnected)
+    } this.geo = { m, i, C, scroll: _, canvas: E, width: () => v, fillTop: re, count: ne, taskSlots: KbSlots, slots: KbSlots.slice(), fill: [], total: 0 }, this.fitRows(); let fe = () => { r !== this.renderEpoch || !_.isConnected || (this.scrollState.left = _.scrollLeft, this.scrollState.top = _.scrollTop, this.scrollState.anchorDay = KbGDayNo(m) + _.scrollLeft / i, this.scrollState.initialized = !0); }; _.addEventListener("scroll", fe, { passive: !0 }), this.win.requestAnimationFrame(() => { if (r !== this.renderEpoch || !_.isConnected)
         return; if (this.scrollState.initialized) {
         let F = Math.max(0, _.scrollWidth - _.clientWidth), M = Number.isFinite(this.scrollState.anchorDay) ? (this.scrollState.anchorDay - KbGDayNo(m)) * i : this.scrollState.left;
         _.scrollLeft = Math.min(F, Math.max(0, M)), _.scrollTop = Math.max(0, this.scrollState.top), fe();
@@ -9059,9 +9169,9 @@ var KbGantt = class {
             let y = t.createDiv({ cls: "kbg-month-sep" });
             y.style.left = `${h}px`;
             let w = e.createDiv({ cls: "kbg-month-sep-body" });
-            w.style.left = l(h), w.style.top = `${KbGanttAxisH}px`, w.style.height = `${o}px`;
+            w.style.left = l(h), w.style.top = `${KbGanttAxisH}px`, w.style.bottom = "0";
         }
-        if ((s === "quarter" ? g : c % a.tick === 0) && !(s === "month" && new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() < 2)) {
+        if ((s === "quarter" ? g : a.tick === 7 ? d.getDay() === 1 : c % a.tick === 0) && !(s === "month" && new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() < 2)) {
             let y = t.createDiv({ cls: "kbg-axis-tick" });
             y.style.left = `${h}px`;
             let w = y.createSpan({ cls: "kbg-axis-tick-label" });
@@ -9069,7 +9179,7 @@ var KbGantt = class {
         }
         if (d.getDay() === 0 || d.getDay() === 6) {
             let y = e.createDiv({ cls: "kbg-weekend" });
-            y.style.left = l(h), y.style.top = `${KbGanttAxisH}px`, y.style.width = `${u}px`, y.style.height = `${o}px`;
+            y.style.left = l(h), y.style.top = `${KbGanttAxisH}px`, y.style.width = `${u}px`, y.style.bottom = "0";
         }
     } }
     colorBar(e, t) { let r = this.st.colorMode, n = r === "priority" ? { P1: "var(--color-red, #e05252)", P2: "var(--color-orange, #d99032)", P3: "#4e75ed" }[t.priority] : r === "category" ? t.categoryColor : ""; n && (e.style.setProperty("--kbg-bar-custom", n), e.addClass("kbg-bar-custom-color")); }
@@ -9190,9 +9300,10 @@ var Jr = "kanban", yo = "lucide-trello", gn = class extends ea.TextFileView {
             this.actionButtons["add-swimlane"] && this.actionButtons["add-swimlane"].setAttribute("aria-label", N("Manage swimlanes"));
         if (!this.actionButtons["show-gantt"]) {
             let n = this.addAction("kanban-vitro-gantt", "Gantt", () => this.kbGanttToggle());
-            n.addClass(H("ignore-click-outside")), this.actionButtons["show-gantt"] = n;
+            n.addClass(H("ignore-click-outside")), n.addClass(H("gantt-action")), this.actionButtons["show-gantt"] = n;
         }
         this.kbGanttSync();
+        this.kbNextSync();
         if (r.getSetting("show-add-list") && !this.actionButtons["show-add-list"]) {
             let n = this.addAction("lucide-plus-circle", N("Add a list"), () => { this.emitter.emit("showLaneForm", void 0); });
             n.addClass(H("ignore-click-outside")), this.actionButtons["show-add-list"] = n;
@@ -9234,7 +9345,7 @@ var Jr = "kanban", yo = "lucide-trello", gn = class extends ea.TextFileView {
         throw i == null || i.setError(n), n;
     } }
     onload() { super.onload(), ea.Platform.isMobile && this.containerEl.setCssProps({ "--mobile-navbar-height": this.app.mobileNavbar.containerEl.clientHeight + "px" }), this.register(this.containerEl.onWindowMigrated(() => { this.plugin.removeView(this), this.plugin.addView(this, this.data, this.isPrimary); })); }
-    onunload() { this.kbGantt && this.kbGantt.unmount(), this.kbGantt = null, super.onunload(), this.previewQueue.clear(), this.previewCache.clear(), this.emitter.emit("queueEmpty"), this.plugin.removeView(this), this.emitter.removeAllListeners(), this.activeEditor = null, this.kbSearchToolbarSlot && this.kbSearchToolbarSlot.remove(), this.kbSearchToolbarSlot = null, this.actionButtons = {}; }
+    onunload() { this.kbGantt && this.kbGantt.unmount(), this.kbGantt = null, this.kbNextEl && this.kbNextEl.remove(), this.kbNextEl = null, super.onunload(), this.previewQueue.clear(), this.previewCache.clear(), this.emitter.emit("queueEmpty"), this.plugin.removeView(this), this.emitter.removeAllListeners(), this.activeEditor = null, this.kbSearchToolbarSlot && this.kbSearchToolbarSlot.remove(), this.kbSearchToolbarSlot = null, this.actionButtons = {}; }
     handleRename(r, n) { this.file.path === r && this.plugin.handleViewFileRename(this, n); }
     requestSaveToDisk(r) { let n = Date.now(), i = r.length + ":" + KbFoldHash(r); this.kbLocalSyncHistory = (this.kbLocalSyncHistory || []).filter(a => n - a.t < 2500), this.kbLocalSyncHistory.push({ k: i, t: n }), this.kbLocalSyncHistory.length > 96 && this.kbLocalSyncHistory.splice(0, this.kbLocalSyncHistory.length - 96), this.data !== r && this.isPrimary ? (this.data = r, this.requestSave()) : this.data = r; }
     getViewData() { return this.data; }
@@ -9260,6 +9371,27 @@ var Jr = "kanban", yo = "lucide-trello", gn = class extends ea.TextFileView {
         return; let n = this.kbGantt; n && n.path !== this.file.path && (n.unmount(), n = this.kbGantt = null); let i = r === void 0 ? !(n && n.root) : !!r; n || (n = this.kbGantt = new KbGantt(this)), n.st.open = i, n.save(), i ? n.mount() : n.unmount(), this.kbGanttSyncButton(); }
     kbGanttSync() { if (!this.file)
         return; let r = this.kbGantt; r && r.path !== this.file.path && (r.unmount(), r = this.kbGantt = null); (r ? r.st.open : KbGanttLoad(this.app, this.file.path).open) ? (r || (r = this.kbGantt = new KbGantt(this)), r.root ? r.sm !== (this.plugin.stateManagers.get(this.file) || null) && r.refresh(!0) : r.mount()) : r && r.root && r.unmount(), this.kbGanttSyncButton(); }
+    /* Next dates in the view header (6.25): two pills after the back/forward buttons, in the
+       view title's font size; a click opens the card in the side pane. Kept up to date on
+       every board change and every 10 minutes (the day turns). */
+    kbNextSync() { let r = this.file && this.plugin.stateManagers.get(this.file), n = this.headerEl && this.headerEl.querySelector(".view-header-left"), i = this.kbNextEl; if (!r || !r.state || !n || KbObs.Platform.isPhone) {
+        i && i.remove(), this.kbNextEl = null, this.kbNextSig = "";
+        return;
+    } this.kbNextTimer || (this.kbNextTimer = this.registerInterval(window.setInterval(() => this.kbNextSync(), 6e5))); let { start: a, deadline: o, today: s } = KbNextDates(r.state), u = r.getSetting("date-display-format"), l = r.getSetting("card-date-format"), c = JSON.stringify([this.file.path, s, u, l, a && [a.item.id, a.date, a.item.data.titleRaw], o && [o.item.id, o.date, o.item.data.titleRaw]]); if (!i || i.parentElement !== n) {
+        i && i.remove(), i = this.kbNextEl = n.createDiv({ cls: H("next-dates") });
+        let d = n.querySelector(".view-header-nav-buttons");
+        d && d.after(i), this.kbNextSig = "";
+    } if (c === this.kbNextSig)
+        return this.kbNextFit(); this.kbNextSig = c, i.empty(); let m = this.titleEl ? getComputedStyle(this.titleEl).fontSize : ""; i.style.fontSize = m || ""; for (let [d, h] of [["start", a], ["deadline", o]]) {
+        if (!h)
+            continue;
+        let g = KbCardPlainTitle(h.item, r), v = i.createEl("button", { cls: `${H("next-pill")} is-${d}${d === "deadline" && h.date === s ? " is-today" : ""}`, attr: { type: "button", "aria-label": `${d === "start" ? "Next start" : "Next deadline"}: ${h.date}\n${g}` } });
+        KbGIcon(v, d === "start" ? KbGLocateSvg : KbGTargetSvg, 12), v.createSpan({ cls: H("next-pill-date"), text: KbDatePillLabel(h.date, u, l) }), v.createSpan({ cls: H("next-pill-title"), text: g }), v.addEventListener("click", y => { y.preventDefault(), y.stopPropagation(), this.emitter.emit("kbOpenFullEditor", { id: h.item.id, mode: "split" }); });
+    } i.toggleClass("is-empty", !i.childElementCount), this.kbNextFit(); }
+    /** Card titles go first, then the pills, when the header has no room for them. */
+    kbNextFit() { let r = this.kbNextEl, n = this.headerEl; if (!r || !n || !r.isConnected)
+        return; r.removeClass("is-compact"), r.removeClass("is-hidden"); let i = () => { let a = n.querySelector(".view-actions"), o = r.parentElement; return n.clientWidth - (a ? a.offsetWidth : 0) - (o ? o.offsetWidth : 0) - 24; }; i() < 0 && (r.addClass("is-compact"), i() < 0 && r.addClass("is-hidden")); }
+    onResize() { super.onResize && super.onResize(), this.kbNextFit(); }
     kbGanttSyncButton() { let r = this.actionButtons["show-gantt"]; r && r.toggleClass("is-active", !!(this.kbGantt && this.kbGantt.root)); }
     getBoardSettings() { let r = this.plugin.stateManagers.get(this.file), n = r.state; new $d(this, { onSettingsChange: i => { r.setState(KbLatest => { let KbS = KbLatest && KbLatest.data && KbLatest.data.settings || {}, KbNext = { ...i }; KbS["zotflow-imported"] !== void 0 ? KbNext["zotflow-imported"] = KbS["zotflow-imported"] : delete KbNext["zotflow-imported"]; return (0, BC.default)(KbLatest, { data: { settings: { $set: KbNext } } }); }); } }, n.data.settings).open(); }
     onPaneMenu(r, n, i = !0) { if (n !== "more-options") {

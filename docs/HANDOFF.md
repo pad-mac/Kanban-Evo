@@ -28,9 +28,19 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.24.0, 2026-12-07)
+## Current state (as of 6.25.0, 2026-12-07)
 
-6.16.0 to 6.24.0 are released. Patrick has looked at 6.23.0 in Obsidian (his feedback led to 6.24.0); 6.24.0 is **not yet confirmed**.
+6.16.0 to 6.25.0 are released. Patrick has looked at 6.24.0 in Obsidian (his feedback led to 6.25.0); 6.25.0 is **not yet confirmed**.
+
+6.25.0:
+- Gantt: active buttons (D/W/M/Q, task list, checked) and the board's Gantt button use the hover background with normal text; the theme's pale accent had faded their labels.
+- Gantt: Sort setting (board order, closest date, priority). New defaults: grouping none, colour priority, sort board order (boards with saved choices keep them).
+- Gantt: the grid fills the pane (empty rows to the bottom, at least one), also with no dated cards; cards dragged from the board onto the timeline get a week (or their current length) from the day under the pointer, with a dashed ghost bar before the drop.
+- Gantt: week ticks always on Mondays (they used to count from the range start, so they shifted when cards moved).
+- Long cards: entered at the date row (or 10px above it) a cut-off card no longer expands.
+- View header: pills for the next start and the next deadline after the back/forward buttons; a click opens the card in the side pane.
+- Swimlane names no longer lose the bottom of g, p, y.
+- ZotFlow inbox: standalone PDFs, EPUBs, snapshots and images in the followed collection get cards with ZotFlow's own links. Existing standalone files in a followed collection are added on the first import after the update.
 
 6.24.0:
 - Footnotes no longer get duplicated. Cause: the block id tokenizer took `^1]` at the end of a line (the end of a footnote `[^1]`) as the card's block id `1]`, and each save appended ` ^1]` to the first line. Ids now need a space before them and Obsidian's id characters. Cards already damaged keep their extra ` ^1]` until edited by hand.
@@ -96,6 +106,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.25: Gantt active buttons and the board's Gantt button (label not lighter); Sort picker, each option; ticks on Mondays after moving a bar; empty rows down to the bottom while resizing the divider, also on a board without dates; drag a card from the board onto the timeline (empty row and a row with a bar), ghost bar and its dates, drop gives a week, a card with a range keeps its length, undo works, dropping on the task list or back on the board does nothing odd; a cut-off long card entered from below at its dates stays cut, moving up opens it; header pills (next start, next deadline), click opens the side pane, narrow pane hides titles then pills; swimlane names with g/p/y; ZotFlow: a standalone PDF and an image in the followed collection appear in the inbox and open from the card, a dragged standalone file drops as its link.
 - 6.24: a card with a footnote at the end of a line (`text[^1]`) and its definition: edit and leave it several times, no ` ^1]` appears; "Copy link to card" still works on cards with a block id; typing `@`, `@@` and `[[@citekey` in a card opens nothing; Gantt double-click on a name, a bar and a deadline marker opens the side pane; swimlane header: gap under the view buttons equals the gap above them, line under the header row, interrupted over collapsed columns.
 - Gantt (6.23): axis slides over the blurred task list when scrolled sideways; settings toggle in its own slot; only flagged rows indented; deadline markers and their date pills pass under the list; pill follows a deadline drag; one line at the top with the toolbar closed.
 - Date format setting (each option, a date this year and one next year); long card height setting (e.g. 200, 0, empty); dates visible on a cut-off long card, with and without the button row.
