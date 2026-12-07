@@ -22,6 +22,8 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbLongCardVars` / `long-card-height` — per-board height at which long cards are cut off until hovered (CSS variables on the board root)
 - `KbGShortDate` / `kbg-deadline-label` — the date pill next to a Gantt deadline marker
 - `KbRailLift` / `swimlane-rail-head` — the copy of a collapsed column's vertical title in the sticky header row
+- `KbBlockIdChar` / `function H_()` — the micromark tokenizer for card block ids (`^id`)
+- `openCard(` (in `KbGantt`) — Gantt double-click opens the card in the side pane
 - `KbLinkPane` / `triggerClickableToken` — links opened from a board go to a new tab
 - `#P1` / `#P2` / `#P3` — priority parsing/projection
 - `KbAddCardToCell` / `swimlane-segment` — + on a swimlane bar, per column

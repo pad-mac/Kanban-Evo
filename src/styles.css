@@ -3625,3 +3625,18 @@ body.minimal-dark-tonal.theme-dark .kanban-plugin__swimlane-header:hover::before
     linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover)),
     color-mix(in srgb, var(--background-primary), var(--text-normal) 4%) !important;
 }
+
+/* Kanban Vitro 6.24: swimlane header row ------------------------------------------
+   No space above the column headers: a header's hover box starts at the top of the
+   board, so the gap between it and the view's buttons equals the gap above those
+   buttons (Obsidian centres them in its header). A light line in the colour of the
+   column separators marks the bottom of the header row. It is drawn inside the row,
+   so over a collapsed column the copy of its vertical title covers it and the title
+   is not crossed. */
+.kanban-plugin__swimlane-columns {
+  padding-top: 0;
+  box-shadow: inset 0 -1px 0 var(--background-modifier-border);
+}
+.kanban-plugin__swimlane-columns > .kanban-plugin__swimlane-collapsed-rail.kanban-plugin__swimlane-rail-head {
+  background: var(--background-primary) !important;
+}

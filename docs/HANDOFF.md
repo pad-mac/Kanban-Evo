@@ -28,9 +28,15 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.23.0, 2026-12-06)
+## Current state (as of 6.24.0, 2026-12-07)
 
-6.16.0 to 6.23.0 are released. Patrick has looked at 6.22.0 in Obsidian (his feedback led to 6.23.0); 6.23.0 is **not yet confirmed**.
+6.16.0 to 6.24.0 are released. Patrick has looked at 6.23.0 in Obsidian (his feedback led to 6.24.0); 6.24.0 is **not yet confirmed**.
+
+6.24.0:
+- Footnotes no longer get duplicated. Cause: the block id tokenizer took `^1]` at the end of a line (the end of a footnote `[^1]`) as the card's block id `1]`, and each save appended ` ^1]` to the first line. Ids now need a space before them and Obsidian's id characters. Cards already damaged keep their extra ` ^1]` until edited by hand.
+- Typing `@` / `@@` in a card no longer opens the date picker / time list; the card menu lost "Add time" / "Edit time".
+- Gantt: double-click on a name, bar or deadline marker opens the card in the side pane (it used to scroll the card into view).
+- Swimlane header row: no space above the column headers, a light line under the row.
 
 6.23.0:
 - Gantt back to the original v43 header and list: the axis slides over the task list, the list is translucent with a blur, the settings toggle has its own slot with a separator again; the card count corner is gone. 6.22 had changed these without being asked; Patrick wanted the original's parts kept.
@@ -90,6 +96,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.24: a card with a footnote at the end of a line (`text[^1]`) and its definition: edit and leave it several times, no ` ^1]` appears; "Copy link to card" still works on cards with a block id; typing `@`, `@@` and `[[@citekey` in a card opens nothing; Gantt double-click on a name, a bar and a deadline marker opens the side pane; swimlane header: gap under the view buttons equals the gap above them, line under the header row, interrupted over collapsed columns.
 - Gantt (6.23): axis slides over the blurred task list when scrolled sideways; settings toggle in its own slot; only flagged rows indented; deadline markers and their date pills pass under the list; pill follows a deadline drag; one line at the top with the toolbar closed.
 - Date format setting (each option, a date this year and one next year); long card height setting (e.g. 200, 0, empty); dates visible on a cut-off long card, with and without the button row.
 - Swimlane board scrolled down: bars go under the column headers; a collapsed column's vertical title still starts at the top, hover and click on it in the header row; Minimal low contrast bars.

@@ -1,7 +1,7 @@
 {
   "id": "kanban-vitro",
   "name": "Kanban Vitro",
-  "version": "6.23.0",
+  "version": "6.24.0",
   "minAppVersion": "1.0.0",
   "description": "Markdown-backed Kanban boards with swimlanes, live card editing and ZotFlow inboxes. A fork of mgmeyers' Obsidian Kanban.",
   "author": "pad-mac",
