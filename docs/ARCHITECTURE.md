@@ -36,6 +36,7 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `Due before` — search date filtering
 - `MarkdownEditor` — embedded Live Preview editor integration
 - `KbZf` — ZotFlow Evo integration (drops from the library browser, per-board collection inbox)
+- `KbZfCardItem` / `KbZfTitleKey` / `KbZfReaderFiles` / `KbZfOpenInReader` / `KbZfRevealInLibrary` / `KbZfShowInZotero` / `KbZfTitleMenu` / `kb-zf-title` — the ZotFlow item title in the metadata header (click: reader, right click: library)
 - `KbCollapse` / `KbUseCardCollapsed` / `KbSetCardsCollapsed` / `KbMigrateCollapse` — per-card collapse (block ids in `kb-collapsed`, 6.26.1)
 - `KbSyncedViewKeys` / `KbSetBoardKey` / `kbSetQuiet` / `KbCarryViewKeys` / `KbViewStateFromFile` — view state stored in the board file (card, swimlane and column collapse, Gantt options)
 - `KbGanttEncode` / `KbGanttApplySynced` / `kbPull` / `kbPush` — the Gantt options in `kb-gantt`

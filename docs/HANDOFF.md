@@ -28,9 +28,12 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.26.1, 2026-12-08)
+## Current state (as of 6.26.2, 2026-12-08)
 
-6.16.0 to 6.26.1 are released. 6.25.0, 6.26.0 and 6.26.1 are **not yet confirmed** in Obsidian.
+6.16.0 to 6.26.2 are released. 6.25.0 to 6.26.2 are **not yet confirmed** in Obsidian.
+
+6.26.2:
+- ZotFlow title: on a card whose linked note is a ZotFlow source note, a click on the title row of the metadata header opens the item's PDF (else EPUB, else snapshot) in ZotFlow's reader; several PDFs give a small chooser. Right click: Open in reader, Open in library (selects the item in ZotFlow Evo's library tab), Show in Zotero, Open source note. ZotFlow's database is only read. The title row is found by its key `title`; a board whose title field has another key gets nothing (say if so).
 
 6.26.1:
 - Synced view state: card collapse, swimlane collapse, column collapse and the Gantt's zoom and options are stored in the board file, so Relay and other devices follow them (see AGENTS.md, "Synced view state"). A collapsed card gets a block id; old per-device folds move into the file when a board first opens. Collapsing is not an undo step. Heading folds inside cards stay per device, now per vault.
@@ -119,6 +122,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.26.2: on a board with the metadata header and ZotFlow source-note cards: click the title, the PDF opens in ZotFlow's reader (an item with only an EPUB or a snapshot opens that; two PDFs ask which; an item without a file gives a notice); a standalone PDF's note opens that PDF. Right click the title: each item (Open in library selects it in ZotFlow's library tab, a second time reuses the tab; Show in Zotero; Open source note). Unchanged: dragging a card by its title (no PDF opens on release), Ctrl/Cmd-click multi-select on the title, double-click elsewhere on the card (side pane), right click elsewhere (card menu), the citekey link row, a card in the side pane / card tab header, phones (tap opens the PDF, long press the card menu).
 - 6.26.1: collapse a card on one device, see it collapse on the other (Relay and/or Obsidian Sync); expand it there; edit its text on the other device, it stays collapsed; Ctrl/Cmd+Z after a collapse undoes the previous edit, not the fold. Old folds after the update: still folded after the first open, and the cards now end in ` ^id` in markdown. Swimlane and column collapse follow on the other device; Gantt zoom, grouping, colour, sort and toggles follow, open/height do not. Board settings modal: saving keeps the folds. Members: Assign member in the card menu and the Gantt menu (bar, marker, name), switch and Unassign, undo; the member pill with a full date row, deadline only, range only, member only, a long name; click on the pill opens the member menu. Column drag still works, also after dragging cards onto the Gantt.
 - 6.26: Gantt right click on a bar, a deadline marker and a name in the task list: each item (flags, date range picker, remove date, deadline picker, move to list, edit card scrolls and puts the caret at the end, full editor tab, side pane); edit card on a card in a collapsed list gives a notice; undo after each write. Board card menu: new first section, Move to list submenu. Tab icons for a board and a card tab (light and dark). No table/list/markdown/archive buttons; a board with `kanban-plugin: list` in its frontmatter opens as a board. Settings: plugin tab and board settings, each section; values set before the update are still shown.
 - 6.25: Gantt active buttons and the board's Gantt button (label not lighter); Sort picker, each option; ticks on Mondays after moving a bar; empty rows down to the bottom while resizing the divider, also on a board without dates; drag a card from the board onto the timeline (empty row and a row with a bar), ghost bar and its dates, drop gives a week, a card with a range keeps its length, undo works, dropping on the task list or back on the board does nothing odd; a cut-off long card entered from below at its dates stays cut, moving up opens it; header pills (next start, next deadline), click opens the side pane, narrow pane hides titles then pills; swimlane names with g/p/y; ZotFlow: a standalone PDF and an image in the followed collection appear in the inbox and open from the card, a dragged standalone file drops as its link.

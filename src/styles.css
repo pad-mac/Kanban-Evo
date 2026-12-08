@@ -1748,6 +1748,11 @@ div.kanban-plugin__lane-title-count {
   font-size: .95rem;
   color: var(--text-normal);
 }
+/* ZotFlow item title in the metadata header: click opens the reader (6.26.2). */
+.kanban-plugin__meta-header .kanban-plugin__meta-row.kb-zf-title,
+.kanban-plugin__meta-header .kanban-plugin__meta-row.kb-zf-title * {
+  cursor: pointer;
+}
 .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(1) .kanban-plugin__meta-value-wrapper {
   font-weight: 600;
 }

@@ -1,6 +1,6 @@
 {
   "name": "kanban-vitro",
-  "version": "6.26.1",
+  "version": "6.26.2",
   "private": true,
   "description": "Source of Kanban Vitro, a fork of the Obsidian Kanban plugin.",
   "type": "module",

@@ -6964,7 +6964,7 @@ var ld = Kt(function ({ item: t, editState: r, setEditState: n, searchQuery: i, 
                 } } }) }), a && S("div", { className: H("item-metadata"), children: [S(vk, { item: t, stateManager: s }), S(Ds, { tags: KbVisibleTags(t, s), searchQuery: i })] }), a && S(KbDateRow, { item: t, isStatic: o, showDates: !!KbShowDate })] }); });
 function FN(e, t = [], r) { return t.reduce((n, i) => { if (Di.has(i.key))
     return n; let a = Vu(i, r); return n[i.key] = a, n; }, e || {}); }
-function Sk({ item: e, searchQuery: t, kbHeader: KbHeader }) { let { stateManager: r } = Se(We), n = r.useSetting("inline-metadata-position") === "metadata-table", i = r.useSetting("metadata-keys"), { fileMetadata: a, fileMetadataOrder: o, inlineMetadata: s } = e.data.metadata, u = Re(() => { let c = n ? FN(a, s, i || []) : a; return !c || !Object.keys(c).length ? null : c; }, [a, s, i]), l = Re(() => { let c = new Set(o || []); return n && (s != null && s.length) && s.forEach(d => { c.has(d.key) || c.add(d.key); }), Array.from(c); }, [o, n, s]); return u ? S("div", { className: Je([H("item-metadata-wrapper"), { [H("meta-header")]: !!KbHeader }]), children: S(LN, { metadata: u, order: l, searchQuery: t }) }) : null; }
+function Sk({ item: e, searchQuery: t, kbHeader: KbHeader }) { let { stateManager: r } = Se(We), n = r.useSetting("inline-metadata-position") === "metadata-table", i = r.useSetting("metadata-keys"), { fileMetadata: a, fileMetadataOrder: o, inlineMetadata: s } = e.data.metadata, u = Re(() => { let c = n ? FN(a, s, i || []) : a; return !c || !Object.keys(c).length ? null : c; }, [a, s, i]), l = Re(() => { let c = new Set(o || []); return n && (s != null && s.length) && s.forEach(d => { c.has(d.key) || c.add(d.key); }), Array.from(c); }, [o, n, s]); let KbZfItem = Re(() => KbHeader ? KbZfCardItem(r, e) : null, [r, e, KbHeader]), KbZfKey = KbZfItem ? KbZfTitleKey(l, u) : null, KbZf = Re(() => KbZfItem && KbZfKey ? { item: KbZfItem, key: KbZfKey, file: e.data.metadata.file || null } : null, [KbZfItem && KbZfItem.libraryID, KbZfItem && KbZfItem.key, KbZfKey, e.data.metadata.file]); return u ? S("div", { className: Je([H("item-metadata-wrapper"), { [H("meta-header")]: !!KbHeader }]), children: S(LN, { metadata: u, order: l, searchQuery: t, kbZf: KbZf }) }) : null; }
 function IN(e, t) { let r; if (e.ts ? r = (0, fi.moment)(e.ts) : fi.moment.isMoment(e) ? r = e : e instanceof Date && (r = (0, fi.moment)(e)), r) {
     let n = t.getSetting(r.hours() === 0 ? "date-display-format" : "date-time-display-format");
     return r.format(n);
@@ -7000,8 +7000,20 @@ else if (c) {
 }
 else
     m ? h = S("span", { className: "is-search-match", children: d }) : h = d; return S(tt, { children: [h, u ? S("span", { children: u }) : null] }); }; return Array.isArray(e.value) ? S("span", { className: Je([H("meta-value"), "mod-array"]), children: e.value.map((s, u, l) => o(s, u < l.length - 1 ? ", " : void 0)) }) : S("span", { className: Je([H("meta-value")]), children: o(e.value) }); }
-var LN = Kt(function ({ metadata: t, order: r, searchQuery: n }) { let { stateManager: i } = Se(We); return t ? (r != null && r.length || (r = Object.keys(t)), S("table", { className: H("meta-table"), children: S("tbody", { children: r.map(a => { let o = t[a]; if (!o)
-            return null; let s = (o.label || a).toLocaleLowerCase().contains(n); return S("tr", { className: H("meta-row"), children: [!o.shouldHideLabel && S("td", { className: Je([H("meta-key"), { "is-search-match": s }]), "data-key": a, children: S("span", { children: o.label || a }) }), S("td", { colSpan: o.shouldHideLabel ? 2 : 1, className: H("meta-value-wrapper"), "data-value": ON(o, i), children: a === "tags" ? S(Ds, { searchQuery: n, tags: o.value, alwaysShow: !0 }) : S(ws, { data: o, searchQuery: n }) })] }, a); }) }) })) : null; });
+var LN = Kt(function ({ metadata: t, order: r, searchQuery: n, kbZf: KbZf }) { let { stateManager: i } = Se(We), KbZfDown = xe(null), KbZfPress = Ie(y => { KbZfDown.current = { x: y.clientX, y: y.clientY }; }, []), KbZfClick = Ie(y => {
+    /* ZotFlow title: a click opens the item in ZotFlow's reader (modifier clicks stay the card's: multi-select).
+       A press that moved more than the drag threshold was a drag, not a click. */
+    let w = y.target, p = KbZfDown.current;
+    if (!KbZf || p && Math.hypot(y.clientX - p.x, y.clientY - p.y) > 5 || y.button !== 0 || y.ctrlKey || y.metaKey || y.shiftKey || y.altKey || w && w.closest && w.closest("a, input, button, textarea, select"))
+        return;
+    y.preventDefault(), y.stopPropagation(), y.detail > 1 || void KbZfOpenInReader(KbZf.item, y);
+}, [KbZf]), KbZfMenu = Ie(y => {
+    let w = y.target;
+    if (!KbZf || Ma.Platform.isMobile || w && w.closest && w.closest("a.internal-link, a.external-link"))
+        return;
+    y.preventDefault(), y.stopPropagation(), KbZfTitleMenu(i.app, KbZf.item, KbZf.file, y);
+}, [KbZf, i]); return t ? (r != null && r.length || (r = Object.keys(t)), S("table", { className: H("meta-table"), children: S("tbody", { children: r.map(a => { let o = t[a]; if (!o)
+            return null; let s = (o.label || a).toLocaleLowerCase().contains(n); let KbIsZf = !!KbZf && KbZf.key === a; return S("tr", { className: Je([H("meta-row"), { "kb-zf-title": KbIsZf }]), "data-kb-key": a, onPointerDown: KbIsZf ? KbZfPress : void 0, onClick: KbIsZf ? KbZfClick : void 0, onContextMenu: KbIsZf ? KbZfMenu : void 0, children: [!o.shouldHideLabel && S("td", { className: Je([H("meta-key"), { "is-search-match": s }]), "data-key": a, children: S("span", { children: o.label || a }) }), S("td", { colSpan: o.shouldHideLabel ? 2 : 1, className: H("meta-value-wrapper"), "data-value": ON(o, i), children: a === "tags" ? S(Ds, { searchQuery: n, tags: o.value, alwaysShow: !0 }) : S(ws, { data: o, searchQuery: n }) })] }, a); }) }) })) : null; });
 var _t = "kanban-plugin";
 var Ck = `**${N("Complete")}**`, _k = "***", fg = ["---", "", `${_t}: board`, "", "---", "", ""].join(`
 `);
@@ -7412,6 +7424,137 @@ function KbZfAddressKey(url) {
         }
     let s = /^zotero:\/\/select\/(?:library|groups\/\d+)\/items\/([A-Za-z0-9]+)$/i.exec(url);
     return s ? s[1] : null;
+}
+/** The ZotFlow item a card's linked source note stands for ({ libraryID, key }), else null. */
+function KbZfCardItem(sm, item) {
+    try {
+        let app = sm && sm.app, md = item && item.data && item.data.metadata, f = md && md.file;
+        if (!app || !md || !KbZfEnabled(app))
+            return null;
+        if (!f && md.fileAccessor && md.fileAccessor.target && sm.file)
+            f = app.metadataCache.getFirstLinkpathDest(md.fileAccessor.target, sm.file.path);
+        let c = f && app.metadataCache.getFileCache(f), fm = c && c.frontmatter, k = fm && fm["zotero-key"], lib = fm && fm["library-id"];
+        if (typeof k !== "string" || !/^[A-Za-z0-9]+$/.test(k) || lib === void 0 || lib === null || lib === "" || isNaN(Number(lib)))
+            return null;
+        return { libraryID: Number(lib), key: k };
+    }
+    catch (e) {
+        return null;
+    }
+}
+/** The metadata header row that holds the title: key or label "title", else a key containing "title". */
+function KbZfTitleKey(order, metadata) {
+    if (!metadata)
+        return null;
+    let keys = (order && order.length ? order : Object.keys(metadata)).filter(k => metadata[k]), label = k => String(metadata[k].label || k).trim().toLowerCase();
+    return keys.find(k => k.toLowerCase() === "title" || label(k) === "title") || keys.find(k => /title/i.test(k) && !/short/i.test(k)) || null;
+}
+/** What ZotFlow's reader opens, best first (as ZotFlow's choosePrimaryAttachment): pdf, epub, snapshot. */
+var KbZfReaderKinds = ["pdf", "epub", "snapshot"];
+function KbZfReaderKind(row) {
+    let d = row && row.raw && row.raw.data || {}, ct = String(d.contentType || "");
+    if (d.linkMode === "linked_url")
+        return null;
+    return ct === "application/pdf" ? "pdf" : ct === "application/epub+zip" ? "epub" : ct === "text/html" ? "snapshot" : null;
+}
+/** The attachments the reader would open for an item (one, or several of the best kind), and whether its library is a group. Read only. */
+async function KbZfReaderFiles(libraryID, key) {
+    let res = await KbZfWithDb(async (db) => {
+        let row = null, rows = [], isGroup = !1;
+        try {
+            row = await KbZfRequest(db.transaction("items", "readonly").objectStore("items").get([libraryID, key]));
+        }
+        catch (e) { }
+        try {
+            let lib = await KbZfRequest(db.transaction("libraries", "readonly").objectStore("libraries").get(libraryID));
+            isGroup = !!lib && lib.type === "group";
+        }
+        catch (e) { }
+        if (row && row.itemType === "attachment")
+            rows = row.trashed ? [] : [row];
+        else {
+            try {
+                rows = await KbZfGetAll(db, "items", IDBKeyRange.only([libraryID, key, "attachment", 0]), "[libraryID+parentItem+itemType+trashed]");
+            }
+            catch (e) {
+                try {
+                    rows = (await KbZfGetAll(db, "items", KbZfLibraryRange(libraryID))).filter(r => r.parentItem === key && r.itemType === "attachment" && !r.trashed);
+                }
+                catch (e2) {
+                    rows = [];
+                }
+            }
+        }
+        for (let kind of KbZfReaderKinds) {
+            let of = rows.filter(r => KbZfReaderKind(r) === kind);
+            if (of.length)
+                return { files: of.map(r => ({ key: r.key, kind, title: String(r.title || r.raw && r.raw.data && r.raw.data.filename || kind.toUpperCase()) })), isGroup };
+        }
+        return { files: [], isGroup };
+    });
+    return res || { files: [], isGroup: !1, noDb: !0 };
+}
+function KbZfOpenAttachment(libraryID, key) {
+    window.open(`obsidian://zotflow?type=open-attachment&libraryID=${libraryID}&key=${encodeURIComponent(key)}`);
+}
+var KbZfKindIcon = { pdf: "file-text", epub: "book-open", snapshot: "globe" };
+/** Open the item's PDF (else EPUB, else snapshot) in ZotFlow's reader; with several of the best kind, ask which. */
+async function KbZfOpenInReader(zf, evt) {
+    let r = await KbZfReaderFiles(zf.libraryID, zf.key);
+    if (r.files.length === 1)
+        return KbZfOpenAttachment(zf.libraryID, r.files[0].key);
+    if (!r.files.length)
+        return void new KbZfObsidian.Notice(r.noDb ? "ZotFlow's library could not be read." : "This item has no PDF, EPUB or snapshot.");
+    let menu = new KbZfObsidian.Menu;
+    r.files.forEach(f => menu.addItem(i => i.setIcon(KbZfKindIcon[f.kind] || "file").setTitle(f.title).onClick(() => KbZfOpenAttachment(zf.libraryID, f.key))));
+    evt ? menu.showAtMouseEvent(evt) : menu.showAtPosition({ x: 0, y: 0 });
+}
+/** Select the item in ZotFlow Evo's library tab (as its own "Open in library"); false when there is none. */
+async function KbZfRevealInLibrary(app, zf) {
+    let type = "zotflow-evo-library", ws = app.workspace, reg = app.viewRegistry;
+    try {
+        if (reg && typeof reg.getViewCreatorByType === "function" && !reg.getViewCreatorByType(type))
+            return !1;
+    }
+    catch (e) { }
+    let side = l => { let r = l.getRoot && l.getRoot(); return r === ws.leftSplit || r === ws.rightSplit; }, leaf = ws.getLeavesOfType(type).find(l => !side(l)), made = !1;
+    if (leaf) {
+        await ws.revealLeaf(leaf);
+        ws.setActiveLeaf(leaf, { focus: !0 });
+    }
+    else {
+        leaf = ws.getLeaf("tab"), made = !0;
+        await leaf.setViewState({ type, active: !0 });
+        await ws.revealLeaf(leaf);
+    }
+    let v = leaf.view;
+    if (!v || typeof v.getViewType !== "function" || v.getViewType() !== type || typeof v.reveal !== "function") {
+        made && leaf.detach();
+        return !1;
+    }
+    v.reveal(zf.libraryID, null, zf.key);
+    return !0;
+}
+async function KbZfShowInZotero(zf) {
+    let r = await KbZfWithDb(async (db) => {
+        try {
+            let lib = await KbZfRequest(db.transaction("libraries", "readonly").objectStore("libraries").get(zf.libraryID));
+            return !!lib && lib.type === "group";
+        }
+        catch (e) {
+            return !1;
+        }
+    });
+    window.open(`zotero://select/${r ? `groups/${zf.libraryID}` : "library"}/items/${zf.key}`);
+}
+/** Right-click menu of a ZotFlow title in the metadata header. */
+function KbZfTitleMenu(app, zf, file, evt) {
+    let menu = new KbZfObsidian.Menu;
+    menu.addItem(i => i.setIcon("book-open").setTitle("Open in reader").onClick(() => void KbZfOpenInReader(zf, evt)));
+    menu.addItem(i => i.setIcon("library-big").setTitle("Open in library").onClick(async () => { (await KbZfRevealInLibrary(app, zf)) || new KbZfObsidian.Notice("ZotFlow Evo's library is not available."); }));
+    menu.addItem(i => i.setIcon("external-link").setTitle("Show in Zotero").onClick(() => void KbZfShowInZotero(zf)));
+    file && menu.addItem(i => i.setIcon("notebook-text").setTitle("Open source note").onClick(() => app.workspace.getLeaf("tab").openFile(file)));
+    menu.showAtMouseEvent(evt);
 }
 /** Item keys the board already links to (cards and archive): source notes and ZotFlow addresses. */
 function KbZfBoardKeys(stateManager, board) {
@@ -7846,7 +7989,7 @@ function gd({ setEditState: e, item: t, path: r, boardModifiers: n, stateManager
 var Kk = Ue.memo(function ({ editState: t, setEditState: r, showMenu: n, kbCollapsed: KbCollapsed, kbToggleCollapse: KbToggleCollapse, kbOpenTab: KbOpenTab }) { let i = Ue.useMemo(() => t ? { "data-ignore-drag": !0 } : {}, [t]); return S("div", { ...i, className: Je([H("item-postfix-button-wrapper"), { "kb-has-collapse-toggle": !!KbToggleCollapse, "kb-has-open-tab": !!KbOpenTab }]), children: [KbOpenTab && S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: a => { a.stopPropagation(), KbOpenTab(); }, className: Je([H("item-open-tab"), "clickable-icon"]), "aria-label": "Open in side pane", children: S(Ut, { name: "lucide-panel-right-open" }) }), KbToggleCollapse && S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: a => { a.stopPropagation(), KbToggleCollapse(); }, className: Je([H("item-collapse-toggle"), "clickable-icon", { "is-collapsed": !!KbCollapsed }]), "aria-label": KbCollapsed ? "Expand card" : "Collapse card", children: S(Ut, { name: KbCollapsed ? "lucide-chevron-right" : "lucide-chevron-down" }) }), xn(t) ? S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: () => r(1), className: `${H("item-postfix-button")} is-enabled clickable-icon`, "aria-label": "Finish editing", children: S(Ut, { name: "lucide-x" }) }) : S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: n, className: `${H("item-postfix-button")} clickable-icon`, "aria-label": N("More options"), children: S(Ut, { name: "lucide-more-vertical" }) })] }); });
 var KbFoldHoldMs = 400;
 var zk = Kt(function ({ item: t, shouldMarkItemsComplete: r, isMatch: n, searchQuery: i, isStatic: a, kbCollapsed: KbCollapsed }) { let { stateManager: o, boardModifiers: s, view: KbView } = Se(We), [u, l] = Le(0), KbMetaHeader = o.useSetting("metadata-header-style"), KbToggleCollapse = Ie(() => KbSetCardsCollapsed([t], o, !KbCollapsed), [t, o, KbCollapsed]), c = Se(dn); Ae(() => { let y = () => { xn(u) && l(1); }; return c.dragManager.emitter.on("dragStart", y), () => { c.dragManager.emitter.off("dragStart", y); }; }, [c, u]), Ae(() => { t.data.forceEditMode && l({ x: 0, y: 0 }); }, [t.data.forceEditMode]), Ae(() => { if (!KbView || !KbView.emitter)
-    return; let y = w => { w && w.id === t.id && l({ x: 1e6, y: 1e6 }); }; return KbView.emitter.on("kbEditCard", y), () => KbView.emitter.off("kbEditCard", y); }, [KbView, t.id]); let d = Yn(), m = gd({ boardModifiers: s, item: t, setEditState: l, stateManager: o, path: d, view: KbView, kbCollapsed: KbCollapsed }), h = Ie(y => { let KbN = y.targetNode || y.target; xn(u) || KbN && KbN.instanceOf && KbN.instanceOf(HTMLAnchorElement) && (KbN.hasClass("internal-link") || KbN.hasClass("external-link")) || m(y); }, [m, u]), KbWasEditing = xe([!1, !1]), KbSkipClick = xe(!1), KbPointerMouse = xe(!1), [KbHold, KbSetHold] = Le(!1), KbHoldTimer = xe(0), KbEndHold = Ie(() => { KbHoldTimer.current && (clearTimeout(KbHoldTimer.current), KbHoldTimer.current = 0), KbSetHold(!1); }, []), KbOpenTab = Ie(() => { KbView && KbView.emitter && KbView.emitter.emit("kbOpenFullEditor", { id: t.id, mode: "split" }); }, [KbView, t.id]), KbIsControl = y => { let w = y.target; return !!(w && typeof w.closest == "function" && w.closest(`a, input, textarea, select, button, .${H("item-card-header")}, .${H("item-postfix-button-wrapper")}`)); }, KbPointerDown = Ie(y => {
+    return; let y = w => { w && w.id === t.id && l({ x: 1e6, y: 1e6 }); }; return KbView.emitter.on("kbEditCard", y), () => KbView.emitter.off("kbEditCard", y); }, [KbView, t.id]); let d = Yn(), m = gd({ boardModifiers: s, item: t, setEditState: l, stateManager: o, path: d, view: KbView, kbCollapsed: KbCollapsed }), h = Ie(y => { let KbN = y.targetNode || y.target; xn(u) || KbN && KbN.instanceOf && KbN.instanceOf(HTMLAnchorElement) && (KbN.hasClass("internal-link") || KbN.hasClass("external-link")) || m(y); }, [m, u]), KbWasEditing = xe([!1, !1]), KbSkipClick = xe(!1), KbPointerMouse = xe(!1), [KbHold, KbSetHold] = Le(!1), KbHoldTimer = xe(0), KbEndHold = Ie(() => { KbHoldTimer.current && (clearTimeout(KbHoldTimer.current), KbHoldTimer.current = 0), KbSetHold(!1); }, []), KbOpenTab = Ie(() => { KbView && KbView.emitter && KbView.emitter.emit("kbOpenFullEditor", { id: t.id, mode: "split" }); }, [KbView, t.id]), KbIsControl = y => { let w = y.target; return !!(w && typeof w.closest == "function" && w.closest(`a, input, textarea, select, button, .kb-zf-title, .${H("item-card-header")}, .${H("item-postfix-button-wrapper")}`)); }, KbPointerDown = Ie(y => {
     /* Edit state at the last two presses. The drag handle cancels pointerdown outside
        the editor (the metadata header, a card not being edited), so no mousedown
        follows there; pointerdown and dblclick always arrive. */
@@ -7857,7 +8000,7 @@ var zk = Kt(function ({ item: t, shouldMarkItemsComplete: r, isMatch: n, searchQ
     return;
 } /* Second press of a double-click that reached the editor: no word selection. */
 y.button === 0 && y.detail === 2 && !KbWasEditing.current[0] && !KbControl && !(y.ctrlKey || y.metaKey || y.shiftKey) && (y.preventDefault(), y.stopPropagation(), KbSkipClick.current = !0); }, [a, u]), KbDblClick = Ie(y => { a || y.button !== 0 || KbWasEditing.current[0] || KbIsControl(y) || y.ctrlKey || y.metaKey || y.shiftKey || (y.preventDefault(), y.stopPropagation(), KbSkipClick.current = !1, l(1), KbEndHold(), KbOpenTab()); }, [a, l, KbOpenTab, KbEndHold]), KbContextMenu = Ie(y => { if (a || xn(u))
-    return; let w = y.targetNode || y.target; w && typeof w.closest == "function" && w.closest("a.internal-link, a.external-link") || (y.preventDefault(), y.stopPropagation(), m(y)); }, [a, u, m]), g = Ie(y => { if (KbSkipClick.current) {
+    return; let w = y.targetNode || y.target; w && typeof w.closest == "function" && (w.closest("a.internal-link, a.external-link") || !Ma.Platform.isMobile && w.closest(".kb-zf-title")) || (y.preventDefault(), y.stopPropagation(), m(y)); }, [a, u, m]), g = Ie(y => { if (KbSkipClick.current) {
     KbSkipClick.current = !1, y.preventDefault(), y.stopPropagation();
     return;
 } let w = y.target; if (w instanceof HTMLElement && (w.closest("[data-ignore-drag]") || w.closest(`.${H("meta-header")} a`)))
