@@ -28,9 +28,15 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.26.0, 2026-12-07)
+## Current state (as of 6.26.1, 2026-12-08)
 
-6.16.0 to 6.26.0 are released. 6.25.0 and 6.26.0 are **not yet confirmed** in Obsidian (the 6.26 request did not report on 6.25).
+6.16.0 to 6.26.1 are released. 6.25.0, 6.26.0 and 6.26.1 are **not yet confirmed** in Obsidian.
+
+6.26.1:
+- Synced view state: card collapse, swimlane collapse, column collapse and the Gantt's zoom and options are stored in the board file, so Relay and other devices follow them (see AGENTS.md, "Synced view state"). A collapsed card gets a block id; old per-device folds move into the file when a board first opens. Collapsing is not an undo step. Heading folds inside cards stay per device, now per vault.
+- Members: "Assign member" in the card menu and the Gantt menu when the board has members; the assigned member shows as an outlined pill on the date row (after the dates, at the left without a range, before the deadline).
+- Drag: drag events reach every listener even if one throws, and the drag state always resets. Patrick saw column reordering stop working once (fixed by restarting Obsidian); the cause was not confirmed, this is the likeliest one found in the code.
+- "Duplicate card" no longer copies the block id.
 
 6.26.0:
 - Gantt: right-click menu on bars, deadline markers and task-list names: priority flags, date range, remove date, deadline, move to list, edit card (scrolls to the card on the board and starts editing it), open in full editor, open in side pane.
@@ -113,6 +119,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.26.1: collapse a card on one device, see it collapse on the other (Relay and/or Obsidian Sync); expand it there; edit its text on the other device, it stays collapsed; Ctrl/Cmd+Z after a collapse undoes the previous edit, not the fold. Old folds after the update: still folded after the first open, and the cards now end in ` ^id` in markdown. Swimlane and column collapse follow on the other device; Gantt zoom, grouping, colour, sort and toggles follow, open/height do not. Board settings modal: saving keeps the folds. Members: Assign member in the card menu and the Gantt menu (bar, marker, name), switch and Unassign, undo; the member pill with a full date row, deadline only, range only, member only, a long name; click on the pill opens the member menu. Column drag still works, also after dragging cards onto the Gantt.
 - 6.26: Gantt right click on a bar, a deadline marker and a name in the task list: each item (flags, date range picker, remove date, deadline picker, move to list, edit card scrolls and puts the caret at the end, full editor tab, side pane); edit card on a card in a collapsed list gives a notice; undo after each write. Board card menu: new first section, Move to list submenu. Tab icons for a board and a card tab (light and dark). No table/list/markdown/archive buttons; a board with `kanban-plugin: list` in its frontmatter opens as a board. Settings: plugin tab and board settings, each section; values set before the update are still shown.
 - 6.25: Gantt active buttons and the board's Gantt button (label not lighter); Sort picker, each option; ticks on Mondays after moving a bar; empty rows down to the bottom while resizing the divider, also on a board without dates; drag a card from the board onto the timeline (empty row and a row with a bar), ghost bar and its dates, drop gives a week, a card with a range keeps its length, undo works, dropping on the task list or back on the board does nothing odd; a cut-off long card entered from below at its dates stays cut, moving up opens it; header pills (next start, next deadline), click opens the side pane, narrow pane hides titles then pills; swimlane names with g/p/y; ZotFlow: a standalone PDF and an image in the followed collection appear in the inbox and open from the card, a dragged standalone file drops as its link.
 - 6.24: a card with a footnote at the end of a line (`text[^1]`) and its definition: edit and leave it several times, no ` ^1]` appears; "Copy link to card" still works on cards with a block id; typing `@`, `@@` and `[[@citekey` in a card opens nothing; Gantt double-click on a name, a bar and a deadline marker opens the side pane; swimlane header: gap under the view buttons equals the gap above them, line under the header row, interrupted over collapsed columns.
@@ -139,6 +146,8 @@ Commit author: `pad-mac`.
 
 - If two devices or Relay collaborators have the same board open, both can import the same new item before they see each other's change, which gives a duplicate card.
 - Undoing an import also undoes its "already imported" record, so the next trigger adds those cards again.
+- A change that arrives from outside (Relay, another device, an edit in markdown view) clears the board's undo history (`setViewData` → `clearHistory`).
+- Card folds (6.26.1): if two devices migrate the same old per-device fold while offline from each other, the card can get two ids (` ^a ^b`, the first then shows in the text). A card moved to another board keeps its block id but not its fold (each board keeps its own list).
 - Two internal names still say `obsidian-kanban`: the storage key for card folds and the name the plugin registers with Relay. They were left on purpose, because changing them resets folds and could break Relay syncing.
 
 ## Offered but not done

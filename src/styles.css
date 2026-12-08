@@ -2837,6 +2837,34 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban-vitro-card"] > .v
 .kanban-plugin__item-date-row .kanban-plugin__date-pill.is-deadline.is-over:hover {
   background: color-mix(in srgb, var(--color-red, #e05252) 85%, #000);
 }
+/* 6.26.1: the assigned member sits after the date range (at the left edge without one),
+   before the deadline. A fine outline instead of a fill sets it apart from the dates; a
+   long name shrinks with an ellipsis so the deadline keeps its place. */
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
+  margin-left: 2px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--text-faint) 45%, transparent);
+  background: transparent;
+  color: var(--text-muted);
+  line-height: calc(var(--kb-btn, 15px) - 2px);
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member:first-child {
+  margin-left: 0;
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member:hover {
+  border-color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
 .kanban-plugin__date-pill svg.kb-deadline-svg {
   display: block;
   flex: none;

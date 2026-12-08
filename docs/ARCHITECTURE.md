@@ -36,7 +36,11 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `Due before` — search date filtering
 - `MarkdownEditor` — embedded Live Preview editor integration
 - `KbZf` — ZotFlow Evo integration (drops from the library browser, per-board collection inbox)
-- `KbCollapse` / `KbUseCardCollapsed` — per-card collapse
+- `KbCollapse` / `KbUseCardCollapsed` / `KbSetCardsCollapsed` / `KbMigrateCollapse` — per-card collapse (block ids in `kb-collapsed`, 6.26.1)
+- `KbSyncedViewKeys` / `KbSetBoardKey` / `kbSetQuiet` / `KbCarryViewKeys` / `KbViewStateFromFile` — view state stored in the board file (card, swimlane and column collapse, Gantt options)
+- `KbGanttEncode` / `KbGanttApplySynced` / `kbPull` / `kbPush` — the Gantt options in `kb-gantt`
+- `KbSafeEmit` — drag events that reach every listener
+- `KbBoardMembers` / `KbMenuMemberItems` / `KbSetAssigneeById` / `is-member` (styles.css) — members in the menus and the member pill on the date row
 - `KbCardView` / `KbFullEditor` / `KbOpenCardTab` — card tab (full card editor)
 - `KbImportEvoSettings` / `KbRetireEvo` — one-time move from the old plugin id `kanban-evo`
 - `KbReuseSplitLeaf` / `KbSizeSplitPane` — 450px card pane right of the board, reused

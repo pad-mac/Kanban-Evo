@@ -5832,10 +5832,16 @@ function KbFoldHash(e) { e = String(e || ""); let t = 2166136261; for (let r = 0
     t = Math.imul(t ^ e.charCodeAt(r), 16777619); return (t >>> 0).toString(36); }
 function KbCardFoldKey(e) { return typeof e === "string" ? "content:" + KbFoldHash(e) : e && e.data && e.data.blockId ? "block:" + e.data.blockId : "content:" + KbFoldHash(e && e.data ? e.data.titleRaw : ""); }
 function KbLiveItemText(e, t) { return { ...e, data: { ...e.data, titleRaw: t } }; }
-function KbFoldPath(e, t) { let r = ""; try {
+/* 6.26.1: heading folds inside cards are kept per vault ("vault:<name>|" before the
+   path); entries saved before under the bare path are moved over when first used. */
+function KbFoldPath(e, t) { let r = "", n = ""; try {
     r = e && e.file && e.file.path || e && e.stateManager && e.stateManager.file && e.stateManager.file.path || "";
+    let i = e && e.app || e && e.stateManager && e.stateManager.app;
+    n = i && i.vault ? i.vault.getName() : "";
 }
-catch { } return r + "::" + t; }
+catch { } return (n ? "vault:" + encodeURIComponent(n) + "|" : "") + r + "::" + t; }
+function KbFoldLegacy(e, t) { if (Object.prototype.hasOwnProperty.call(e, t) || !t.startsWith("vault:"))
+    return !1; let r = t.slice(t.indexOf("|") + 1); return Object.prototype.hasOwnProperty.call(e, r) ? (e[t] = e[r], delete e[r], !0) : !1; }
 function KbReadFoldStore() { try {
     let e = window.localStorage.getItem(KbFoldStorageKey);
     return e ? JSON.parse(e) : {};
@@ -5852,12 +5858,14 @@ function KbSaveFolds(e, t) { if (!e || !t)
     let r = [], n = KbLang.foldedRanges(t);
     n.between(0, t.doc.length, (i, a) => { r.push(i, a); });
     let i = KbReadFoldStore();
-    r.length ? i[e] = r : delete i[e], KbWriteFoldStore(i);
+    KbFoldLegacy(i, e), r.length ? i[e] = r : delete i[e], KbWriteFoldStore(i);
 }
 catch { } }
 function KbRestoreFolds(e, t) { if (!e || !t)
     return; try {
-    let r = KbReadFoldStore()[e];
+    let KbSt = KbReadFoldStore();
+    KbFoldLegacy(KbSt, e) && KbWriteFoldStore(KbSt);
+    let r = KbSt[e];
     if (!Array.isArray(r) || !r.length)
         return;
     let n = [];
@@ -5871,15 +5879,19 @@ catch { } }
 function KbMoveFolds(e, t, r) { if (!e || !t || !r || t === r)
     return; try {
     let n = KbFoldPath(e, t), i = KbFoldPath(e, r), a = KbReadFoldStore();
-    Object.prototype.hasOwnProperty.call(a, n) && (a[i] = a[n], delete a[n], KbWriteFoldStore(a));
+    KbFoldLegacy(a, n), Object.prototype.hasOwnProperty.call(a, n) && (a[i] = a[n], delete a[n], KbWriteFoldStore(a));
 }
 catch { } }
 /* Kanban Vitro: per-card collapse (show only the first line). Stored per device,
    keyed by block id or by the card's human-facing body, like card folds. */
 var KbCollapseStorageKey = "kanban-evo-card-collapse-v1", KbCollapseListeners = new Set, KbCollapseRuntime = new Map;
+var KbCollapseStoreCache = { raw: null, val: {} };
 function KbReadCollapseStore() { try {
     let e = window.localStorage.getItem(KbCollapseStorageKey);
-    return e && JSON.parse(e) || {};
+    if (e === KbCollapseStoreCache.raw)
+        return { ...KbCollapseStoreCache.val };
+    let t = e && JSON.parse(e) || {};
+    return KbCollapseStoreCache.raw = e, KbCollapseStoreCache.val = t, { ...t };
 }
 catch {
     return {};
@@ -5897,20 +5909,116 @@ catch { } if (e.data.blockId)
     n = KbStripManagedCardText(n, t);
 }
 catch { } return r + "::body:" + KbFoldHash(String(n || "").trim()); }
-function KbIsCardCollapsed(e, t) { if (!e)
-    return !1; let r = KbCollapseRuntime.get(e.id); return r !== void 0 ? r : !!KbReadCollapseStore()[KbCollapseKey(e, t)]; }
-function KbSetCardsCollapsed(e, t, r) { let n = KbReadCollapseStore(); for (let i of e || []) {
-    if (!i || !i.data)
-        continue;
-    KbCollapseRuntime.set(i.id, !!r);
-    let a = KbCollapseKey(i, t);
-    r ? n[a] = 1 : delete n[a];
-} KbWriteCollapseStore(n), KbCollapseListeners.forEach(i => { try {
-    i();
+/* Kanban Vitro 6.26.1: view state that syncs through the board file (Relay, Obsidian Sync).
+   Kept in the board's settings block as plain strings, so two edits made at the same time
+   merge into valid JSON (each edit lands inside the quotes):
+   - kb-collapsed: block ids of collapsed cards, space-separated. A card gets a block id
+     (` ^abc123`, hidden on the board) the first time it is collapsed.
+   - kb-swimlane-collapse: collapsed swimlane names, URI-encoded, space-separated.
+   - kb-gantt: Gantt options (zoom, grouping, colour, sort, task list, checked cards,
+     folded groups). Open, height and task list width stay per device.
+   Writes go through kbSetQuiet: saved, not an undo step, and kept by undo/redo.
+   The old per-device store (kanban-evo-card-collapse-v1, keyed by block id or a hash of
+   the card text) is only read: its folds move into the board file when a board opens. */
+var KbSyncedViewKeys = ["kb-collapsed", "kb-swimlane-collapse", "kb-gantt"], KbTokenCache = new Map, KbIdSetCache = new Map;
+function KbBoardSetting(e, t) { try {
+    let r = e && e.state && e.state.data && e.state.data.settings;
+    return r ? r[t] : void 0;
+}
+catch {
+    return void 0;
+} }
+function KbSetBoardKey(e, t, r) { if (!e || !e.state || !e.state.data || typeof e.kbSetQuiet != "function" || e.hasError && e.hasError())
+    return !1; if (KbBoardSetting(e, t) === r)
+    return !1; e.kbSetQuiet(n => n && n.data && n.data.settings ? (0, Bs.default)(n, { data: { settings: { [t]: { $set: r } } } }) : n); return !0; }
+function KbTokens(e) { e = typeof e == "string" ? e : ""; let t = KbTokenCache.get(e); return t || (t = e.split(/\s+/).filter(Boolean), KbTokenCache.size > 300 && KbTokenCache.clear(), KbTokenCache.set(e, t)), t; }
+/* Keeps the order of the tokens already stored and appends new ones, so a change is a small edit. */
+function KbTokenString(e, t) { let r = []; for (let n of KbTokens(e))
+    t.has(n) && !r.includes(n) && r.push(n); for (let n of t)
+    r.includes(n) || r.push(n); return r.join(" "); }
+function KbNameSetDecode(e) { let t = {}; for (let r of KbTokens(e))
+    try {
+        t[decodeURIComponent(r)] = !0;
+    }
+    catch { } return t; }
+function KbNameSetEncode(e, t) { let r = new Set; for (let n of Object.keys(e || {}))
+    e[n] && r.add(encodeURIComponent(n)); return KbTokenString(t, r); }
+function KbCollapsedSet(e) { let t = KbBoardSetting(e, "kb-collapsed"); t = typeof t == "string" ? t : ""; let r = KbIdSetCache.get(t); return r || (r = new Set(KbTokens(t)), KbIdSetCache.size > 100 && KbIdSetCache.clear(), KbIdSetCache.set(t, r)), r; }
+function KbEachItem(e, t) { for (let r of e && e.children || [])
+    for (let n of r && r.children || [])
+        n && n.data && t(n); }
+function KbCollapseNotify() { KbCollapseListeners.forEach(e => { try {
+    e();
 }
 catch { } }); }
-function KbUseCardCollapsed(e, t) { let r = KbCollapseKey(e, t), [n, i] = Le(() => KbIsCardCollapsed(e, t)), a = xe(r); Ae(() => { let o = () => i(KbIsCardCollapsed(e, t)); return KbCollapseListeners.add(o), o(), () => { KbCollapseListeners.delete(o); }; }, [e.id, r]), Ae(() => { let o = a.current; if (a.current = r, o === r || !n)
-    return; let s = KbReadCollapseStore(); delete s[o], s[r] = 1, KbWriteCollapseStore(s); }, [r]); return n; }
+function KbIsCardCollapsed(e, t) { if (!e || !e.data)
+    return !1; let r = e.data.blockId; return r && KbCollapsedSet(t).has(r) ? !0 : !!KbReadCollapseStore()[KbCollapseKey(e, t)]; }
+/* Collapse or expand cards, resolved by runtime id in the latest state. Cards without a
+   block id get one when collapsed; ids of cards no longer on the board are dropped. */
+function KbSetCardsCollapsed(e, t, r) { let n = KbReadCollapseStore(), i = !1, a = new Set; for (let c of e || []) {
+    if (!c || !c.data)
+        continue;
+    a.add(c.id);
+    let d = KbCollapseKey(c, t);
+    Object.prototype.hasOwnProperty.call(n, d) && (delete n[d], i = !0);
+} i && KbWriteCollapseStore(n); let o = []; t && t.state && typeof t.kbSetQuiet == "function" && !(t.hasError && t.hasError()) && a.size && t.kbSetQuiet(c => {
+    if (!c || !c.data || !c.data.settings)
+        return c;
+    let d = new Set, m = c.data.settings["kb-collapsed"], h = new Set(KbTokens(m)), g = c;
+    KbEachItem(c, v => { v.data.blockId && d.add(v.data.blockId); });
+    (c.children || []).forEach((v, y) => (v.children || []).forEach((w, _) => { if (!w || !w.data || !a.has(w.id))
+        return; let E = w.data.blockId; if (r) {
+        if (!E) {
+            do
+                E = nt(6);
+            while (!E || E.length < 4 || d.has(E));
+            d.add(E), g = (0, Bs.default)(g, { children: { [y]: { children: { [_]: { data: { blockId: { $set: E } } } } } } }), o.push([w, E]);
+        }
+        h.add(E);
+    }
+    else
+        E && h.delete(E); }));
+    for (let v of [...h])
+        d.has(v) || h.delete(v);
+    let x = KbTokenString(m, h);
+    return x === (typeof m == "string" ? m : "") && g === c ? c : (0, Bs.default)(g, { data: { settings: { "kb-collapsed": { $set: x } } } });
+}); if (o.length) {
+    let c = t.getAView && t.getAView();
+    o.forEach(([d, m]) => KbMoveFolds(c, KbCardFoldKey(d), "block:" + m));
+} KbCollapseNotify(); }
+function KbUseCardCollapsed(e, t) { t.useSetting("kb-collapsed"); let [, r] = Le(0); return Ae(() => { let n = () => r(i => i + 1); return KbCollapseListeners.add(n), () => { KbCollapseListeners.delete(n); }; }, []), KbIsCardCollapsed(e, t); }
+/* 6.26.1: column and swimlane collapse come from the board file, so they follow Relay
+   and other devices; the tab's own saved value is used only while the file has none. */
+function KbViewStateFromFile(e, t, r) { if (e === "list-collapse")
+    return Array.isArray(t) ? t : void 0; if (e === "swimlane-collapse")
+    return typeof t == "string" ? KbNameSetDecode(t) : void 0; return void 0; }
+/* Undo and redo restore a board snapshot; the synced view keys keep their current value. */
+function KbCarryViewKeys(e, t) { try {
+    let r = e && e.data && e.data.settings, n = t && t.data && t.data.settings;
+    if (!r || !n)
+        return e;
+    let i = {}, a = !1;
+    for (let o of KbSyncedViewKeys)
+        n[o] !== void 0 && r[o] !== n[o] && (i[o] = { $set: n[o] }, a = !0);
+    return a ? (0, Bs.default)(e, { data: { settings: i } }) : e;
+}
+catch {
+    return e;
+} }
+/* Once per board and device: folds from the old per-device store move into the board file. */
+function KbMigrateCollapse(e) { try {
+    if (!e || !e.state || !e.file || e.kbCollapseMigrated || e.hasError && e.hasError())
+        return;
+    e.kbCollapseMigrated = !0;
+    let t = KbReadCollapseStore(), r = e.file.path + "::";
+    if (!Object.keys(t).some(i => i.startsWith(r)))
+        return;
+    let n = [];
+    KbEachItem(e.state, i => { t[KbCollapseKey(i, e)] && n.push(i); }), n.length && KbSetCardsCollapsed(n, e, !0);
+}
+catch (t) {
+    console.error("[Kanban Vitro] Moving card folds into the board failed", t);
+} }
 function KbFindItemPathById(e, t) { if (!e || !t)
     return null; let r = e.children || []; for (let n = 0; n < r.length; n++) {
     let i = r[n] && r[n].children || [];
@@ -6769,9 +6877,10 @@ function KbCardPlainTitle(e, t) { let r = KbFirstLineParts(KbStripManagedCardTex
 var KbHoldCutLeeway = 10, KbHoldBound = new WeakSet;
 function KbHoldCutRef(e) { let t = e && e.closest && e.closest(".kanban-plugin__item-title-wrapper"); if (!t || KbHoldBound.has(t))
     return; KbHoldBound.add(t); let r = n => { let i = t.querySelector(".kanban-plugin__item-date-row"); return !!i && n.clientY >= i.getBoundingClientRect().top - KbHoldCutLeeway; }; t.addEventListener("pointerenter", n => { n.pointerType === "mouse" && r(n) && t.scrollHeight > t.clientHeight + 1 && t.classList.add("kb-hold-cut"); }), t.addEventListener("pointermove", n => { t.classList.contains("kb-hold-cut") && !r(n) && t.classList.remove("kb-hold-cut"); }), t.addEventListener("pointerleave", () => t.classList.remove("kb-hold-cut")); }
-function KbDateRow({ item: e, isStatic: t }) { let { stateManager: r, boardModifiers: n } = Se(We), i = r.useSetting("date-display-format"), KbF = r.useSetting("card-date-format"), a = KbExtractDateRange(e.data.titleRaw), o = KbExtractDeadline(e); if (!a && !o)
+function KbDateRow({ item: e, isStatic: t, showDates: KbSD = !0 }) { let { stateManager: r, boardModifiers: n } = Se(We), i = r.useSetting("date-display-format"), KbF = r.useSetting("card-date-format"), a = KbSD ? KbExtractDateRange(e.data.titleRaw) : null, o = KbSD ? KbExtractDeadline(e) : null, KbWho = KbGetAssignee(e); if (!a && !o && !KbWho)
     return null; let s = (0, gk.moment)().format("YYYY-MM-DD"), u = (c, d) => { if (c.preventDefault(), c.stopPropagation(), t)
-    return; let m = c.currentTarget.getBoundingClientRect(), h = { x: m.left, y: m.bottom + 4 }, g = c.view || window; d ? KbOpenCardDeadline(g, r, n, e.id, h) : KbOpenCardDateRange(g, r, n, e.id, h); }, l = a && a.end && a.end !== a.start; return S("div", { className: H("item-date-row"), ref: KbHoldCutRef, children: [a && S("button", { type: "button", className: `${H("date-pill")} is-start`, "data-ignore-drag": "true", "aria-label": l ? "Start date" : "Date", onClick: c => u(c, !1), children: KbDatePillLabel(a.start, i, KbF) }), l && S("span", { className: H("date-pill-sep"), "aria-hidden": "true" }), l && S("button", { type: "button", className: `${H("date-pill")} is-end`, "data-ignore-drag": "true", "aria-label": "End date", onClick: c => u(c, !1), children: KbDatePillLabel(a.end, i, KbF) }), o && S("button", { type: "button", className: Je([H("date-pill"), "is-deadline", { "is-over": !e.data.checked && o < s, "is-today": !e.data.checked && o === s }]), "data-ignore-drag": "true", "aria-label": `Deadline ${o}`, onClick: c => u(c, !0), children: [S(KbDeadlineIcon, { size: 10 }), S("span", { children: KbDatePillLabel(o, i, KbF) })] })] }); }
+    return; let m = c.currentTarget.getBoundingClientRect(), h = { x: m.left, y: m.bottom + 4 }, g = c.view || window; d ? KbOpenCardDeadline(g, r, n, e.id, h) : KbOpenCardDateRange(g, r, n, e.id, h); }, l = a && a.end && a.end !== a.start; return S("div", { className: H("item-date-row"), ref: KbHoldCutRef, children: [a && S("button", { type: "button", className: `${H("date-pill")} is-start`, "data-ignore-drag": "true", "aria-label": l ? "Start date" : "Date", onClick: c => u(c, !1), children: KbDatePillLabel(a.start, i, KbF) }), l && S("span", { className: H("date-pill-sep"), "aria-hidden": "true" }), l && S("button", { type: "button", className: `${H("date-pill")} is-end`, "data-ignore-drag": "true", "aria-label": "End date", onClick: c => u(c, !1), children: KbDatePillLabel(a.end, i, KbF) }), KbWho && S("button", { type: "button", className: `${H("date-pill")} is-member`, "data-ignore-drag": "true", "aria-label": `Assigned to ${KbWho}`, title: KbWho, onClick: c => { if (c.preventDefault(), c.stopPropagation(), t)
+        return; let d = new Ma.Menu; KbMenuMemberItems(d, r, n, e.id, e), d.showAtMouseEvent(c); }, children: S("span", { children: KbWho }) }), o && S("button", { type: "button", className: Je([H("date-pill"), "is-deadline", { "is-over": !e.data.checked && o < s, "is-today": !e.data.checked && o === s }]), "data-ignore-drag": "true", "aria-label": `Deadline ${o}`, onClick: c => u(c, !0), children: [S(KbDeadlineIcon, { size: 10 }), S("span", { children: KbDatePillLabel(o, i, KbF) })] })] }); }
 function vk({ item: e, stateManager: t }) { let r = Se(jn), n = t.getSetting("metadata-keys"), i = t.useSetting("inline-metadata-position") === "footer", a = t.useSetting("move-task-metadata"), { inlineMetadata: o } = e.data.metadata; if (!o || !i && !a)
     return null; let s = ll(); return S("span", { className: H("item-task-metadata"), children: o.map((u, l) => { var F, T; let c = Vu(u, n), { metadataKey: d, value: m, label: h } = c, g = Di.has(d); if (["start", "due", "deadline", "assignee"].includes(String(d).toLowerCase()))
         return null; if (!a && g || !i && !g)
@@ -6852,7 +6961,7 @@ var ld = Kt(function ({ item: t, editState: r, setEditState: n, searchQuery: i, 
                     KbMoveFolds(f, L, V), l.current = KbRawText, u.updateItemLive(c, KbLiveItemText(KbCurrentItem, KbRawText));
                     let j = f.getWindow();
                     p.current !== null && j.clearTimeout(p.current), p.current = j.setTimeout(() => { p.current = null, l.current !== null && (u.refreshItemDerived(c, t.id), l.current = null); }, 120);
-                } } }) }), a && S("div", { className: H("item-metadata"), children: [S(vk, { item: t, stateManager: s }), S(Ds, { tags: KbVisibleTags(t, s), searchQuery: i })] }), a && KbShowDate && S(KbDateRow, { item: t, isStatic: o })] }); });
+                } } }) }), a && S("div", { className: H("item-metadata"), children: [S(vk, { item: t, stateManager: s }), S(Ds, { tags: KbVisibleTags(t, s), searchQuery: i })] }), a && S(KbDateRow, { item: t, isStatic: o, showDates: !!KbShowDate })] }); });
 function FN(e, t = [], r) { return t.reduce((n, i) => { if (Di.has(i.key))
     return n; let a = Vu(i, r); return n[i.key] = a, n; }, e || {}); }
 function Sk({ item: e, searchQuery: t, kbHeader: KbHeader }) { let { stateManager: r } = Se(We), n = r.useSetting("inline-metadata-position") === "metadata-table", i = r.useSetting("metadata-keys"), { fileMetadata: a, fileMetadataOrder: o, inlineMetadata: s } = e.data.metadata, u = Re(() => { let c = n ? FN(a, s, i || []) : a; return !c || !Object.keys(c).length ? null : c; }, [a, s, i]), l = Re(() => { let c = new Set(o || []); return n && (s != null && s.length) && s.forEach(d => { c.has(d.key) || c.add(d.key); }), Array.from(c); }, [o, n, s]); return u ? S("div", { className: Je([H("item-metadata-wrapper"), { [H("meta-header")]: !!KbHeader }]), children: S(LN, { metadata: u, order: l, searchQuery: t }) }) : null; }
@@ -7577,11 +7686,27 @@ ${c}` : `${c}
         return console.error("Kanban: failed to drop card into Markdown editor", r), !1;
     }
 }
+/* Kanban Vitro 6.26.1: drag events reach every listener even if one of them throws.
+   Before, an error in one dragEnd listener skipped the rest (the sortable lists among
+   them), so a list stayed in its "sorting" state and later drags did nothing until
+   Obsidian was restarted. Errors are logged, not swallowed silently. */
+function KbSafeEmit(e, t, ...r) { let n; try {
+    n = e.listeners(t);
+}
+catch {
+    return e.emit(t, ...r);
+} for (let i of n)
+    try {
+        i.apply(e, r);
+    }
+    catch (a) {
+        console.error(`[Kanban Vitro] ${t} listener failed`, a);
+    } return n.length > 0; }
 var md = class {
     constructor(t, r, n, i) { this.isHTMLDragging = !1; this.dragOverTimeout = 0; this.win = t, this.hitboxEntities = n, this.scrollEntities = i, this.emitter = r; }
     getDragEventData() { return { dragEntity: this.dragEntity, dragEntityId: this.dragEntityId, dragEntityMargin: this.dragEntityMargin, dragOrigin: this.dragOrigin, dragOriginHitbox: this.dragOriginHitbox, dragPosition: this.dragPosition, primaryIntersection: this.primaryIntersection, scrollIntersection: this.scrollIntersection }; }
     dragStart(t, r) { var a; let n = (r == null ? void 0 : r.dataset.hitboxid) || t.currentTarget.dataset.hitboxid; if (!n)
-        return; let i = getComputedStyle(r || t.currentTarget); this.dragEntityId = n, this.dragOrigin = { x: t.pageX, y: t.pageY }, this.dragPosition = { x: t.pageX, y: t.pageY }, this.dragEntity = this.hitboxEntities.get(n), this.dragOriginHitbox = (a = this.dragEntity) == null ? void 0 : a.getHitbox(), this.dragEntityMargin = [parseFloat(i.marginLeft) || 0, parseFloat(i.marginTop) || 0, parseFloat(i.marginRight) || 0, parseFloat(i.marginBottom) || 0], this.emitter.emit("dragStart", this.getDragEventData()); }
+        return; let i = getComputedStyle(r || t.currentTarget); this.dragEntityId = n, this.dragOrigin = { x: t.pageX, y: t.pageY }, this.dragPosition = { x: t.pageX, y: t.pageY }, this.dragEntity = this.hitboxEntities.get(n), this.dragOriginHitbox = (a = this.dragEntity) == null ? void 0 : a.getHitbox(), this.dragEntityMargin = [parseFloat(i.marginLeft) || 0, parseFloat(i.marginTop) || 0, parseFloat(i.marginRight) || 0, parseFloat(i.marginBottom) || 0], KbSafeEmit(this.emitter, "dragStart", this.getDragEventData()); }
     dragStartHTML(t, r) { this.isHTMLDragging = !0; let n = pg(t.pageX, t.pageY, [], r, t.view); this.dragEntityId = n.entityId, this.dragOrigin = { x: t.pageX, y: t.pageY }, this.dragPosition = { x: t.pageX, y: t.pageY }, this.dragEntity = n, this.dragOriginHitbox = n.getHitbox(), this.dragEntityMargin = [0, 0, 0, 0], this.emitter.emit("dragStart", this.getDragEventData()); }
     dragMove(t) { this.dragPosition = { x: t.pageX, y: t.pageY }, this.emitter.emit("dragMove", this.getDragEventData()), KbGanttDragOver(t, this) || this.calculateDragIntersect(); }
     kbLeaveTargets() { if (this.scrollIntersection) {
@@ -7589,8 +7714,18 @@ var md = class {
         this.emitter.emit("endDragScroll", { ...this.getDragEventData(), scrollEntity: r, scrollEntityId: a, scrollEntitySide: i.side, scrollStrength: n }, a), this.scrollIntersection = void 0;
     } this.primaryIntersection && (this.emitter.emit("dragLeave", this.getDragEventData(), this.primaryIntersection.entityId), this.primaryIntersection = void 0); }
     dragMoveHTML(t) { this.dragPosition = { x: t.pageX, y: t.pageY }, this.emitter.emit("dragMove", this.getDragEventData()), this.calculateDragIntersect(); }
-    dragEnd(t) { (KbGanttDropEnd(t, this.dragEntity) || KbDropCardIntoMarkdown(t, this.dragEntity)) && (this.primaryIntersection = void 0, this.scrollIntersection = void 0), this.emitter.emit("dragEnd", this.getDragEventData()), this.dragEntityMargin = void 0, this.dragEntity = void 0, this.dragEntityId = void 0, this.dragOrigin = void 0, this.dragOriginHitbox = void 0, this.dragPosition = void 0, this.scrollIntersection = void 0, this.primaryIntersection = void 0; }
-    dragEndHTML(t, r, n, i) { this.isHTMLDragging = !1, i || (this.dragEntity = pg(t.pageX, t.pageY, n, r, t.view), this.emitter.emit("dragEnd", this.getDragEventData())), this.dragEntityMargin = void 0, this.dragEntity = void 0, this.dragEntityId = void 0, this.dragOrigin = void 0, this.dragOriginHitbox = void 0, this.dragPosition = void 0, this.scrollIntersection = void 0, this.primaryIntersection = void 0, i && this.emitter.emit("dragEnd", this.getDragEventData()); }
+    dragEnd(t) { try {
+        (KbGanttDropEnd(t, this.dragEntity) || KbDropCardIntoMarkdown(t, this.dragEntity)) && (this.primaryIntersection = void 0, this.scrollIntersection = void 0);
+    }
+    catch (KbE) {
+        console.error("[Kanban Vitro] Drop handler failed", KbE);
+    } KbSafeEmit(this.emitter, "dragEnd", this.getDragEventData()), this.dragEntityMargin = void 0, this.dragEntity = void 0, this.dragEntityId = void 0, this.dragOrigin = void 0, this.dragOriginHitbox = void 0, this.dragPosition = void 0, this.scrollIntersection = void 0, this.primaryIntersection = void 0; }
+    dragEndHTML(t, r, n, i) { this.isHTMLDragging = !1; try {
+        i || (this.dragEntity = pg(t.pageX, t.pageY, n, r, t.view), KbSafeEmit(this.emitter, "dragEnd", this.getDragEventData()));
+    }
+    catch (KbE) {
+        console.error("[Kanban Vitro] Drop handler failed", KbE);
+    } this.dragEntityMargin = void 0, this.dragEntity = void 0, this.dragEntityId = void 0, this.dragOrigin = void 0, this.dragOriginHitbox = void 0, this.dragPosition = void 0, this.scrollIntersection = void 0, this.primaryIntersection = void 0, i && KbSafeEmit(this.emitter, "dragEnd", this.getDragEventData()); }
     onHTMLDragLeave(t) { this.win.clearTimeout(this.dragOverTimeout), this.dragOverTimeout = this.win.setTimeout(t, 351); }
     calculateDragIntersect() { if (!this.dragEntity || !this.dragPosition || !this.dragOrigin || !this.dragOriginHitbox)
         return; let { type: t, win: r } = this.dragEntity.getData(), n = [], i = [], a = [], o = []; if (this.hitboxEntities.forEach(l => { var d; let c = l.getData(); r === c.win && (c.accepts.includes(t) || (d = c.acceptsSort) != null && d.includes(t)) && (n.push(l), i.push(l.getHitbox())); }), this.scrollEntities.forEach(l => { let c = l.getData(); r === c.win && c.accepts.includes(t) && (a.push(l), o.push(l.getHitbox())); }), n.length === 0 && a.length === 0)
@@ -7674,8 +7809,15 @@ function KbMoveCardToLaneById(e, t, r) { e.setState(n => { let i = KbFindItemPat
 function KbMenuLaneItems(e, t, r) { let n = KbFindItemPathById(t.state, r), i = t.state.children; n && i.length > 1 && i.forEach((a, o) => e.addItem(s => s.setIcon("lucide-square-kanban").setChecked(n[0] === o).setTitle(a.data.title).onClick(() => KbMoveCardToLaneById(t, r, o)))); }
 /* First section of the card menus (board and Gantt): priority flags, date range, remove date, deadline, move to list.
    Every write resolves the card by id. On phones the lists are added at the end of the menu (no submenus). */
+/* 6.26.1: members (board setting "members") in the card and Gantt menus and on the date row. */
+function KbBoardMembers(e) { let t = e && e.getSetting ? e.getSetting("members") : []; return Array.isArray(t) ? t.map(r => String(r || "").trim()).filter(Boolean) : []; }
+function KbSetAssigneeById(e, t, r, n) { let i = KbFindItemPathById(e.state, r); if (!i) {
+    console.error("[Kanban Vitro] Refusing assignment write: card identity no longer exists", r);
+    return;
+} let a = cn(e.state, i); (KbGetAssignee(a) || null) !== (n || null) && t.updateItem(i, e.updateItemContent(a, KbSetAssigneeText(a.data.titleRaw, n))); }
+function KbMenuMemberItems(e, t, r, n, i) { let a = KbBoardMembers(t), o = KbGetAssignee(i); o && !a.includes(o) && a.unshift(o), a.forEach(s => e.addItem(u => u.setIcon("lucide-user").setTitle(s).setChecked(s === o).onClick(() => KbSetAssigneeById(t, r, n, s)))), o && e.addItem(s => s.setIcon("lucide-user-x").setTitle("Unassign").onClick(() => KbSetAssigneeById(t, r, n, null))); }
 function KbCardMenuTop(e, t, r, n, i, a, o = {}) { let s = KbFindItemPathById(t.state, n); if (!s)
-    return; let u = cn(t.state, s), l = KbExtractDateRange(u.data.titleRaw); KbMenuPriorityRow(e, KbGetPriority(u), c => KbSetPriorityById(t, r, n, c)), e.addItem(c => { c.setIcon("lucide-calendar-range").setTitle(l || u.data.metadata.date ? "Change date range" : "Add date range").onClick(() => KbOpenCardDateRange(i, t, r, n, a)); }), l && e.addItem(c => { c.setIcon("lucide-calendar-x").setTitle(N("Remove date")).onClick(() => KbRemoveDateRangeById(t, r, n)); }), o.time && l && u.data.metadata.time && e.addItem(c => { c.setIcon("lucide-x").setTitle(N("Remove time")).onClick(() => KbRemoveTimeById(t, r, n)); }), e.addItem(c => { c.setIcon("kanban-vitro-deadline").setTitle(KbExtractDeadline(u) ? "Change deadline" : "Add deadline").onClick(() => KbOpenCardDeadline(i, t, r, n, a)); }), !Yl.Platform.isPhone && t.state.children.length > 1 && e.addItem(c => { let d = c.setTitle(N("Move to list")).setIcon("lucide-square-kanban").setSubmenu(); KbMenuLaneItems(d, t, n); }); }
+    return; let u = cn(t.state, s), l = KbExtractDateRange(u.data.titleRaw); KbMenuPriorityRow(e, KbGetPriority(u), c => KbSetPriorityById(t, r, n, c)), e.addItem(c => { c.setIcon("lucide-calendar-range").setTitle(l || u.data.metadata.date ? "Change date range" : "Add date range").onClick(() => KbOpenCardDateRange(i, t, r, n, a)); }), l && e.addItem(c => { c.setIcon("lucide-calendar-x").setTitle(N("Remove date")).onClick(() => KbRemoveDateRangeById(t, r, n)); }), o.time && l && u.data.metadata.time && e.addItem(c => { c.setIcon("lucide-x").setTitle(N("Remove time")).onClick(() => KbRemoveTimeById(t, r, n)); }), e.addItem(c => { c.setIcon("kanban-vitro-deadline").setTitle(KbExtractDeadline(u) ? "Change deadline" : "Add deadline").onClick(() => KbOpenCardDeadline(i, t, r, n, a)); }), KbBoardMembers(t).length && (Yl.Platform.isPhone ? KbMenuMemberItems(e, t, r, n, u) : e.addItem(c => { let d = c.setTitle(KbGetAssignee(u) ? "Change member" : "Assign member").setIcon("lucide-user").setSubmenu(); KbMenuMemberItems(d, t, r, n, u); })), !Yl.Platform.isPhone && t.state.children.length > 1 && e.addItem(c => { let d = c.setTitle(N("Move to list")).setIcon("lucide-square-kanban").setSubmenu(); KbMenuLaneItems(d, t, n); }); }
 function gd({ setEditState: e, item: t, path: r, boardModifiers: n, stateManager: i, view: KbView, kbCollapsed: KbCollapsed }) {
     return Ie(a => {
         let o = { x: a.clientX, y: a.clientY }, s = !!t.data.metadata.date, u = !!t.data.metadata.time, KbWin = a.view || (KbView && KbView.getWindow ? KbView.getWindow() : window), l = new Yl.Menu();
@@ -8108,7 +8250,7 @@ function Md(e, t) { let r = n => { let i = t.getSetting("archive-date-format"), 
     }
     catch (o) {
         return t.setError(o), i;
-    } }); }, duplicateEntity: n => { t.setState(i => { let a = cn(i, n), o = (0, Zi.default)(a, { id: { $set: nt() } }); if (a.type === ft.Lane) {
+    } }); }, duplicateEntity: n => { t.setState(i => { let a = cn(i, n), o = (0, Zi.default)(a, { id: { $set: nt() } }); a.type === ft.Item && a.data && a.data.blockId && (o = (0, Zi.default)(o, { data: { blockId: { $set: void 0 } } })); if (a.type === ft.Lane) {
         let s = e.getViewState("list-collapse"), u = l => { let c = [...l]; return c.splice(n.last(), 0, l[n.last()]), c; };
         return e.setViewState("list-collapse", void 0, u), (0, Zi.default)(ri(i, n, [o]), { data: { settings: { "list-collapse": { $set: u(s) } } } });
     } return ri(i, n, [o]); }); } }; }
@@ -8168,7 +8310,7 @@ else
     return vi(_, s, x); }); }, [r]); if (n.length)
     return S(xs, { win: e, onDrop: i, children: [...n, S(Cs, { children: (a, o) => { let [s, u] = Re(() => { if (a.scopeId === "htmldnd")
                     return [null, null]; let l = a.getData(), c = t.getKanbanView(a.scopeId, l.win), d = t.stateManagers.get(c.file), m = cn(d.state, a.getPath()), h = Md(c, d), g = c.file.path; return [m, { view: c, stateManager: d, boardModifiers: h, filePath: g }]; }, [a]); if ((s == null ? void 0 : s.type) === ft.Lane) {
-                    let l = u == null ? void 0 : u.view.getViewState(_t), c = (u == null ? void 0 : u.view.viewSettings["list-collapse"]) || (u == null ? void 0 : u.stateManager.getSetting("list-collapse")), d = a.getPath().last();
+                    let l = u == null ? void 0 : u.view.getViewState(_t), c = (u == null ? void 0 : u.view.getViewState("list-collapse")) || (u == null ? void 0 : u.stateManager.getSetting("list-collapse")), d = a.getPath().last();
                     return S(We.Provider, { value: u, children: S("div", { className: Je([H("drag-container"), { [H("horizontal")]: l !== "list", [H("vertical")]: l === "list" }]), style: o, children: S(Cg, { lane: s, laneIndex: d, isStatic: !0, isCollapsed: !!c[d], collapseDir: l === "list" ? "vertical" : "horizontal" }) }) });
                 } return (s == null ? void 0 : s.type) === ft.Item ? S(We.Provider, { value: u, children: S("div", { className: H("drag-container"), style: o, children: S(yg, { item: s, itemIndex: 0, isStatic: !0 }) }) }) : S("div", {}); } })] }); }
 var BC = Et(sn()), ea = require("obsidian");
@@ -8291,7 +8433,7 @@ function zR(e) { let [t, r] = Le(e.tags), [n, i] = Le(""), { getShouldIMEBlockAc
                     } }, ...o }), S("button", { onClick: () => { c(), i(""); }, children: N("Add tag") })] })] }); }
 function Gx(e, t, r, n) { ei(S(zR, { tags: r, scrollEl: t, onChange: n, portalContainer: pa(e) }), e); }
 function Jx(e) { ti(e); }
-var Zx = /^\d+(?:\.\d+)?$/, Xx = new Set([_t, "append-archive-date", "archive-date-format", "archive-date-separator", "archive-with-date", "categories", "category-trigger", "date-colors", "date-display-format", "date-format", "date-picker-week-start", "date-time-display-format", "date-trigger", "full-list-lane-width", "hide-card-count", "inline-metadata-position", "lane-width", "link-date-to-daily-note", "list-collapse", "max-archive-size", "metadata-keys", "move-dates", "move-tags", "move-task-metadata", "new-card-insertion-method", "new-line-trigger", "new-note-folder", "new-note-template", "priority-trigger", "show-card-date", "show-card-priority", "show-card-categories", "show-card-story-points", "show-card-assignment", "show-card-header", "metadata-header-style", "card-date-format", "long-card-height", "members", "zotflow-collection", "zotflow-inbox", "zotflow-imported", "show-add-list", "show-archive-all", "show-board-settings", "show-checkboxes", "show-relative-date", "show-search", "show-set-view", "show-view-as-markdown", "story-points-trigger", "table-sizing", "tag-action", "tag-colors", "tag-sort", "time-format", "time-trigger"]), Vd = class {
+var Zx = /^\d+(?:\.\d+)?$/, Xx = new Set([_t, "append-archive-date", "archive-date-format", "archive-date-separator", "archive-with-date", "categories", "category-trigger", "date-colors", "date-display-format", "date-format", "date-picker-week-start", "date-time-display-format", "date-trigger", "full-list-lane-width", "hide-card-count", "inline-metadata-position", "lane-width", "link-date-to-daily-note", "list-collapse", "max-archive-size", "metadata-keys", "move-dates", "move-tags", "move-task-metadata", "new-card-insertion-method", "new-line-trigger", "new-note-folder", "new-note-template", "priority-trigger", "show-card-date", "show-card-priority", "show-card-categories", "show-card-story-points", "show-card-assignment", "show-card-header", "metadata-header-style", "card-date-format", "long-card-height", "members", "zotflow-collection", "zotflow-inbox", "zotflow-imported", "kb-collapsed", "kb-swimlane-collapse", "kb-gantt", "show-add-list", "show-archive-all", "show-board-settings", "show-checkboxes", "show-relative-date", "show-search", "show-set-view", "show-view-as-markdown", "story-points-trigger", "table-sizing", "tag-action", "tag-colors", "tag-sort", "time-format", "time-trigger"]), Vd = class {
     constructor(t, r, n) { this.cleanupFns = []; this.applyDebounceTimer = 0; this.app = t.app, this.plugin = t, this.config = r, this.settings = n; }
     applySettingsUpdate(t) { this.win.clearTimeout(this.applyDebounceTimer), this.applyDebounceTimer = this.win.setTimeout(() => { this.settings = (0, Qx.default)(this.settings, t), this.config.onSettingsChange(this.settings); }, 1e3); }
     getSetting(t, r) { return r ? [this.settings[t], this.plugin.settings[t]] : [this.settings[t], null]; }
@@ -8981,6 +9123,38 @@ function KbGanttDropEnd(e, t) { let r = KbGanttHover; if (!r)
 catch (n) {
     console.error("[Kanban Vitro] Gantt drop failed", n), r.clearGhost();
 } return !0; }
+var KbGanttSyncFields = [["zoom", "zoom", ["day", "week", "month", "quarter"]], ["group", "groupBy", null], ["color", "colorMode", ["status", "priority", "category", "tag"]], ["sort", "sortBy", ["board", "date", "priority"]], ["list", "showNames"], ["done", "showDone"]];
+function KbGanttEncode(e) { let t = []; for (let [r, n] of KbGanttSyncFields) {
+    let i = e[n];
+    typeof KbGanttDefaults[n] == "boolean" ? t.push(`${r}:${i ? 1 : 0}`) : i != null && t.push(`${r}:${encodeURIComponent(String(i))}`);
+} return t.push("fold:" + (Array.isArray(e.collapsed) ? e.collapsed : []).map(r => encodeURIComponent(String(r))).join(",")), t.join(" "); }
+function KbGanttApplySynced(e, t) { for (let r of KbTokens(t)) {
+    let n = r.indexOf(":");
+    if (n < 1)
+        continue;
+    let i = r.slice(0, n), a = r.slice(n + 1);
+    if (i === "fold") {
+        e.collapsed = a ? a.split(",").filter(Boolean).map(s => { try {
+            return decodeURIComponent(s);
+        }
+        catch {
+            return s;
+        } }) : [];
+        continue;
+    }
+    let o = KbGanttSyncFields.find(s => s[0] === i);
+    if (!o)
+        continue;
+    if (typeof KbGanttDefaults[o[1]] == "boolean") {
+        (a === "0" || a === "1") && (e[o[1]] = a === "1");
+        continue;
+    }
+    try {
+        a = decodeURIComponent(a);
+    }
+    catch { }
+    a && (!o[2] || o[2].includes(a)) && (e[o[1]] = a);
+} }
 function KbGanttStoreAll(e) { try {
     return JSON.parse(window.localStorage.getItem(`${KbGanttStoreKey}:${e.vault.getName()}`) || "{}") || {};
 }
@@ -9016,7 +9190,12 @@ var KbGantt = class {
     constructor(e) { this.view = e, this.app = e.app, this.path = e.file ? e.file.path : "", this.st = KbGanttLoad(this.app, this.path), this.sm = null, this.tasks = [], this.sig = "", this.timer = 0, this.renderEpoch = 0, this.scrollState = { left: 0, top: 0, anchorDay: null, initialized: !1 }, this.comp = null, this.tip = null, this.picker = null, this.tagColors = new Map, this.root = null, this.receiver = () => this.schedule(); }
     get doc() { return this.view.containerEl.ownerDocument; }
     get win() { return this.doc.defaultView || window; }
-    save() { KbGanttSave(this.app, this.path, this.st); }
+    save() { KbGanttSave(this.app, this.path, this.st), this.kbPush(); }
+    /* 6.26.1: zoom and options sync through the board file (kb-gantt); open, height and
+       task list width stay per device. */
+    kbPull() { let e = this.sm ? KbBoardSetting(this.sm, "kb-gantt") : void 0; return typeof e != "string" || e === this.kbSynced ? !1 : (this.kbSynced = e, KbGanttApplySynced(this.st, e), this.tagColors.clear(), !0); }
+    kbPush() { if (!this.sm)
+        return; let e = KbGanttEncode(this.st); e !== KbBoardSetting(this.sm, "kb-gantt") && (this.kbSynced = e, KbSetBoardKey(this.sm, "kb-gantt", e)); }
     labelW() { return this.st.showNames ? Math.max(140, Math.min(600, Math.round(Number(this.st.labelWidth) || 238))) : KbGanttGutter; }
     mount() { if (this.root)
         return; let e = this.view.containerEl, t = this.view.contentEl; e.addClass("kb-gantt-open"), this.divider = this.doc.createElement("div"), this.divider.className = "kb-gantt-divider", this.divider.setAttribute("aria-label", "Drag to resize the Gantt"), this.root = this.doc.createElement("div"), this.root.className = "kb-gantt-pane", t.after(this.divider, this.root), KbGanttPanes.set(this.root, this), this.applyHeight(), this.attachDivider(); try {
@@ -9044,7 +9223,7 @@ var KbGantt = class {
     } this.sm = null; }
     schedule(e = 120, t = !1) { this.root && (this.timer && this.win.clearTimeout(this.timer), this.timer = this.win.setTimeout(() => { this.timer = 0, this.refresh(t); }, e)); }
     refresh(e = !1) { if (!this.root)
-        return; this.bind(); let t = this.collect(), r = JSON.stringify(t.map(n => [n.id, n.text, n.start && KbGIso(n.start), n.end && KbGIso(n.end), n.deadline && KbGIso(n.deadline), n.checked, n.priority, n.columnIndex, n.column, n.swimlane, n.category, n.categoryColor])); !e && r === this.sig || (this.sig = r, this.tasks = t, this.render()); }
+        return; this.bind(), this.kbPull() && (e = !0); let t = this.collect(), r = JSON.stringify(t.map(n => [n.id, n.text, n.start && KbGIso(n.start), n.end && KbGIso(n.end), n.deadline && KbGIso(n.deadline), n.checked, n.priority, n.columnIndex, n.column, n.swimlane, n.category, n.categoryColor])); !e && r === this.sig || (this.sig = r, this.tasks = t, this.render()); }
     collect() { let e = this.sm, t = e && e.state; if (!t || !Array.isArray(t.children))
         return []; let r = [], n = e.getSetting("categories") || []; return t.children.forEach((i, a) => (i.children || []).forEach(o => { let s = o.data && o.data.titleRaw || "", u = KbExtractDateRange(s), l = KbExtractDeadline(s), c = u ? KbGParse(u.start) : null, d = u ? KbGParse(u.end || u.start) : null; c && d && d < c && ([c, d] = [d, c]), c && !d && (d = c); let m = l ? KbGParse(l) : null; if (!c && !m)
         return; let h = KbFirstLineParts(KbStripManagedCardText(s, e)).line.replace(/(^|\s)\^[\w-]+\s*$/, "").replace(/^#{1,6}\s+/, "").trim(), g = KbGetCategoryName(o, e), v = g ? n.find(y => y.name === g) : null; r.push({ id: o.id, text: h || "Untitled card", start: c, end: d, deadline: m, checked: !!o.data.checked, priority: KbGetPriority(o), column: i.data && i.data.title || "", columnIndex: a, swimlane: String(o.data.swimlane || ""), category: g || "", categoryColor: v && v.color || "" }); })), r; }
@@ -9385,10 +9564,13 @@ var Jr = "kanban", yo = "lucide-square-kanban", gn = class extends ea.TextFileVi
     } n && (this.activeEditor = null, this.previewQueue.clear(), this.previewCache.clear(), this.emitter.emit("queueEmpty"), Object.values(this.actionButtons).forEach(i => i.remove()), this.actionButtons = {}); let i = this.plugin.getStateManager(this.file); i && !n ? (i.clearHistory(), i.setState(i.getParsedBoard(r), !1)) : this.plugin.addView(this, r, !n && this.isPrimary); }
     async setState(r, n) { this.viewSettings = { ...r.kanbanViewState }, await super.setState(r, n); }
     getState() { let r = super.getState(); return r.kanbanViewState = { ...this.viewSettings }, r; }
-    setViewState(r, n, i) { i ? this.plugin.getStateManager(this.file).viewSet.forEach(o => { o.viewSettings[r] = i(o.viewSettings[r]); }) : n && (this.viewSettings[r] = n), this.app.workspace.requestSaveLayout(); }
+    setViewState(r, n, i) { if (r === "swimlane-collapse" && n && !i) {
+        let KbSm = this.plugin.stateManagers.get(this.file);
+        KbSetBoardKey(KbSm, "kb-swimlane-collapse", KbNameSetEncode(n, KbBoardSetting(KbSm, "kb-swimlane-collapse")));
+    } i ? this.plugin.getStateManager(this.file).viewSet.forEach(o => { o.viewSettings[r] = i(o.viewSettings[r]); }) : n && (this.viewSettings[r] = n), this.app.workspace.requestSaveLayout(); }
     populateViewState(r) { var n, i, a, o; (i = (n = this.viewSettings)["kanban-plugin"]) != null || (n["kanban-plugin"] = r["kanban-plugin"] || "board"), (o = (a = this.viewSettings)["list-collapse"]) != null || (a["list-collapse"] = r["list-collapse"] || []); }
-    getViewState(r) { var a; let i = this.plugin.stateManagers.get(this.file).getSetting(r), o = (a = this.viewSettings[r]) != null ? a : i; return r === _t && (o === "table" || o === "list") ? "board" : o; }
-    useViewState(r) { var a; let i = this.plugin.stateManagers.get(this.file).useSetting(r), o = (a = this.viewSettings[r]) != null ? a : i; return r === _t && (o === "table" || o === "list") ? "board" : o; }
+    getViewState(r) { var a; let KbSm = this.plugin.stateManagers.get(this.file), i = KbSm.getSetting(r), o = KbViewStateFromFile(r, r === "swimlane-collapse" ? KbBoardSetting(KbSm, "kb-swimlane-collapse") : i, this.viewSettings[r]); o === void 0 && (o = (a = this.viewSettings[r]) != null ? a : i); return r === _t && (o === "table" || o === "list") ? "board" : o; }
+    useViewState(r) { var a; let i = this.plugin.stateManagers.get(this.file).useSetting(r === "swimlane-collapse" ? "kb-swimlane-collapse" : r), o = KbViewStateFromFile(r, i, this.viewSettings[r]); o === void 0 && (o = (a = this.viewSettings[r]) != null ? a : (r === "swimlane-collapse" ? void 0 : i)); return r === _t && (o === "table" || o === "list") ? "board" : o; }
     getPortal() { let r = this.plugin.stateManagers.get(this.file); return S(HC, { stateManager: r, view: this }); }
     /* Built-in Gantt: a bottom split inside this tab (KbGantt), per device and board. */
     kbGanttToggle(r) { if (!this.file)
@@ -9417,7 +9599,8 @@ var Jr = "kanban", yo = "lucide-square-kanban", gn = class extends ea.TextFileVi
         return; r.removeClass("is-compact"), r.removeClass("is-hidden"); let i = () => { let a = n.querySelector(".view-actions"), o = r.parentElement; return n.clientWidth - (a ? a.offsetWidth : 0) - (o ? o.offsetWidth : 0) - 24; }; i() < 0 && (r.addClass("is-compact"), i() < 0 && r.addClass("is-hidden")); }
     onResize() { super.onResize && super.onResize(), this.kbNextFit(); }
     kbGanttSyncButton() { let r = this.actionButtons["show-gantt"]; r && r.toggleClass("is-active", !!(this.kbGantt && this.kbGantt.root)); }
-    getBoardSettings() { let r = this.plugin.stateManagers.get(this.file), n = r.state; new $d(this, { onSettingsChange: i => { r.setState(KbLatest => { let KbS = KbLatest && KbLatest.data && KbLatest.data.settings || {}, KbNext = { ...i }; KbS["zotflow-imported"] !== void 0 ? KbNext["zotflow-imported"] = KbS["zotflow-imported"] : delete KbNext["zotflow-imported"]; return (0, BC.default)(KbLatest, { data: { settings: { $set: KbNext } } }); }); } }, n.data.settings).open(); }
+    getBoardSettings() { let r = this.plugin.stateManagers.get(this.file), n = r.state; new $d(this, { onSettingsChange: i => { r.setState(KbLatest => { let KbS = KbLatest && KbLatest.data && KbLatest.data.settings || {}, KbNext = { ...i }; for (let KbK of ["zotflow-imported", "list-collapse", ...KbSyncedViewKeys])
+                KbS[KbK] !== void 0 ? KbNext[KbK] = KbS[KbK] : delete KbNext[KbK]; return (0, BC.default)(KbLatest, { data: { settings: { $set: KbNext } } }); }); } }, n.data.settings).open(); }
     onPaneMenu(r, n, i = !0) { if (n !== "more-options") {
         super.onPaneMenu(r, n);
         return;
@@ -10303,10 +10486,16 @@ var wf = class {
     buildSettingRetrievers() { return { getGlobalSettings: this.getGlobalSettings, getGlobalSetting: this.getGlobalSetting, getSetting: this.getSetting }; }
     async newBoard(t, r) { try {
         let n = this.getParsedBoard(r);
-        await t.prerender(n), this.setState(n, !1);
+        await t.prerender(n), this.setState(n, !1), activeWindow.setTimeout(() => KbMigrateCollapse(this), 1500);
     }
     catch (n) {
         this.setError(n);
+    } }
+    kbSetQuiet(t) { this.kbHistoryQuiet = !0; try {
+        this.setState(t, !0);
+    }
+    finally {
+        this.kbHistoryQuiet = !1;
     } }
     setLiveItem(t, r) { try {
         let n = KbFindItemPathById(this.state, r == null ? void 0 : r.id);
@@ -10330,14 +10519,14 @@ var wf = class {
     canUndo() { return this.kbHistoryPast.length > 0; }
     canRedo() { return this.kbHistoryFuture.length > 0; }
     undo() { if (!this.canUndo())
-        return !1; this.kbHistoryCloseTyping(); let t = this.kbHistoryPast.pop(), r = this.state; return r && this.kbHistoryFuture.push(r), this.kbHistoryFuture.length > 120 && this.kbHistoryFuture.shift(), this.kbHistoryApplying = !0, this.kbHistoryRevision++, (() => { try {
+        return !1; this.kbHistoryCloseTyping(); let t = KbCarryViewKeys(this.kbHistoryPast.pop(), this.state), r = this.state; return r && this.kbHistoryFuture.push(r), this.kbHistoryFuture.length > 120 && this.kbHistoryFuture.shift(), this.kbHistoryApplying = !0, this.kbHistoryRevision++, (() => { try {
         this.setState(t, !0);
     }
     finally {
         this.kbHistoryApplying = !1;
     } })(), !0; }
     redo() { if (!this.canRedo())
-        return !1; this.kbHistoryCloseTyping(); let t = this.kbHistoryFuture.pop(), r = this.state; return r && this.kbHistoryPast.push(r), this.kbHistoryPast.length > 120 && this.kbHistoryPast.shift(), this.kbHistoryApplying = !0, this.kbHistoryRevision++, (() => { try {
+        return !1; this.kbHistoryCloseTyping(); let t = KbCarryViewKeys(this.kbHistoryFuture.pop(), this.state), r = this.state; return r && this.kbHistoryPast.push(r), this.kbHistoryPast.length > 120 && this.kbHistoryPast.shift(), this.kbHistoryApplying = !0, this.kbHistoryRevision++, (() => { try {
         this.setState(t, !0);
     }
     finally {
@@ -10358,7 +10547,7 @@ var wf = class {
         } }
     setState(t, r = !0) { var n; try {
         let i = (n = this.state) == null ? void 0 : n.data.settings, a = typeof t == "function" ? t(this.state) : t, o = a == null ? void 0 : a.data.settings, s = this.state;
-        r && !this.kbHistoryApplying && s && a !== s && (this.kbHistoryCloseTyping(), this.kbHistoryPush(s)), i && o && Fk(i, o) ? (this.state = (0, Bs.default)(this.state, { data: { settings: { $set: o } } }), this.compileSettings(), this.state = this.parser.reparseBoard()) : (this.state = a, this.compileSettings()), this.viewSet.forEach(u => { u.initHeaderButtons(), u.validatePreviewCache(a); }), r && this.saveToDisk(), this.stateReceivers.forEach(u => u(this.state)), i !== o && o && this.settingsNotifiers.forEach((u, l) => { (!i && o || i[l] !== o[l]) && u.forEach(c => c()); }); try { KbZfInboxInstance && KbZfInboxInstance.stateChanged(this); } catch (KbE) { console.error("[Kanban Vitro] ZotFlow inbox", KbE); }
+        r && !this.kbHistoryApplying && !this.kbHistoryQuiet && s && a !== s && (this.kbHistoryCloseTyping(), this.kbHistoryPush(s)), i && o && Fk(i, o) ? (this.state = (0, Bs.default)(this.state, { data: { settings: { $set: o } } }), this.compileSettings(), this.state = this.parser.reparseBoard()) : (this.state = a, this.compileSettings()), this.viewSet.forEach(u => { u.initHeaderButtons(), u.validatePreviewCache(a); }), r && this.saveToDisk(), this.stateReceivers.forEach(u => u(this.state)), i !== o && o && this.settingsNotifiers.forEach((u, l) => { (!i && o || i[l] !== o[l]) && u.forEach(c => c()); }); try { KbZfInboxInstance && KbZfInboxInstance.stateChanged(this); } catch (KbE) { console.error("[Kanban Vitro] ZotFlow inbox", KbE); }
     }
     catch (i) {
         console.error(i), this.setError(i);
