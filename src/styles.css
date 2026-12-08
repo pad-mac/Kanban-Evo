@@ -1748,10 +1748,31 @@ div.kanban-plugin__lane-title-count {
   font-size: .95rem;
   color: var(--text-normal);
 }
-/* ZotFlow item title in the metadata header: click opens the reader (6.26.2). */
+/* ZotFlow item title in the metadata header: click opens the reader (6.26.2);
+   on hover it takes the accent colour, with a short fade (6.27). */
 .kanban-plugin__meta-header .kanban-plugin__meta-row.kb-zf-title,
 .kanban-plugin__meta-header .kanban-plugin__meta-row.kb-zf-title * {
   cursor: pointer;
+}
+.kanban-plugin__meta-header .kanban-plugin__meta-row.kb-zf-title .kanban-plugin__meta-value-wrapper,
+.kanban-plugin__meta-header .kanban-plugin__meta-row.kb-zf-title .kanban-plugin__meta-value-wrapper * {
+  transition: color .12s ease;
+}
+@media (hover: hover) {
+  .kanban-plugin__meta-header .kanban-plugin__meta-row.kb-zf-title:hover .kanban-plugin__meta-value-wrapper,
+  .kanban-plugin__meta-header .kanban-plugin__meta-row.kb-zf-title:hover .kanban-plugin__meta-value-wrapper * {
+    color: var(--text-accent);
+  }
+}
+/* Drops into a card (6.27): the card that will take the drop. */
+.kanban-plugin__item:has(.kanban-plugin__item-content-wrapper.kb-drop-into) {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+.kanban-plugin__full-editor.kb-drop-into .kanban-plugin__full-editor-body {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+  border-radius: var(--kb-card-radius, 8px);
 }
 .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(1) .kanban-plugin__meta-value-wrapper {
   font-weight: 600;
@@ -2170,7 +2191,8 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-card-header
   padding: 0 !important;
 }
 .kanban-plugin__item .kanban-plugin__item-collapse-toggle,
-.kanban-plugin__item .kanban-plugin__item-open-tab {
+.kanban-plugin__item .kanban-plugin__item-open-tab,
+.kanban-plugin__item .kanban-plugin__item-open-reader {
   box-sizing: border-box;
   display: flex !important;
   align-items: center;
@@ -2189,14 +2211,16 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-card-header
 /* Icons exactly in the middle. The icon wrapper (.kanban-plugin__icon) is an
    inline-block on a text baseline, which pushed the svg about 1.5px up. */
 .kanban-plugin__item .kanban-plugin__item-collapse-toggle > .kanban-plugin__icon,
-.kanban-plugin__item .kanban-plugin__item-open-tab > .kanban-plugin__icon {
+.kanban-plugin__item .kanban-plugin__item-open-tab > .kanban-plugin__icon,
+.kanban-plugin__item .kanban-plugin__item-open-reader > .kanban-plugin__icon {
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 0;
 }
 .kanban-plugin__item .kanban-plugin__item-collapse-toggle svg,
-.kanban-plugin__item .kanban-plugin__item-open-tab svg {
+.kanban-plugin__item .kanban-plugin__item-open-tab svg,
+.kanban-plugin__item .kanban-plugin__item-open-reader svg {
   display: block;
   flex: none;
   margin: 0;
@@ -2206,22 +2230,27 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-card-header
   height: 18px;
   stroke-width: 2;
 }
-.kanban-plugin__item .kanban-plugin__item-open-tab svg {
+.kanban-plugin__item .kanban-plugin__item-open-tab svg,
+.kanban-plugin__item .kanban-plugin__item-open-reader svg {
   width: 15px;
   height: 15px;
   stroke-width: 2;
 }
 .kanban-plugin__item .kanban-plugin__item-collapse-toggle:hover,
-.kanban-plugin__item .kanban-plugin__item-open-tab:hover {
+.kanban-plugin__item .kanban-plugin__item-open-tab:hover,
+.kanban-plugin__item .kanban-plugin__item-open-reader:hover {
   background: var(--background-modifier-hover);
   color: var(--text-muted);
 }
-.kanban-plugin__item .kanban-plugin__item-open-tab {
+.kanban-plugin__item .kanban-plugin__item-open-tab,
+.kanban-plugin__item .kanban-plugin__item-open-reader {
   opacity: 0;
   transition: opacity .12s ease, color .12s ease, background-color .12s ease;
 }
 body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-open-tab,
-.is-mobile .kanban-plugin__item:has(.kanban-plugin__item-live-editor.is-active) .kanban-plugin__item-open-tab {
+.is-mobile .kanban-plugin__item:has(.kanban-plugin__item-live-editor.is-active) .kanban-plugin__item-open-tab,
+body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-open-reader,
+.is-mobile .kanban-plugin__item:has(.kanban-plugin__item-live-editor.is-active) .kanban-plugin__item-open-reader {
   opacity: 1;
 }
 /* Room for the squares on the first line only: a float as wide as the squares
@@ -2232,6 +2261,10 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-open-tab,
 }
 .kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle.kb-has-open-tab) {
   --kb-reserve: calc(2 * var(--kb-sq) + 2px + 2 * var(--kb-inset) - 9px);
+}
+/* ZotFlow cards (6.27): [open in reader] left of [open in pane]. */
+.kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle.kb-has-open-tab.kb-has-open-reader) {
+  --kb-reserve: calc(3 * var(--kb-sq) + 4px + 2 * var(--kb-inset) - 9px);
 }
 .kanban-plugin__item .kanban-plugin__item-title-wrapper:has(> .kanban-plugin__item-postfix-button-wrapper.kb-has-collapse-toggle) > .kanban-plugin__item-title:not(:has(> .kanban-plugin__meta-header)) .kanban-plugin__item-live-editor .cm-content::before {
   content: "";

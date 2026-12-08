@@ -28,9 +28,15 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.26.2, 2026-12-08)
+## Current state (as of 6.27.0, 2026-12-08)
 
-6.16.0 to 6.26.2 are released. 6.25.0 to 6.26.2 are **not yet confirmed** in Obsidian.
+6.16.0 to 6.27.0 are released. 6.25.0 to 6.27.0 are **not yet confirmed** in Obsidian.
+
+6.27.0:
+- ZotFlow title: accent colour on hover; right click: Open in reader, Open in library, Open annotation strip (ZotFlow Evo's strip follows the item; a new strip opens beside the board, 300px wide). Show in Zotero and Open source note are gone.
+- ZotFlow cards: a reader button left of the open-in-pane button.
+- Drops on a card: the whole card takes them (not only its text lines), and what is dropped always goes on a new line (below the line under the pointer, else at the end). Same in the card tab. New cards: drop between cards or below the last one.
+- Linked page metadata: "Show as link" per field (default on); off shows the link text only.
 
 6.26.2:
 - ZotFlow title: on a card whose linked note is a ZotFlow source note, a click on the title row of the metadata header opens the item's PDF (else EPUB, else snapshot) in ZotFlow's reader; several PDFs give a small chooser. Right click: Open in reader, Open in library (selects the item in ZotFlow Evo's library tab), Show in Zotero, Open source note. ZotFlow's database is only read. The title row is found by its key `title`; a board whose title field has another key gets nothing (say if so).
@@ -122,6 +128,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.27: title hover colour; right click → Open annotation strip with no strip open (opens beside the board, about 300px, shows the item) and with one open (it switches to the item); Open in library. Reader button: visible on hover of ZotFlow cards only, opens the PDF, lines up with the other two squares, the first line stops before it. Drops: a file from the file explorer, a ZotFlow item and a link from a browser onto a card's header, its empty space below the text and onto a text line (new line below that line), onto a folded card (at the end), into the card tab below the text; undo after a drop; dropping between cards and below the last card still makes a new card; dragging selected text inside a card still moves it. Show as link: turn it off for a field with `[[links]]` (plugin tab and board settings), the header shows plain names; on again restores links.
 - 6.26.2: on a board with the metadata header and ZotFlow source-note cards: click the title, the PDF opens in ZotFlow's reader (an item with only an EPUB or a snapshot opens that; two PDFs ask which; an item without a file gives a notice); a standalone PDF's note opens that PDF. Right click the title: each item (Open in library selects it in ZotFlow's library tab, a second time reuses the tab; Show in Zotero; Open source note). Unchanged: dragging a card by its title (no PDF opens on release), Ctrl/Cmd-click multi-select on the title, double-click elsewhere on the card (side pane), right click elsewhere (card menu), the citekey link row, a card in the side pane / card tab header, phones (tap opens the PDF, long press the card menu).
 - 6.26.1: collapse a card on one device, see it collapse on the other (Relay and/or Obsidian Sync); expand it there; edit its text on the other device, it stays collapsed; Ctrl/Cmd+Z after a collapse undoes the previous edit, not the fold. Old folds after the update: still folded after the first open, and the cards now end in ` ^id` in markdown. Swimlane and column collapse follow on the other device; Gantt zoom, grouping, colour, sort and toggles follow, open/height do not. Board settings modal: saving keeps the folds. Members: Assign member in the card menu and the Gantt menu (bar, marker, name), switch and Unassign, undo; the member pill with a full date row, deadline only, range only, member only, a long name; click on the pill opens the member menu. Column drag still works, also after dragging cards onto the Gantt.
 - 6.26: Gantt right click on a bar, a deadline marker and a name in the task list: each item (flags, date range picker, remove date, deadline picker, move to list, edit card scrolls and puts the caret at the end, full editor tab, side pane); edit card on a card in a collapsed list gives a notice; undo after each write. Board card menu: new first section, Move to list submenu. Tab icons for a board and a card tab (light and dark). No table/list/markdown/archive buttons; a board with `kanban-plugin: list` in its frontmatter opens as a board. Settings: plugin tab and board settings, each section; values set before the update are still shown.

@@ -6988,19 +6988,37 @@ function An(e, t) { Ri(e) && e.value && (e = e.value); let r = Ek(e); if (r)
     return e.map(i => An(i, t)).join(" "); if (e.rrule)
     return e.toText(); let n = (0, dg.getAPI)(); return n ? n.value.toString(e) : `${e}`; }
 function ON(e, t) { return An(e.value, t); }
+/** "Show as link" off (6.27, per linked page metadata field): the text a link shows, without its syntax.
+    [[Note|Alias]] → Alias, [[Folder/Note#Part]] → Folder/Note > Part, [text](url) → text, <url> → url;
+    a linked file → its name. Bare URLs stay as text. */
+function KbStripLinkSyntax(t) {
+    if (typeof t != "string")
+        return t;
+    return t.replace(/!?\[\[([^\]|\n]+)(?:\|([^\]\n]*))?\]\]/g, (m, target, alias) => alias && alias.trim() ? alias : target.replace(/\.md(?=$|#)/i, "").replace(/#\^?/g, " > ")).replace(/!?\[([^\]\n]*)\]\((?:<([^>\n]*)>|([^)\n]*))\)/g, (m, text, a, b) => text || a || b || "").replace(/<([a-z][a-z0-9+.-]*:\/\/[^>\s]+)>/gi, "$1");
+}
+function KbPlainMetaText(value, text) {
+    if (value && typeof value == "object" && typeof value.path == "string") {
+        if (typeof value.basename == "string")
+            return value.basename;
+        return String(value.display || value.path.split("/").pop().replace(/\.md$/i, ""));
+    }
+    return KbStripLinkSyntax(String(text == null ? "" : text));
+}
+/** Markdown that renders a URL as text, not as an automatic link. */
+function KbNoAutolink(t) { return String(t).replace(/([a-z][a-z0-9+.-]*):\/\//gi, "$1:\\/\\/").replace(/\bwww\./gi, "www\\."); }
 function KbMetaLinkMarkdown(e) { if (typeof e != "string")
     return null; let t = e.trim(); if (!t)
     return null; if (/^[a-z][a-z0-9+.-]*:\/\/\S+$/i.test(t))
     return `<${t}>`; return /\[\[[^\]\n]+\]\]|\[[^\]\n]*\]\([^)\n]+\)|\bhttps?:\/\/\S/i.test(t) ? e : null; }
-function ws({ data: e, dateLabel: t, searchQuery: r }) { let { view: n, stateManager: i } = Se(We), a = ma(i), o = (s, u) => { let l = AN(s, n), c = Ek(s), d = An(s, i), m = r && d.toLocaleLowerCase().contains(r), h, KbLinkMd = !l && !e.containsMarkdown && !c ? KbMetaLinkMarkdown(d) : null; if (l || e.containsMarkdown || KbLinkMd)
-    h = S(ka, { className: "inline", markdownString: l || KbLinkMd || d, searchQuery: r });
+function ws({ data: e, dateLabel: t, searchQuery: r }) { let { view: n, stateManager: i } = Se(We), a = ma(i), o = (s, u) => { let KbPlain = e.kbShowLink === !1, l = KbPlain ? null : AN(s, n), c = Ek(s), d = KbPlain ? KbPlainMetaText(s, An(s, i)) : An(s, i), m = r && d.toLocaleLowerCase().contains(r), h, KbLinkMd = !KbPlain && !l && !e.containsMarkdown && !c ? KbMetaLinkMarkdown(d) : null; if (l || e.containsMarkdown || KbLinkMd)
+    h = S(ka, { className: "inline", markdownString: l || KbLinkMd || (KbPlain ? KbNoAutolink(d) : d), searchQuery: r });
 else if (c) {
     let g = a(c);
     h = S("span", { className: Je({ [H("date")]: !0, "is-search-match": m, "has-background": g == null ? void 0 : g.backgroundColor }), style: g && { "--date-color": g.color, "--date-background-color": g.backgroundColor }, children: [!!t && S("span", { className: H("item-metadata-date-label"), children: t }), S("span", { className: H("item-metadata-date"), children: d })] });
 }
 else
     m ? h = S("span", { className: "is-search-match", children: d }) : h = d; return S(tt, { children: [h, u ? S("span", { children: u }) : null] }); }; return Array.isArray(e.value) ? S("span", { className: Je([H("meta-value"), "mod-array"]), children: e.value.map((s, u, l) => o(s, u < l.length - 1 ? ", " : void 0)) }) : S("span", { className: Je([H("meta-value")]), children: o(e.value) }); }
-var LN = Kt(function ({ metadata: t, order: r, searchQuery: n, kbZf: KbZf }) { let { stateManager: i } = Se(We), KbZfDown = xe(null), KbZfPress = Ie(y => { KbZfDown.current = { x: y.clientX, y: y.clientY }; }, []), KbZfClick = Ie(y => {
+var LN = Kt(function ({ metadata: t, order: r, searchQuery: n, kbZf: KbZf }) { let { stateManager: i, view: KbBoardView } = Se(We), KbZfDown = xe(null), KbZfPress = Ie(y => { KbZfDown.current = { x: y.clientX, y: y.clientY }; }, []), KbZfClick = Ie(y => {
     /* ZotFlow title: a click opens the item in ZotFlow's reader (modifier clicks stay the card's: multi-select).
        A press that moved more than the drag threshold was a drag, not a click. */
     let w = y.target, p = KbZfDown.current;
@@ -7011,8 +7029,8 @@ var LN = Kt(function ({ metadata: t, order: r, searchQuery: n, kbZf: KbZf }) { l
     let w = y.target;
     if (!KbZf || Ma.Platform.isMobile || w && w.closest && w.closest("a.internal-link, a.external-link"))
         return;
-    y.preventDefault(), y.stopPropagation(), KbZfTitleMenu(i.app, KbZf.item, KbZf.file, y);
-}, [KbZf, i]); return t ? (r != null && r.length || (r = Object.keys(t)), S("table", { className: H("meta-table"), children: S("tbody", { children: r.map(a => { let o = t[a]; if (!o)
+    y.preventDefault(), y.stopPropagation(), KbZfTitleMenu(i.app, KbZf.item, y, KbBoardView);
+}, [KbZf, i, KbBoardView]); return t ? (r != null && r.length || (r = Object.keys(t)), S("table", { className: H("meta-table"), children: S("tbody", { children: r.map(a => { let o = t[a]; if (!o)
             return null; let s = (o.label || a).toLocaleLowerCase().contains(n); let KbIsZf = !!KbZf && KbZf.key === a; return S("tr", { className: Je([H("meta-row"), { "kb-zf-title": KbIsZf }]), "data-kb-key": a, onPointerDown: KbIsZf ? KbZfPress : void 0, onClick: KbIsZf ? KbZfClick : void 0, onContextMenu: KbIsZf ? KbZfMenu : void 0, children: [!o.shouldHideLabel && S("td", { className: Je([H("meta-key"), { "is-search-match": s }]), "data-key": a, children: S("span", { children: o.label || a }) }), S("td", { colSpan: o.shouldHideLabel ? 2 : 1, className: H("meta-value-wrapper"), "data-value": ON(o, i), children: a === "tags" ? S(Ds, { searchQuery: n, tags: o.value, alwaysShow: !0 }) : S(ws, { data: o, searchQuery: n }) })] }, a); }) }) })) : null; });
 var _t = "kanban-plugin";
 var Ck = `**${N("Complete")}**`, _k = "***", fg = ["---", "", `${_t}: board`, "", "---", "", ""].join(`
@@ -7535,25 +7553,42 @@ async function KbZfRevealInLibrary(app, zf) {
     v.reveal(zf.libraryID, null, zf.key);
     return !0;
 }
-async function KbZfShowInZotero(zf) {
-    let r = await KbZfWithDb(async (db) => {
+var KbZfStripTypes = ["zotflow-evo-strip", "zotflow-evo-strip-pane"], KbZfStripCommand = "zotflow-evo:open-annotation-strip", KbZfStripWidth = 300;
+/** ZotFlow Evo's annotation strip showing the item: the strip tab already open, else a new one beside
+    the board (ZotFlow's own command, so its tab mode setting applies), 300px wide. */
+async function KbZfOpenStrip(app, zf, boardView) {
+    let ws = app.workspace, find = () => KbZfStripTypes.reduce((a, t) => a || ws.getLeavesOfType(t)[0] || null, null), leaf = find(), made = !1;
+    if (!leaf) {
+        let cmds = app.commands;
+        if (!cmds || !cmds.commands || !cmds.commands[KbZfStripCommand] || typeof cmds.executeCommandById != "function")
+            return void new KbZfObsidian.Notice("ZotFlow Evo's annotation strip is not available.");
         try {
-            let lib = await KbZfRequest(db.transaction("libraries", "readonly").objectStore("libraries").get(zf.libraryID));
-            return !!lib && lib.type === "group";
+            boardView && boardView.leaf && ws.setActiveLeaf(boardView.leaf, { focus: !1 });
         }
-        catch (e) {
-            return !1;
-        }
-    });
-    window.open(`zotero://select/${r ? `groups/${zf.libraryID}` : "library"}/items/${zf.key}`);
+        catch (e) { }
+        cmds.executeCommandById(KbZfStripCommand);
+        for (let n = 0; n < 40 && !(leaf = find()); n++)
+            await new Promise(r => setTimeout(r, 25));
+        if (!leaf)
+            return;
+        made = !0;
+    }
+    try {
+        typeof leaf.loadIfDeferred == "function" && await leaf.loadIfDeferred();
+        let v = leaf.view;
+        v && typeof v.follow == "function" && await v.follow({ libraryID: zf.libraryID, key: zf.key });
+    }
+    catch (e) {
+        console.error("[Kanban Vitro] The annotation strip could not show the item", e);
+    }
+    made ? KbZfObsidian.Platform.isMobile || setTimeout(() => KbSizeSplitPane(ws, leaf, KbZfStripWidth), 60) : ws.revealLeaf(leaf);
 }
 /** Right-click menu of a ZotFlow title in the metadata header. */
-function KbZfTitleMenu(app, zf, file, evt) {
+function KbZfTitleMenu(app, zf, evt, boardView) {
     let menu = new KbZfObsidian.Menu;
     menu.addItem(i => i.setIcon("book-open").setTitle("Open in reader").onClick(() => void KbZfOpenInReader(zf, evt)));
     menu.addItem(i => i.setIcon("library-big").setTitle("Open in library").onClick(async () => { (await KbZfRevealInLibrary(app, zf)) || new KbZfObsidian.Notice("ZotFlow Evo's library is not available."); }));
-    menu.addItem(i => i.setIcon("external-link").setTitle("Show in Zotero").onClick(() => void KbZfShowInZotero(zf)));
-    file && menu.addItem(i => i.setIcon("notebook-text").setTitle("Open source note").onClick(() => app.workspace.getLeaf("tab").openFile(file)));
+    menu.addItem(i => i.setIcon("highlighter").setTitle("Open annotation strip").onClick(() => void KbZfOpenStrip(app, zf, boardView)));
     menu.showAtMouseEvent(evt);
 }
 /** Item keys the board already links to (cards and archive): source notes and ZotFlow addresses. */
@@ -7986,10 +8021,65 @@ function gd({ setEditState: e, item: t, path: r, boardModifiers: n, stateManager
         Yl.Platform.isPhone && i.state.children.length > 1 && (l.addSeparator(), KbMenuLaneItems(l, i, t.id)), l.showAtPosition(o);
     }, [e, t, r, n, i, KbView, KbCollapsed]);
 }
-var Kk = Ue.memo(function ({ editState: t, setEditState: r, showMenu: n, kbCollapsed: KbCollapsed, kbToggleCollapse: KbToggleCollapse, kbOpenTab: KbOpenTab }) { let i = Ue.useMemo(() => t ? { "data-ignore-drag": !0 } : {}, [t]); return S("div", { ...i, className: Je([H("item-postfix-button-wrapper"), { "kb-has-collapse-toggle": !!KbToggleCollapse, "kb-has-open-tab": !!KbOpenTab }]), children: [KbOpenTab && S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: a => { a.stopPropagation(), KbOpenTab(); }, className: Je([H("item-open-tab"), "clickable-icon"]), "aria-label": "Open in side pane", children: S(Ut, { name: "lucide-panel-right-open" }) }), KbToggleCollapse && S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: a => { a.stopPropagation(), KbToggleCollapse(); }, className: Je([H("item-collapse-toggle"), "clickable-icon", { "is-collapsed": !!KbCollapsed }]), "aria-label": KbCollapsed ? "Expand card" : "Collapse card", children: S(Ut, { name: KbCollapsed ? "lucide-chevron-right" : "lucide-chevron-down" }) }), xn(t) ? S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: () => r(1), className: `${H("item-postfix-button")} is-enabled clickable-icon`, "aria-label": "Finish editing", children: S(Ut, { name: "lucide-x" }) }) : S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: n, className: `${H("item-postfix-button")} clickable-icon`, "aria-label": N("More options"), children: S(Ut, { name: "lucide-more-vertical" }) })] }); });
+var Kk = Ue.memo(function ({ editState: t, setEditState: r, showMenu: n, kbCollapsed: KbCollapsed, kbToggleCollapse: KbToggleCollapse, kbOpenTab: KbOpenTab, kbOpenReader: KbOpenReader }) { let i = Ue.useMemo(() => t ? { "data-ignore-drag": !0 } : {}, [t]); return S("div", { ...i, className: Je([H("item-postfix-button-wrapper"), { "kb-has-collapse-toggle": !!KbToggleCollapse, "kb-has-open-tab": !!KbOpenTab, "kb-has-open-reader": !!KbOpenReader }]), children: [KbOpenReader && S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: a => { a.stopPropagation(), KbOpenReader(a); }, className: Je([H("item-open-reader"), "clickable-icon"]), "aria-label": "Open in reader", children: S(Ut, { name: "lucide-book-open" }) }), KbOpenTab && S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: a => { a.stopPropagation(), KbOpenTab(); }, className: Je([H("item-open-tab"), "clickable-icon"]), "aria-label": "Open in side pane", children: S(Ut, { name: "lucide-panel-right-open" }) }), KbToggleCollapse && S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: a => { a.stopPropagation(), KbToggleCollapse(); }, className: Je([H("item-collapse-toggle"), "clickable-icon", { "is-collapsed": !!KbCollapsed }]), "aria-label": KbCollapsed ? "Expand card" : "Collapse card", children: S(Ut, { name: KbCollapsed ? "lucide-chevron-right" : "lucide-chevron-down" }) }), xn(t) ? S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: () => r(1), className: `${H("item-postfix-button")} is-enabled clickable-icon`, "aria-label": "Finish editing", children: S(Ut, { name: "lucide-x" }) }) : S("a", { "data-ignore-drag": !0, onPointerDown: a => a.preventDefault(), onClick: n, className: `${H("item-postfix-button")} clickable-icon`, "aria-label": N("More options"), children: S(Ut, { name: "lucide-more-vertical" }) })] }); });
+/** Drops on a card editor (6.27). The whole card takes them (the card tab: the whole tab), not
+    only its text lines; what is dropped (the links or text the board would make cards of, see Nk)
+    goes on a new line below the line under the pointer, else at the end of the text (always at the
+    end on a folded card). It goes in through the card's own editor, so the editor's usual
+    id-resolved save applies. A text drag that starts in the same card is left to the editor. */
+function KbDropIntoEditor(view, list, clientY, toEnd) {
+    let text = (list || []).map(t => String(t == null ? "" : t).trim()).filter(Boolean).join("\n");
+    if (!text || !view || !view.dom || !view.dom.isConnected)
+        return !1;
+    let doc = view.state.doc, at = doc.length;
+    if (!toEnd && doc.length)
+        try {
+            let r = view.contentDOM.getBoundingClientRect();
+            if (clientY >= r.top && clientY <= r.bottom) {
+                let p = view.posAtCoords({ x: r.left + 1, y: clientY }, !1);
+                p != null && (at = doc.lineAt(p).to);
+            }
+        }
+        catch (e) { }
+    view.dispatch({ changes: { from: at, insert: doc.length ? "\n" + text : text }, userEvent: "input.drop" });
+    return !0;
+}
+function KbUseEditorDrop(sm, enabled) {
+    let dnd = Se(dn), own = xe(!1), timer = xe(0), off = el => { el && el.classList.remove("kb-drop-into"); }, accepts = y => {
+        let dt = y.dataTransfer, types = dt && dt.types ? Array.from(dt.types) : [];
+        return !!(enabled && dt && !own.current && (types.includes("Files") || types.includes(KbZfLinksMime) || kd(sm, dt)));
+    }, onDragStartCapture = Ie(() => { own.current = !0; }, []), onDragEndCapture = Ie(() => { own.current = !1; }, []), onDragOverCapture = Ie(y => {
+        if (!accepts(y))
+            return;
+        y.preventDefault(), y.stopPropagation();
+        let m = dnd && dnd.dragManager;
+        if (m && m.isHTMLDragging)
+            try {
+                /* The board had started a new-card drag in a gap: end it, the card takes the drop. */
+                m.win.clearTimeout(m.dragOverTimeout), m.dragEndHTML(y, sm.getAView().id, [], !0);
+            }
+            catch (e) { }
+        let el = y.currentTarget, w = el.win || window;
+        el.classList.add("kb-drop-into"), w.clearTimeout(timer.current), timer.current = w.setTimeout(() => off(el), 150);
+    }, [sm, enabled, dnd]), onDropCapture = Ie(y => {
+        if (!accepts(y))
+            return;
+        let el = y.currentTarget, cm = el.querySelector(".cm-editor"), v = null;
+        try {
+            v = cm ? fo.EditorView.findFromDOM(cm) : null;
+        }
+        catch (e) { }
+        if (!v)
+            return;
+        y.preventDefault(), y.stopPropagation(), (el.win || window).clearTimeout(timer.current), off(el), own.current = !1;
+        let Y = y.clientY, toEnd = !!el.closest(".kb-is-collapsed");
+        Nk(sm, y, el.win || activeWindow).then(list => KbDropIntoEditor(v, list, Y, toEnd)).catch(e => console.error("[Kanban Vitro] Drop into a card failed", e));
+    }, [sm, enabled]);
+    return enabled ? { onDragStartCapture, onDragEndCapture, onDragOverCapture, onDropCapture } : {};
+}
 var KbFoldHoldMs = 400;
 var zk = Kt(function ({ item: t, shouldMarkItemsComplete: r, isMatch: n, searchQuery: i, isStatic: a, kbCollapsed: KbCollapsed }) { let { stateManager: o, boardModifiers: s, view: KbView } = Se(We), [u, l] = Le(0), KbMetaHeader = o.useSetting("metadata-header-style"), KbToggleCollapse = Ie(() => KbSetCardsCollapsed([t], o, !KbCollapsed), [t, o, KbCollapsed]), c = Se(dn); Ae(() => { let y = () => { xn(u) && l(1); }; return c.dragManager.emitter.on("dragStart", y), () => { c.dragManager.emitter.off("dragStart", y); }; }, [c, u]), Ae(() => { t.data.forceEditMode && l({ x: 0, y: 0 }); }, [t.data.forceEditMode]), Ae(() => { if (!KbView || !KbView.emitter)
-    return; let y = w => { w && w.id === t.id && l({ x: 1e6, y: 1e6 }); }; return KbView.emitter.on("kbEditCard", y), () => KbView.emitter.off("kbEditCard", y); }, [KbView, t.id]); let d = Yn(), m = gd({ boardModifiers: s, item: t, setEditState: l, stateManager: o, path: d, view: KbView, kbCollapsed: KbCollapsed }), h = Ie(y => { let KbN = y.targetNode || y.target; xn(u) || KbN && KbN.instanceOf && KbN.instanceOf(HTMLAnchorElement) && (KbN.hasClass("internal-link") || KbN.hasClass("external-link")) || m(y); }, [m, u]), KbWasEditing = xe([!1, !1]), KbSkipClick = xe(!1), KbPointerMouse = xe(!1), [KbHold, KbSetHold] = Le(!1), KbHoldTimer = xe(0), KbEndHold = Ie(() => { KbHoldTimer.current && (clearTimeout(KbHoldTimer.current), KbHoldTimer.current = 0), KbSetHold(!1); }, []), KbOpenTab = Ie(() => { KbView && KbView.emitter && KbView.emitter.emit("kbOpenFullEditor", { id: t.id, mode: "split" }); }, [KbView, t.id]), KbIsControl = y => { let w = y.target; return !!(w && typeof w.closest == "function" && w.closest(`a, input, textarea, select, button, .kb-zf-title, .${H("item-card-header")}, .${H("item-postfix-button-wrapper")}`)); }, KbPointerDown = Ie(y => {
+    return; let y = w => { w && w.id === t.id && l({ x: 1e6, y: 1e6 }); }; return KbView.emitter.on("kbEditCard", y), () => KbView.emitter.off("kbEditCard", y); }, [KbView, t.id]); let d = Yn(), m = gd({ boardModifiers: s, item: t, setEditState: l, stateManager: o, path: d, view: KbView, kbCollapsed: KbCollapsed }), h = Ie(y => { let KbN = y.targetNode || y.target; xn(u) || KbN && KbN.instanceOf && KbN.instanceOf(HTMLAnchorElement) && (KbN.hasClass("internal-link") || KbN.hasClass("external-link")) || m(y); }, [m, u]), KbWasEditing = xe([!1, !1]), KbSkipClick = xe(!1), KbPointerMouse = xe(!1), [KbHold, KbSetHold] = Le(!1), KbHoldTimer = xe(0), KbEndHold = Ie(() => { KbHoldTimer.current && (clearTimeout(KbHoldTimer.current), KbHoldTimer.current = 0), KbSetHold(!1); }, []), KbOpenTab = Ie(() => { KbView && KbView.emitter && KbView.emitter.emit("kbOpenFullEditor", { id: t.id, mode: "split" }); }, [KbView, t.id]), KbZfReaderItem = Re(() => KbZfCardItem(o, t), [o, t]), KbOpenReader = Ie(y => { KbZfReaderItem && void KbZfOpenInReader(KbZfReaderItem, y); }, [KbZfReaderItem]), KbDrop = KbUseEditorDrop(o, !a), KbIsControl = y => { let w = y.target; return !!(w && typeof w.closest == "function" && w.closest(`a, input, textarea, select, button, .kb-zf-title, .${H("item-card-header")}, .${H("item-postfix-button-wrapper")}`)); }, KbPointerDown = Ie(y => {
     /* Edit state at the last two presses. The drag handle cancels pointerdown outside
        the editor (the metadata header, a card not being edited), so no mousedown
        follows there; pointerdown and dblclick always arrive. */
@@ -8011,7 +8101,7 @@ y.button === 0 && y.detail === 2 && !KbWasEditing.current[0] && !KbControl && !(
     /* A folded card keeps its folded look for the double-click window after a click
        starts editing it (.kb-fold-hold), so a double-click opens the pane without
        the card flashing open first. Typing, the end of editing or the timeout ends it. */
-    KbCollapsed && !a && !xn(u) && KbPointerMouse.current && (KbHoldTimer.current && clearTimeout(KbHoldTimer.current), KbSetHold(!0), KbHoldTimer.current = setTimeout(() => { KbHoldTimer.current = 0, KbSetHold(!1); }, KbFoldHoldMs)), l({ x: y.clientX, y: y.clientY }); }, [l, o, t.id, a, u, KbCollapsed]), KbHoldKey = Ie(() => { KbHoldTimer.current && KbEndHold(); }, [KbEndHold]); Ae(() => () => { KbHoldTimer.current && clearTimeout(KbHoldTimer.current); }, []), Ae(() => { xn(u) || KbEndHold(); }, [u, KbEndHold]); return S("div", { onClick: g, onContextMenu: h, onPointerDownCapture: KbPointerDown, onMouseDownCapture: KbMouseDown, onDblClickCapture: KbDblClick, onContextMenuCapture: KbContextMenu, onKeyDownCapture: KbHoldKey, className: Je([H("item-content-wrapper"), { "kb-fold-hold": KbHold }]), children: [S("div", { className: H("item-title-wrapper"), children: [S(pd, { boardModifiers: s, item: t, path: d, shouldMarkItemsComplete: r, stateManager: o }), S(ld, { item: t, searchQuery: n ? i : void 0, setEditState: l, editState: u, isStatic: a }), S(Kk, { editState: u, setEditState: l, showMenu: m, kbCollapsed: KbCollapsed, kbToggleCollapse: a ? null : KbToggleCollapse, kbOpenTab: a ? null : KbOpenTab })] }), !KbMetaHeader && S(Sk, { searchQuery: n ? i : void 0, item: t })] }); }), yg = Kt(function (t) { let r = xe(null), n = xe(null), i = Se(jn), { stateManager: a } = Se(We), { itemIndex: o, ...s } = t, u = Aa(n, n), l = i != null && i.query ? s.item.data.titleSearch.includes(i.query) : !1, c = Pk(s.item), KbCollapsed = KbUseCardCollapsed(s.item, a), KbSelState = KbUseSelection(a, s.item.id), d = Re(() => { let m = KbGetCategoryName(s.item, a); if (!m)
+    KbCollapsed && !a && !xn(u) && KbPointerMouse.current && (KbHoldTimer.current && clearTimeout(KbHoldTimer.current), KbSetHold(!0), KbHoldTimer.current = setTimeout(() => { KbHoldTimer.current = 0, KbSetHold(!1); }, KbFoldHoldMs)), l({ x: y.clientX, y: y.clientY }); }, [l, o, t.id, a, u, KbCollapsed]), KbHoldKey = Ie(() => { KbHoldTimer.current && KbEndHold(); }, [KbEndHold]); Ae(() => () => { KbHoldTimer.current && clearTimeout(KbHoldTimer.current); }, []), Ae(() => { xn(u) || KbEndHold(); }, [u, KbEndHold]); return S("div", { ...KbDrop, onClick: g, onContextMenu: h, onPointerDownCapture: KbPointerDown, onMouseDownCapture: KbMouseDown, onDblClickCapture: KbDblClick, onContextMenuCapture: KbContextMenu, onKeyDownCapture: KbHoldKey, className: Je([H("item-content-wrapper"), { "kb-fold-hold": KbHold }]), children: [S("div", { className: H("item-title-wrapper"), children: [S(pd, { boardModifiers: s, item: t, path: d, shouldMarkItemsComplete: r, stateManager: o }), S(ld, { item: t, searchQuery: n ? i : void 0, setEditState: l, editState: u, isStatic: a }), S(Kk, { editState: u, setEditState: l, showMenu: m, kbCollapsed: KbCollapsed, kbToggleCollapse: a ? null : KbToggleCollapse, kbOpenTab: a ? null : KbOpenTab, kbOpenReader: a || !KbZfReaderItem ? null : KbOpenReader })] }), !KbMetaHeader && S(Sk, { searchQuery: n ? i : void 0, item: t })] }); }), yg = Kt(function (t) { let r = xe(null), n = xe(null), i = Se(jn), { stateManager: a } = Se(We), { itemIndex: o, ...s } = t, u = Aa(n, n), l = i != null && i.query ? s.item.data.titleSearch.includes(i.query) : !1, c = Pk(s.item), KbCollapsed = KbUseCardCollapsed(s.item, a), KbSelState = KbUseSelection(a, s.item.id), d = Re(() => { let m = KbGetCategoryName(s.item, a); if (!m)
     return; let g = (a.getSetting("categories") || []).find(v => v.name === m); if (g)
     return { "--category-color": g.color }; }, [s.item.data.titleRaw, s.item.data.metadata.tags, a]); return S("div", { ref: m => { n.current = m, u(m); }, className: Je([H("item-wrapper"), { "kb-has-drag-stack": t.isStatic && KbSelState.lead }]), children: [t.isStatic && KbSelState.lead && S("span", { className: H("item-drag-count"), children: KbSelState.count }), S("div", { ref: r, "data-kb-id": t.isStatic ? void 0 : t.item.id, className: Je([H("item"), ...c, d && "has-category", KbCollapsed && "kb-is-collapsed", { "kb-is-selected": KbSelState.selected && !t.isStatic, "kb-is-drag-companion": KbSelState.companion && !t.isStatic }]), style: d, children: t.isStatic ? S(zk, { ...s, isMatch: l, searchQuery: i == null ? void 0 : i.query, isStatic: !0, kbCollapsed: KbCollapsed }) : S(ii, { elementRef: r, measureRef: n, id: t.item.id, index: o, data: t.item, children: S(zk, { ...s, isMatch: l, searchQuery: i == null ? void 0 : i.query, kbCollapsed: KbCollapsed }) }) })] }); }), jk = Kt(function ({ isStatic: t, items: r, shouldMarkItemsComplete: n }) { let i = Se(jn), { view: a } = Se(We), o = a.useViewState(_t); return S(tt, { children: r.map((s, u) => i != null && i.active && !i.items.has(s) ? null : S(yg, { item: s, itemIndex: u, shouldMarkItemsComplete: n, isStatic: t }, o + s.id)) }); });
 var XN = function (e, t, r, n) { function i(a) { return a instanceof r ? a : new r(function (o) { o(a); }); } return new (r || (r = Promise))(function (a, o) { function s(c) { try {
@@ -8545,13 +8635,13 @@ function Wx(e, t, r, n, i) { Ue.render(S(NR, { dataKeys: t, onChange: r, portalC
 function Yx(e) { Ue.unmountComponentAtNode(e); }
 var go = Et(sn());
 function Ts({ id: e, children: t }) { let r = Ue.useContext(dl), n = Ue.useMemo(() => e || nt(), [e]); return Ue.useEffect(() => () => { r.unmountScope(e); }, [e]), S(ga.Provider, { value: n, children: t }); }
-function Kx({ isStatic: e, itemIndex: t, item: r, toggleShouldHideLabel: n, toggleContainsMarkdown: i, deleteKey: a, updateKey: o, updateLabel: s }) { let u = xe(null), l = xe(null), c = xe(null), d = Aa(l, c), m = S("div", { className: H("setting-controls-wrapper"), children: [S("div", { className: H("setting-input-wrapper"), children: [S("div", { children: [S("div", { className: H("setting-item-label"), children: N("Metadata key") }), S("input", { type: "text", value: r.data.metadataKey, onChange: h => o(h.target.value) })] }), S("div", { children: [S("div", { className: H("setting-item-label"), children: N("Display label") }), S("input", { type: "text", value: r.data.label, onChange: h => s(h.target.value) })] })] }), S("div", { className: H("setting-toggle-wrapper"), children: [S("div", { children: [S("div", { className: `checkbox-container ${r.data.shouldHideLabel ? "is-enabled" : ""}`, onClick: n, "aria-label": N("Hide label") }), S("div", { className: H("setting-item-label"), children: N("Hide label") })] }), S("div", { children: [S("div", { className: `checkbox-container ${r.data.containsMarkdown ? "is-enabled" : ""}`, onClick: i, "aria-label": N("Field contains markdown") }), S("div", { className: H("setting-item-label"), children: N("Field contains markdown") })] })] })] }); return S("div", { ref: l, className: H("setting-item-wrapper"), children: S("div", { ref: u, className: H("setting-item"), children: [e ? m : S(ii, { elementRef: u, measureRef: l, id: r.id, index: t, data: r, children: m }), S("div", { className: H("setting-button-wrapper"), children: [S("div", { className: "clickable-icon", onClick: a, "aria-label": N("Delete"), children: S(Ut, { name: "lucide-trash-2" }) }), S("div", { className: "mobile-option-setting-drag-icon clickable-icon", "aria-label": N("Drag to rearrange"), ref: d, children: S(Ut, { name: "lucide-grip-horizontal" }) })] })] }) }); }
-function RR({ onChange: e, inputValue: t, keys: r, setKeys: n }) { let i = a => { e(a), n(a); }; return { updateKey: a => o => { i((0, go.default)(r, { [a]: { data: { metadataKey: { $set: o } } } })); }, updateLabel: a => o => { i((0, go.default)(r, { [a]: { data: { label: { $set: o } } } })); }, toggleShouldHideLabel: a => () => { i((0, go.default)(r, { [a]: { data: { $toggle: ["shouldHideLabel"] } } })); }, toggleContainsMarkdown: a => () => { i((0, go.default)(r, { [a]: { data: { $toggle: ["containsMarkdown"] } } })); }, deleteKey: a => () => { i((0, go.default)(r, { $splice: [[a, 1]] })); }, newKey: () => { i((0, go.default)(r, { $push: [{ ...Uc, id: nt(), data: { metadataKey: t, label: "", shouldHideLabel: !1, containsMarkdown: !1 } }] })); }, moveKey: (a, o) => { let s = a.getPath(), u = o.getPath(), l = s[s.length - 1], c = u[u.length - 1]; if (l === c)
+function Kx({ isStatic: e, itemIndex: t, item: r, toggleShouldHideLabel: n, toggleContainsMarkdown: i, kbToggleShowLink: KbToggleShowLink, deleteKey: a, updateKey: o, updateLabel: s }) { let u = xe(null), l = xe(null), c = xe(null), d = Aa(l, c), m = S("div", { className: H("setting-controls-wrapper"), children: [S("div", { className: H("setting-input-wrapper"), children: [S("div", { children: [S("div", { className: H("setting-item-label"), children: N("Metadata key") }), S("input", { type: "text", value: r.data.metadataKey, onChange: h => o(h.target.value) })] }), S("div", { children: [S("div", { className: H("setting-item-label"), children: N("Display label") }), S("input", { type: "text", value: r.data.label, onChange: h => s(h.target.value) })] })] }), S("div", { className: H("setting-toggle-wrapper"), children: [S("div", { children: [S("div", { className: `checkbox-container ${r.data.shouldHideLabel ? "is-enabled" : ""}`, onClick: n, "aria-label": N("Hide label") }), S("div", { className: H("setting-item-label"), children: N("Hide label") })] }), S("div", { children: [S("div", { className: `checkbox-container ${r.data.containsMarkdown ? "is-enabled" : ""}`, onClick: i, "aria-label": N("Field contains markdown") }), S("div", { className: H("setting-item-label"), children: N("Field contains markdown") })] }), S("div", { children: [S("div", { className: `checkbox-container ${r.data.kbShowLink !== !1 ? "is-enabled" : ""}`, onClick: KbToggleShowLink, "aria-label": "Show as link" }), S("div", { className: H("setting-item-label"), children: "Show as link" })] })] })] }); return S("div", { ref: l, className: H("setting-item-wrapper"), children: S("div", { ref: u, className: H("setting-item"), children: [e ? m : S(ii, { elementRef: u, measureRef: l, id: r.id, index: t, data: r, children: m }), S("div", { className: H("setting-button-wrapper"), children: [S("div", { className: "clickable-icon", onClick: a, "aria-label": N("Delete"), children: S(Ut, { name: "lucide-trash-2" }) }), S("div", { className: "mobile-option-setting-drag-icon clickable-icon", "aria-label": N("Drag to rearrange"), ref: d, children: S(Ut, { name: "lucide-grip-horizontal" }) })] })] }) }); }
+function RR({ onChange: e, inputValue: t, keys: r, setKeys: n }) { let i = a => { e(a), n(a); }; return { updateKey: a => o => { i((0, go.default)(r, { [a]: { data: { metadataKey: { $set: o } } } })); }, updateLabel: a => o => { i((0, go.default)(r, { [a]: { data: { label: { $set: o } } } })); }, toggleShouldHideLabel: a => () => { i((0, go.default)(r, { [a]: { data: { $toggle: ["shouldHideLabel"] } } })); }, toggleContainsMarkdown: a => () => { i((0, go.default)(r, { [a]: { data: { $toggle: ["containsMarkdown"] } } })); }, kbToggleShowLink: a => () => { i((0, go.default)(r, { [a]: { data: { kbShowLink: { $set: r[a].data.kbShowLink === !1 } } } })); }, deleteKey: a => () => { i((0, go.default)(r, { $splice: [[a, 1]] })); }, newKey: () => { i((0, go.default)(r, { $push: [{ ...Uc, id: nt(), data: { metadataKey: t, label: "", shouldHideLabel: !1, containsMarkdown: !1 } }] })); }, moveKey: (a, o) => { let s = a.getPath(), u = o.getPath(), l = s[s.length - 1], c = u[u.length - 1]; if (l === c)
         return; let d = r.slice(), [m] = d.splice(l, 1); d.splice(c, 0, m), i(d); } }; }
 var HR = [ft.MetadataSetting];
-function BR({ keys: e, portalContainer: t }) { return _r(S(Cs, { children: (r, n) => { let a = r.getPath()[0], o = e[a]; return S("div", { className: H("drag-container"), style: n, children: S(Kx, { item: o, itemIndex: a, updateKey: Fr, updateLabel: Fr, toggleShouldHideLabel: Fr, toggleContainsMarkdown: Fr, deleteKey: Fr, isStatic: !0 }) }); } }), t); }
+function BR({ keys: e, portalContainer: t }) { return _r(S(Cs, { children: (r, n) => { let a = r.getPath()[0], o = e[a]; return S("div", { className: H("drag-container"), style: n, children: S(Kx, { item: o, itemIndex: a, updateKey: Fr, updateLabel: Fr, toggleShouldHideLabel: Fr, toggleContainsMarkdown: Fr, kbToggleShowLink: Fr, deleteKey: Fr, isStatic: !0 }) }); } }), t); }
 function VR({ scrollEl: e }) { let t = Se(dn); return Ae(() => { let r = 0, n = () => { e.win.clearTimeout(r), r = e.win.setTimeout(() => { t.hitboxEntities.forEach(i => { i.recalcInitial(); }); }, 100); }; return e.addEventListener("scroll", n, { passive: !0, capture: !1 }), () => { e.removeEventListener("scroll", n); }; }, [e, t]), null; }
-function $R(e) { let [t, r] = Le(e.dataKeys), [n, i] = Le(""), { getShouldIMEBlockAction: a, ...o } = Hu(), s = Sn(e.scrollEl), { updateKey: u, updateLabel: l, toggleShouldHideLabel: c, toggleContainsMarkdown: d, deleteKey: m, newKey: h, moveKey: g } = RR({ onChange: e.onChange, inputValue: n, keys: t, setKeys: r, win: s }); return S(tt, { children: [S(xs, { win: s, onDrop: g, children: [S(VR, { scrollEl: e.scrollEl }), S(Ts, { children: S(La, { axis: "vertical", children: [t.map((v, y) => S(Kx, { item: v, itemIndex: y, updateKey: u(y), updateLabel: l(y), toggleShouldHideLabel: c(y), toggleContainsMarkdown: d(y), deleteKey: m(y) }, v.id)), S(Oa, { accepts: HR, index: t.length })] }) }), S(BR, { keys: t, portalContainer: e.portalContainer })] }), S("div", { className: H("setting-key-input-wrapper"), children: [S("input", { placeholder: N("Metadata key"), type: "text", value: n, onChange: v => i(v.target.value), onKeyDown: v => { if (!a()) {
+function $R(e) { let [t, r] = Le(e.dataKeys), [n, i] = Le(""), { getShouldIMEBlockAction: a, ...o } = Hu(), s = Sn(e.scrollEl), { updateKey: u, updateLabel: l, toggleShouldHideLabel: c, toggleContainsMarkdown: d, kbToggleShowLink: KbTSL, deleteKey: m, newKey: h, moveKey: g } = RR({ onChange: e.onChange, inputValue: n, keys: t, setKeys: r, win: s }); return S(tt, { children: [S(xs, { win: s, onDrop: g, children: [S(VR, { scrollEl: e.scrollEl }), S(Ts, { children: S(La, { axis: "vertical", children: [t.map((v, y) => S(Kx, { item: v, itemIndex: y, updateKey: u(y), updateLabel: l(y), toggleShouldHideLabel: c(y), toggleContainsMarkdown: d(y), kbToggleShowLink: KbTSL(y), deleteKey: m(y) }, v.id)), S(Oa, { accepts: HR, index: t.length })] }) }), S(BR, { keys: t, portalContainer: e.portalContainer })] }), S("div", { className: H("setting-key-input-wrapper"), children: [S("input", { placeholder: N("Metadata key"), type: "text", value: n, onChange: v => i(v.target.value), onKeyDown: v => { if (!a()) {
                         if (v.key === "Enter") {
                             h(), i("");
                             return;
@@ -9061,14 +9151,14 @@ function KbSearchPriorityPicker({ value: e, onChange: t }) { let r = e || "", [n
 function KbFindItemLocation(e, t) { let r = KbFindItemPathById(e, t); if (!r)
     return null; let n = cn(e, r); if (!n)
     return null; let i = e.children[r[0]]; return { path: r, item: n, lane: i, swimlane: String(n.data.swimlane || "") }; }
-function KbFullEditor({ itemId: e, tab: KbTab }) { let { view: r, stateManager: n, boardModifiers: i } = Se(We), a = n.useState(), o = Re(() => a ? KbFindItemLocation(a, e) : null, [a, e]), s = xe(null), u = xe(null), l = xe(null), [c] = Le(() => ({ x: -1, y: -1 })), d = n.useSetting("show-card-date"), m = n.useSetting("show-card-priority"), h = n.useSetting("show-card-categories"), g = n.useSetting("show-card-story-points"), v = n.useSetting("show-card-assignment"), y = d || m || h || g || v, w = Ie(() => { let x = r.getWindow(); u.current !== null && (x.clearTimeout(u.current), u.current = null), l.current !== null && (l.current = null, i.refreshItemDerived(KbFindItemPathById(n.state, e) || [], e)); }, [r, n, i, e]), _ = Ie(x => { if (!x.docChanged)
+function KbFullEditor({ itemId: e, tab: KbTab }) { let { view: r, stateManager: n, boardModifiers: i } = Se(We), a = n.useState(), o = Re(() => a ? KbFindItemLocation(a, e) : null, [a, e]), KbDrop = KbUseEditorDrop(n, !0), s = xe(null), u = xe(null), l = xe(null), [c] = Le(() => ({ x: -1, y: -1 })), d = n.useSetting("show-card-date"), m = n.useSetting("show-card-priority"), h = n.useSetting("show-card-categories"), g = n.useSetting("show-card-story-points"), v = n.useSetting("show-card-assignment"), y = d || m || h || g || v, w = Ie(() => { let x = r.getWindow(); u.current !== null && (x.clearTimeout(u.current), u.current = null), l.current !== null && (l.current = null, i.refreshItemDerived(KbFindItemPathById(n.state, e) || [], e)); }, [r, n, i, e]), _ = Ie(x => { if (!x.docChanged)
     return; let F = KbFindItemPathById(n.state, e); if (!F) {
     console.error("[Kanban Full Editor] Refusing write: card identity no longer exists", e);
     return;
 } let T = cn(n.state, F), L = KbMergeManagedCardText(T.data.titleRaw, x.state.doc.toString(), n, T), V = KbCardFoldKey(T), j = T.data.blockId ? V : KbCardFoldKey(L); KbMoveFolds(r, V, j), l.current = L, i.updateItemLive(F, KbLiveItemText(T, L)); let J = r.getWindow(); u.current !== null && J.clearTimeout(u.current), u.current = J.setTimeout(() => { u.current = null, l.current !== null && (l.current = null, i.refreshItemDerived(KbFindItemPathById(n.state, e) || [], e)); }, 120); }, [r, n, i, e]), K = Ie(() => { let Q = n.getAView(); Q && Q.leaf && Q.app.workspace.revealLeaf(Q.leaf); }, [n]); Ae(() => { o && KbTab && KbTab.kbNoteItem(o.item, n); }, [o, KbTab, n]), Ae(() => { if (o || !a || !KbTab)
     return; let x = KbTab.kbResolveId(a); x && x !== e && KbTab.kbRender(); }, [o, a, KbTab, e]), Ae(() => () => w(), [w]), Ae(() => { let x = r.getWindow(), F = x.setTimeout(() => { let T = s.current; if (!T)
     return; let L = T.state.doc.length; T.dispatch({ selection: gs.EditorSelection.single(L), scrollIntoView: !0 }), T.focus(); }, 30); return () => x.clearTimeout(F); }, []); if (!o)
-    return S("div", { className: H("card-tab-empty"), children: [S(Ut, { name: "lucide-square-dashed" }), S("div", { children: "This card is no longer on the board." })] }); let { item: x, path: F, lane: T, swimlane: L } = o, V = KbStripManagedCardText(x.data.titleRaw, n), j = n.file ? n.file.basename : "Board", J = T && T.data ? T.data.title : ""; return S("div", { className: H("full-editor"), children: [S("div", { className: H("full-editor-topbar"), children: [S("span", { className: H("full-editor-crumb-icon"), children: S(Ut, { name: "lucide-square-kanban" }) }), S("a", { className: Je([H("full-editor-crumb"), H("full-editor-board")]), onClick: K, "aria-label": "Show board", children: j }), J && S(tt, { children: [S("span", { className: H("full-editor-crumb-sep"), children: S(Ut, { name: "lucide-chevron-right" }) }), S("span", { className: H("full-editor-crumb"), children: J })] }), L && S(tt, { children: [S("span", { className: H("full-editor-crumb-sep"), children: S(Ut, { name: "lucide-chevron-right" }) }), S("span", { className: H("full-editor-crumb"), children: L })] })] }), S("div", { className: H("full-editor-meta"), children: S(Sk, { item: x, kbHeader: !0 }) }), y && S("div", { className: Je([H("item-card-header"), H("full-editor-controls")]), children: [d && S(yk, { item: x, explicitPath: F }), m && S(bk, { item: x, explicitPath: F }), h && S(pk, { item: x, explicitPath: F }), g && S(Dk, { item: x, explicitPath: F }), v && S(KbAssignPicker, { item: x })] }), S("div", { className: H("full-editor-body"), onMouseDown: Q => { let Z = s.current; if (!Z || Q.target !== Q.currentTarget)
+    return S("div", { className: H("card-tab-empty"), children: [S(Ut, { name: "lucide-square-dashed" }), S("div", { children: "This card is no longer on the board." })] }); let { item: x, path: F, lane: T, swimlane: L } = o, V = KbStripManagedCardText(x.data.titleRaw, n), j = n.file ? n.file.basename : "Board", J = T && T.data ? T.data.title : ""; return S("div", { ...KbDrop, className: H("full-editor"), children: [S("div", { className: H("full-editor-topbar"), children: [S("span", { className: H("full-editor-crumb-icon"), children: S(Ut, { name: "lucide-square-kanban" }) }), S("a", { className: Je([H("full-editor-crumb"), H("full-editor-board")]), onClick: K, "aria-label": "Show board", children: j }), J && S(tt, { children: [S("span", { className: H("full-editor-crumb-sep"), children: S(Ut, { name: "lucide-chevron-right" }) }), S("span", { className: H("full-editor-crumb"), children: J })] }), L && S(tt, { children: [S("span", { className: H("full-editor-crumb-sep"), children: S(Ut, { name: "lucide-chevron-right" }) }), S("span", { className: H("full-editor-crumb"), children: L })] })] }), S("div", { className: H("full-editor-meta"), children: S(Sk, { item: x, kbHeader: !0 }) }), y && S("div", { className: Je([H("item-card-header"), H("full-editor-controls")]), children: [d && S(yk, { item: x, explicitPath: F }), m && S(bk, { item: x, explicitPath: F }), h && S(pk, { item: x, explicitPath: F }), g && S(Dk, { item: x, explicitPath: F }), v && S(KbAssignPicker, { item: x })] }), S("div", { className: H("full-editor-body"), onMouseDown: Q => { let Z = s.current; if (!Z || Q.target !== Q.currentTarget)
                 return; Q.preventDefault(), Z.dispatch({ selection: gs.EditorSelection.single(Z.state.doc.length) }), Z.focus(); }, children: S(Fa, { liveCard: !0, editorRef: s, editState: c, className: Je([H("item-input"), H("full-editor-input")]), value: V, onEscape: () => !0, onEnter: () => !1, onSubmit: () => { }, onChange: _ }) })] }); }
 /* Kanban Vitro was called Kanban Evo (plugin id "kanban-evo") until 6.17.
    On first start it copies that plugin's settings (its data.json is only read)
