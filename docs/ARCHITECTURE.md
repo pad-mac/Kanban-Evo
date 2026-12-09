@@ -38,7 +38,7 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbZf` — ZotFlow Evo integration (drops from the library browser, per-board collection inbox)
 - `KbZfCardItem` / `KbZfTitleKey` / `KbZfReaderFiles` / `KbZfOpenInReader` / `KbZfRevealInLibrary` / `KbZfOpenStrip` / `KbZfTitleMenu` / `kb-zf-title` — the ZotFlow item title in the metadata header (click: reader, right click: reader, library, annotation strip)
 - `item-open-reader` / `kbOpenReader` / `kb-has-open-reader` — the reader corner button on ZotFlow cards
-- `KbUseEditorDrop` / `KbDropIntoEditor` / `kb-drop-into` — drops anywhere on a card (or the card tab) go into its editor on a new line
+- `KbTabFill` / `KbUseTabFill` — card tab: the text reaches the bottom of the tab (`--kb-tab-fill` min-height on `.cm-content`), so native drops below the last line land on it
 - `kbShowLink` / `KbStripLinkSyntax` / `KbPlainMetaText` / `KbNoAutolink` — "Show as link" per linked page metadata field
 - `KbCollapse` / `KbUseCardCollapsed` / `KbSetCardsCollapsed` / `KbMigrateCollapse` — per-card collapse (block ids in `kb-collapsed`, 6.26.1)
 - `KbSyncedViewKeys` / `KbSetBoardKey` / `kbSetQuiet` / `KbCarryViewKeys` / `KbViewStateFromFile` — view state stored in the board file (card, swimlane and column collapse, Gantt options)

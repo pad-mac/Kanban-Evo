@@ -1764,16 +1764,6 @@ div.kanban-plugin__lane-title-count {
     color: var(--text-accent);
   }
 }
-/* Drops into a card (6.27): the card that will take the drop. */
-.kanban-plugin__item:has(.kanban-plugin__item-content-wrapper.kb-drop-into) {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: -2px;
-}
-.kanban-plugin__full-editor.kb-drop-into .kanban-plugin__full-editor-body {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: -2px;
-  border-radius: var(--kb-card-radius, 8px);
-}
 .kanban-plugin__meta-header .kanban-plugin__meta-row:nth-child(1) .kanban-plugin__meta-value-wrapper {
   font-weight: 600;
 }
@@ -2399,7 +2389,7 @@ body:not(.is-mobile) .kanban-plugin__item:hover .kanban-plugin__item-open-reader
   max-width: calc(var(--file-line-width, 700px) + 64px);
   min-height: 100%;
   margin: 0 auto;
-  padding: 0 32px 48px;
+  padding: 0 32px;
   display: flex;
   flex-direction: column;
 }
@@ -2546,9 +2536,13 @@ a.kanban-plugin__full-editor-board:hover {
 .kanban-plugin__full-editor-body .cm-scroller {
   overflow: visible;
 }
+/* 6.27.1: the text reaches the bottom of the tab (min-height from KbTabFill), so drops and clicks
+   below the last line reach the editor, as in a note. The tab's 48px bottom padding moved into the
+   text, so that space takes drops too. */
 .kanban-plugin__full-editor-body .cm-content {
   padding-top: 0 !important;
-  padding-bottom: 0 !important;
+  padding-bottom: 48px !important;
+  min-height: var(--kb-tab-fill, 100%) !important;
 }
 .kanban-plugin__card-tab-empty {
   height: 100%;
