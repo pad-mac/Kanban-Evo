@@ -3829,3 +3829,96 @@ body.kb-gantt-drop-over .kbg-tooltip { display: none; }
 .kanban-plugin__next-pill.is-deadline.is-today { background: color-mix(in srgb, var(--color-red, #e05252) 24%, transparent) !important; }
 .kanban-plugin__next-pill.is-deadline svg,
 .kanban-plugin__next-pill.is-deadline .kanban-plugin__next-pill-date { color: inherit; }
+
+/* 6.28: the core Bookmarks plugin adds its button to every file view; boards and card tabs leave it out. */
+.workspace-leaf-content[data-type="kanban"] .view-action.mod-bookmark,
+.workspace-leaf-content[data-type="kanban-vitro-card"] .view-action.mod-bookmark {
+  display: none;
+}
+
+/* 6.28: Relay presence. Avatars as in Relay's notes (ring in the user's colour,
+   picture or initial, overlapping, fanned out on hover), smaller. */
+.kanban-plugin__avatar-stack {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.kanban-plugin__avatar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--kb-av, 20px);
+  height: var(--kb-av, 20px);
+  padding: 1px;
+  border: 1.5px solid var(--kb-av-ring, var(--background-modifier-border));
+  border-radius: 50%;
+  background: var(--background-primary);
+  overflow: hidden;
+}
+.kanban-plugin__avatar > img,
+.kanban-plugin__avatar > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.kanban-plugin__avatar > span {
+  background: var(--kb-av-ring, var(--background-modifier-border));
+  color: var(--text-on-accent);
+  font-size: calc(var(--kb-av, 20px) * 0.42);
+  font-weight: var(--font-semibold);
+  line-height: 1;
+}
+.kanban-plugin__avatar.kanban-plugin__avatar-more > span {
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: calc(var(--kb-av, 20px) * 0.36);
+}
+.kanban-plugin__avatar-stack > .kanban-plugin__avatar + .kanban-plugin__avatar {
+  margin-left: calc(var(--kb-av, 20px) * -0.35);
+  transition: margin-left 0.2s ease;
+}
+.kanban-plugin__avatar-stack.is-multi:hover > .kanban-plugin__avatar + .kanban-plugin__avatar {
+  margin-left: 2px;
+  transition-delay: 0.3s;
+}
+/* View header: just left of Relay's status button. */
+.kanban-plugin__presence-header {
+  --kb-av: 20px;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  margin-inline: 2px 4px;
+}
+.kanban-plugin__presence-header:empty {
+  display: none;
+}
+/* Board cards: others who have the card open, over its top-right corner. */
+.kanban-plugin__item-wrapper:has(> .kanban-plugin__card-presence) {
+  position: relative;
+}
+.kanban-plugin__card-presence {
+  --kb-av: 16px;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 6;
+  pointer-events: none;
+}
+.kanban-plugin__card-presence .kanban-plugin__avatar {
+  pointer-events: auto;
+}
+/* Card tab: everyone who has this card open, at the right end of the top bar. */
+.kanban-plugin__tab-presence {
+  --kb-av: 20px;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}

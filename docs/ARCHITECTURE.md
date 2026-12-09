@@ -39,6 +39,9 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbZfCardItem` / `KbZfTitleKey` / `KbZfReaderFiles` / `KbZfOpenInReader` / `KbZfRevealInLibrary` / `KbZfOpenStrip` / `KbZfTitleMenu` / `kb-zf-title` — the ZotFlow item title in the metadata header (click: reader, right click: reader, library, annotation strip)
 - `item-open-reader` / `kbOpenReader` / `kb-has-open-reader` — the reader corner button on ZotFlow cards
 - `KbTabFill` / `KbUseTabFill` — card tab: the text reaches the bottom of the tab (`--kb-tab-fill` min-height on `.cm-content`), so native drops below the last line land on it
+- `KbHeadlessHost` / `KbHeadlessKeep` / `KbHeadlessHandOver` / `KbHeadlessEnsure` / `KbHeadlessRelease` — card tabs with the board closed: a headless stand-in for the board view keeps the state manager, writes the file, hands over to a board view that opens (6.28)
+- `KbPresenceHub` / `KbPresenceAwareness` / `kanbanVitro` / `KbPresenceHeader` / `KbCardPresence` / `KbAvatarStack` — Relay presence: header stack, card markers, card tab avatars (6.28)
+- `KbLaneContextMenu` — column menu on right click; `iR` shows the ⋯ button only on phones and tablets (6.28)
 - `kbShowLink` / `KbStripLinkSyntax` / `KbPlainMetaText` / `KbNoAutolink` — "Show as link" per linked page metadata field
 - `KbCollapse` / `KbUseCardCollapsed` / `KbSetCardsCollapsed` / `KbMigrateCollapse` — per-card collapse (block ids in `kb-collapsed`, 6.26.1)
 - `KbSyncedViewKeys` / `KbSetBoardKey` / `kbSetQuiet` / `KbCarryViewKeys` / `KbViewStateFromFile` — view state stored in the board file (card, swimlane and column collapse, Gantt options)

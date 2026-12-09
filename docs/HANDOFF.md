@@ -28,9 +28,15 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.27.1, 2026-12-09)
+## Current state (as of 6.28.0, 2026-12-09)
 
-6.16.0 to 6.27.1 are released. 6.25.0 to 6.27.1 are **not yet confirmed** in Obsidian.
+6.16.0 to 6.28.0 are released. 6.25.0 to 6.28.0 are **not yet confirmed** in Obsidian.
+
+6.28.0:
+- Card tabs keep working with their board closed: the board stays loaded in the background for them (a headless stand-in for the board view), edits are written to the file, outside changes (Relay, Sync) come in, and opening the board takes over without losing the card. A card tab restored after a restart loads its board itself. See AGENTS.md, "Card tabs without an open board".
+- Relay presence: in the board's view header, overlapping avatars of everyone on the board (you last), just left of Relay's satellite; on board cards, small avatars of others who have the card open, over the card's top-right corner; in the card tab, everyone who has that card open, top right. Read from Relay's awareness through its live view of the board (internal fields, guarded); nothing shows without Relay or while the board is only open in the background.
+- Core Bookmarks' button is hidden on boards and card tabs.
+- Column menu: right click on a column header; the ⋯ button is gone on desktop (kept on phones and tablets).
 
 6.27.1:
 - Drops in the card tab and in board cards are Obsidian's own again (as in 6.26.2). 6.27's drop handling is gone: it took drops before Obsidian fired `editor-drop`, so ZotFlow's reader annotations came in as their fallback embed (`![[note#^id]]`), and the drop caret was gone. Drops onto board cards (header, padding) were never asked for and did not work; removed. "Always on a new line" is to be done in ZotFlow.
@@ -132,6 +138,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.28: open a card tab, close the board: the card tab keeps its text and caret, typing is saved to the file (check in markdown view or on another device), Ctrl/Cmd+Z still works in the tab; change the card on another device (Relay) while the board is closed, the tab follows; open the board again from "Show board" (new tab), the card tab stays and keeps working, nothing typed is lost; restart Obsidian with only a card tab open (it loads without "Open board"); close the last card tab, then edit the board file elsewhere (no stale writes). Relay: with two people on a board, both avatars in the header next to the satellite (you last, hover fans them out), the other person's avatar on the card they edit (inline or in a card tab), yours never on board cards, the card tab shows both when both have it open; without Relay nothing extra shows. Bookmark icon gone from board and card tab headers. Right click on a column header (normal board and swimlane board) opens the column menu; right click in the title while renaming gives the normal text menu; no ⋯ on desktop, ⋯ still on the phone.
 - 6.27.1: in the card tab, drag a ZotFlow reader annotation onto a text line (ZotFlow's own drop template, not an `![[…#^…]]` embed) and well below the last line, down to the bottom of the tab (it lands on the last line); the drop caret shows while dragging; a click below the text puts the cursor on the last line; a long card scrolls with a little space below the text; a short card has no scrollbar, also after typing new lines and with a tall metadata header. On the board: dropping onto a card's text line behaves as in 6.26.2 (Obsidian's own), dropping between cards makes a new card.
 - 6.27: title hover colour; right click → Open annotation strip with no strip open (opens beside the board, about 300px, shows the item) and with one open (it switches to the item); Open in library. Reader button: visible on hover of ZotFlow cards only, opens the PDF, lines up with the other two squares, the first line stops before it. Show as link: turn it off for a field with `[[links]]` (plugin tab and board settings), the header shows plain names; on again restores links.
 - 6.26.2: on a board with the metadata header and ZotFlow source-note cards: click the title, the PDF opens in ZotFlow's reader (an item with only an EPUB or a snapshot opens that; two PDFs ask which; an item without a file gives a notice); a standalone PDF's note opens that PDF. Right click the title: each item (Open in library selects it in ZotFlow's library tab, a second time reuses the tab; Show in Zotero; Open source note). Unchanged: dragging a card by its title (no PDF opens on release), Ctrl/Cmd-click multi-select on the title, double-click elsewhere on the card (side pane), right click elsewhere (card menu), the citekey link row, a card in the side pane / card tab header, phones (tap opens the PDF, long press the card menu).
