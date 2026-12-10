@@ -4029,59 +4029,296 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban"] > .view-header 
   font-size: var(--font-ui-small);
 }
 
-/* 6.30 — Category lanes popover: set row (active set on this device, rename, delete, new),
-   storage hint, old-format banner; "No value" lane; dot on the header button of boards that
-   still use ### swimlanes. */
-.kanban-plugin__lane-set-row {
+/* 6.30.1 — Category lanes popover. 6px padding all round; the title row is as high as the
+   New set pill (24px), so the pill sits 6px from the top and right edges. Set rows are 28px
+   with 24px square buttons 2px from the row's edges (row radius 6px, buttons 4px, concentric);
+   category rows are 24px with 20px squares, likewise 2px in. Categories are indented under
+   the set name, with an indentation guide under the chevron. The shown set has the accent
+   tint; ⋯ takes the place of the count while the row is hovered. */
+.kanban-plugin__swimlane-manager-popover {
+  width: min(280px, calc(100vw - 16px));
+  max-height: min(560px, calc(100vh - 16px));
+  padding: 6px;
+  font-size: var(--font-ui-small);
+  line-height: normal;
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__swimlane-manager-title {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 24px;
+  margin: 0 0 4px;
+  padding: 0 0 0 8px;
+  font-weight: var(--font-semibold, 600);
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-new-set {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
-  min-height: var(--input-height, 30px);
-  padding: 0 0 6px;
-}
-.kanban-plugin__lane-set-row .kanban-plugin__lane-set-select,
-.kanban-plugin__lane-set-row input.kanban-plugin__lane-set-input {
-  box-sizing: border-box;
-  flex: 1 1 auto;
-  min-width: 0;
-  height: var(--input-height, 30px);
+  flex: none;
+  width: auto;
+  height: 24px;
   margin: 0;
-}
-.kanban-plugin__lane-set-empty {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0 4px;
+  padding: 0 10px 0 7px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-size: var(--font-ui-small);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium, 500);
+  transition: background-color 120ms ease, color 120ms ease;
 }
-.kanban-plugin__lane-set-row .kanban-plugin__lane-set-button {
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-new-set:hover {
+  background: var(--background-modifier-border);
+  color: var(--text-normal);
+}
+.kanban-plugin__lane-new-set-icon {
+  display: flex;
+  line-height: 0;
+}
+.kanban-plugin__lane-new-set-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.kanban-plugin__lane-sets {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.kanban-plugin__lane-set-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  color: var(--text-normal);
+  font-weight: var(--font-medium, 500);
+  cursor: var(--cursor);
+  user-select: none;
+  outline: none;
+}
+.kanban-plugin__lane-set-head:hover {
+  background: var(--background-modifier-hover);
+}
+.kanban-plugin__lane-set.kanban-plugin__is-shown > .kanban-plugin__lane-set-head {
+  background: var(--background-modifier-active-hover);
+}
+.kanban-plugin__lane-set-head:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus);
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-chevron,
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-more,
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-add,
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value .kanban-plugin__lane-value-grip,
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value .kanban-plugin__lane-value-delete {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  box-sizing: border-box;
-  width: var(--input-height, 30px);
-  height: var(--input-height, 30px);
+  width: 24px;
+  height: 24px;
+  min-width: 0;
   margin: 0;
   padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
   line-height: 0;
+  color: var(--icon-color);
 }
-.kanban-plugin__lane-set-row .kanban-plugin__lane-set-button svg {
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value .kanban-plugin__lane-value-grip,
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value .kanban-plugin__lane-value-delete {
+  width: 20px;
+  height: 20px;
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head svg,
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value svg {
   display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
-.kanban-plugin__lane-set-hint {
-  padding: 0 4px 8px;
+.kanban-plugin__lane-set-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kanban-plugin__lane-set-slot {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.kanban-plugin__lane-set-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--text-faint);
   font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal, 400);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 120ms ease;
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-more {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.kanban-plugin__lane-set-head:hover .kanban-plugin__lane-set-count,
+.kanban-plugin__lane-set-head:focus-within .kanban-plugin__lane-set-count {
+  opacity: 0;
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head:hover .kanban-plugin__lane-set-more,
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-more:focus-visible {
+  opacity: 1;
+}
+.kanban-plugin__swimlane-manager-popover input.kanban-plugin__lane-set-input,
+.kanban-plugin__swimlane-manager-popover input.kanban-plugin__lane-value-input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0 3px;
+  font-size: inherit;
+  font-weight: inherit;
+  border-radius: 4px;
+}
+.kanban-plugin__swimlane-manager-popover input.kanban-plugin__lane-value-input {
+  height: 20px;
+  padding: 0 3px;
+}
+.kanban-plugin__swimlane-manager-popover input.kanban-plugin__lane-set-input.is-invalid,
+.kanban-plugin__swimlane-manager-popover input.kanban-plugin__lane-value-input.is-invalid {
+  border-color: var(--text-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-error) 30%, transparent);
+}
+.kanban-plugin__lane-set.kanban-plugin__is-new > .kanban-plugin__lane-set-head,
+.kanban-plugin__lane-value.kanban-plugin__is-new {
+  background: none;
+  cursor: default;
+}
+.kanban-plugin__lane-values {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1px 0 3px 26px;
+}
+.kanban-plugin__lane-values::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  left: 13.5px;
+  width: 1px;
+  background: var(--nav-indentation-guide-color, var(--background-modifier-border));
+  pointer-events: none;
+}
+.kanban-plugin__lane-values.kanban-plugin__is-flat {
+  padding: 0;
+}
+.kanban-plugin__lane-values.kanban-plugin__is-flat::before {
+  display: none;
+}
+.kanban-plugin__lane-value {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  user-select: none;
+}
+.kanban-plugin__lane-value:not(.kanban-plugin__is-new):hover {
+  background: var(--background-modifier-hover);
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value .kanban-plugin__lane-value-grip {
+  color: var(--text-faint);
+  cursor: grab;
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value.kanban-plugin__is-new .kanban-plugin__lane-value-grip {
+  cursor: default;
+}
+.kanban-plugin__lane-value-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 20px;
+  line-height: 20px;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value .kanban-plugin__lane-value-delete {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value:hover .kanban-plugin__lane-value-delete,
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value .kanban-plugin__lane-value-delete:focus-visible {
+  opacity: 1;
+}
+body.is-mobile .kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-more,
+body.is-mobile .kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-value .kanban-plugin__lane-value-delete {
+  opacity: 1;
+}
+body.is-mobile .kanban-plugin__lane-set-count {
+  display: none;
+}
+.kanban-plugin__lane-value.kanban-plugin__is-dragging {
+  opacity: .42;
+}
+.kanban-plugin__lane-value.kanban-plugin__drop-before::before,
+.kanban-plugin__lane-value.kanban-plugin__drop-after::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  pointer-events: none;
+  z-index: 2;
+}
+.kanban-plugin__lane-value.kanban-plugin__drop-before::before {
+  top: -1px;
+}
+.kanban-plugin__lane-value.kanban-plugin__drop-after::after {
+  bottom: -1px;
+}
+.kanban-plugin__lane-values-empty {
+  height: 24px;
+  line-height: 24px;
+  padding-left: 28px;
+  color: var(--text-faint);
+}
+.kanban-plugin__lane-sets-empty {
+  padding: 4px 8px 6px;
+  color: var(--text-muted);
 }
 .kanban-plugin__lane-format-banner {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   padding: 8px 10px 10px;
-  border-radius: var(--radius-s, 5px);
+  border-radius: 6px;
   background: var(--background-secondary);
   font-size: var(--font-ui-small);
   line-height: 1.4;
@@ -4110,26 +4347,43 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban"] > .view-header 
   background: var(--interactive-accent);
   pointer-events: none;
 }
-/* The add row matches the set row: input height, square button, 4px apart. */
-.kanban-plugin__swimlane-manager-add {
-  gap: 4px;
-}
-.kanban-plugin__swimlane-manager-add input {
-  box-sizing: border-box;
+
+/* 6.30.1 — renaming a category in its bar. The bar is a div while renaming (an input inside a
+   button is not reliable), with the button's own height and text size. The input's border and
+   padding (6px) are taken back by a negative margin, so the name stays where it was. */
+.kanban-plugin__swimlane-header.kanban-plugin__is-renaming {
   height: var(--input-height, 30px);
-  margin: 0;
+  font-size: var(--font-ui-small);
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: default;
 }
-.kanban-plugin__swimlane-manager-add button {
+.kanban-plugin__swimlane-header.kanban-plugin__is-renaming:hover::before {
+  background: var(--background-secondary) !important;
+}
+.kanban-plugin__swimlane-header input.kanban-plugin__swimlane-title-input {
+  box-sizing: border-box;
+  flex: 0 1 280px;
+  min-width: 120px;
+  height: 22px;
+  margin: 0 0 0 -6px;
+  padding: 0 5px;
+  font-size: inherit;
+  font-weight: var(--font-semibold, 600);
+  border-radius: 4px;
+}
+.kanban-plugin__swimlane-header input.kanban-plugin__swimlane-title-input.is-invalid {
+  border-color: var(--text-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-error) 30%, transparent);
+}
+
+/* 6.30.1 — the last category lane, when expanded, reaches the bottom of the board, so cards
+   can be dropped anywhere below its last card (its end drop target already fills its cell). */
+.kanban-plugin__swimlane-board > .kanban-plugin__swimlane-row:last-child:not(.kanban-plugin__is-collapsed) {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: var(--input-height, 30px);
-  height: var(--input-height, 30px);
-  margin: 0;
-  padding: 0;
-  line-height: 0;
+  flex-direction: column;
+  flex: 1 0 auto;
 }
-.kanban-plugin__swimlane-manager-add button svg {
-  display: block;
+.kanban-plugin__swimlane-board > .kanban-plugin__swimlane-row:last-child:not(.kanban-plugin__is-collapsed) > .kanban-plugin__swimlane-cells {
+  flex: 1 0 auto;
 }

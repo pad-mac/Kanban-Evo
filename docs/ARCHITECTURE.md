@@ -10,25 +10,26 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `StateManager` — canonical board state and mutations
 - `registerTextView` / `system3-relay` — Relay integration
 - `Undo change in active board` — board-level history
-- `KbOpenSwimlaneManagerPopover` — the Category lanes popover (header button `add-swimlane`, label "Category lanes"); `KbLaneSetRow` (active set, rename, delete, new set), `KbLaneOldBanner` (Switch to category lanes)
+- `KbOpenSwimlaneManagerPopover` — the Category lanes popover (header button `add-swimlane`, label "Category lanes"); set rows, fold, New set pill, category rows (6.30.1); `KbLaneOldBanner` (Switch to category lanes); `KbLaneInput` (inline inputs); `KbLaneKey*State` / `KbLaneKeyValues` / `KbLaneKeyMapValue` (edit any set, shown or not); `KbLaneCollapseMove` (collapse names follow a rename or delete in any set); `KbLaneReservedValue` ("Uncategorized" is reserved)
 - `KbLaneSets` / `KbLaneActive` / `KbLaneSetActive` / `kb-lane-sets` — lane sets in the board settings; active set per device and board (localStorage `kanban-vitro-lane-set-v1:<vault>`) (6.30)
 - `KbLaneSync` — called from `setState`: writes `[key::Value]` for cards whose `data.swimlane` an operation changed, keeps `state.data.swimlanes` / `kbLaneKey` in step (6.30)
 - `KbLaneValueOf` / `KbSetLaneText` / `KbLaneKeys` — read and write lane fields; `KbStripManagedCardText` / `KbMergeManagedCardText` project them out of the editor (6.30)
 - `KbLaneMigrateState` — old format (### swimlanes) to category lanes, one undo step (6.30)
-- `KbLaneRows` / `is-no-value` — the "No value" row of the lane board (6.30)
+- `KbLaneRows` / `is-no-value` — the "Uncategorized" row of the lane board (6.30; "No value" until 6.30.1)
+- `KbLaneTitleInput` / `KbLaneTitleBad` / `is-renaming` — rename a lane in its bar (6.30.1)
+- `swimlane-row:last-child` (styles.css) — the last lane row grows to the bottom of the board (6.30.1)
 - `KbLane*State` (add, rename, reorder, delete value; add, rename, delete set) — the old `Kb*SwimlaneState` functions branch to them on category-lane boards (6.30)
 - `KbMenuLaneSetItems` / `KbSetLaneValueById` — a submenu per set in the card and Gantt menus (6.30)
 - `KbLaneQuery` / `KbLaneQueryMatch` — `key:"Value"` terms in the board search (6.30)
 - `KbLaneCollapseOut` / `KbLaneCollapseIn` — swimlane collapse per set (`key:Name` in `kb-swimlane-collapse`) (6.30)
 - `KbLaneForeign` — a card dropped from another board onto a category-lane board (6.30)
 - `Z_` (parser: `### ` swimlanes only without sets), `t1` / `JB` (serializer: no `###` with sets), `My` (`updateItemContent`, `KbLaneOnReparse`)
-- `Delete lane` / `KbOpenDeleteSwimlaneModal` / `KbLaneOpenDeleteValueModal` — lane deletion
+- `Delete category` / `KbOpenDeleteSwimlaneModal` / `KbLaneOpenDeleteValueModal` — lane deletion
 - `assignee::` — assignment metadata projection
 - `start::` / `due::` — date metadata projection
 - `deadline::` / `KbExtractDeadline` / `KbSetDeadlineText` / `KbOpenCardDeadline` — deadline metadata, menu item and picker
 - `KbDateRow` / `KbDeadlineBubble` / `Date row (6.22)` (styles.css) — start, end and deadline under the card text; deadline button in the button row
 - `KbGantt` / `Built-in Gantt (6.22)` — the Gantt pane below the board (class `KbGantt`, view methods `kbGanttToggle` / `kbGanttSync`, styles under `.kb-gantt-pane`, class names `kbg-`)
-- `KbSwimRenameInline` — click a name in the Category lanes popover to rename it
 - `KbFmtCardMoment` / `KbDatePillLabel` / `card-date-format` — the per-board date format of the date row and the card tab's date button
 - `KbLongCardVars` / `long-card-height` — per-board height at which long cards are cut off until hovered (CSS variables on the board root)
 - `KbGShortDate` / `kbg-deadline-label` — the date pill next to a Gantt deadline marker
