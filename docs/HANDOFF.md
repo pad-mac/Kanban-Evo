@@ -28,9 +28,19 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.29.0, 2026-12-10)
+## Current state (as of 6.30.0, 2026-12-10)
 
-6.16.0 to 6.29.0 are released. 6.25.0 to 6.29.0 are **not yet confirmed** in Obsidian.
+6.16.0 to 6.30.0 are released. 6.25.0 to 6.30.0 are **not yet confirmed** in Obsidian.
+
+6.30.0 (category lanes; a change of the Markdown format, see AGENTS.md "Category lanes"):
+- Lanes can come in several sets on one board (e.g. Fields and Chapters). Each card keeps its value per set as a managed field on its first line, `[field::Physics]`; the sets are in the board settings (`kb-lane-sets`). Columns stay `##`. Which set the board shows is chosen per device in the popover and is not saved in the file.
+- The Swimlanes popover is now "Category lanes": choose the set, rename, delete or add sets; add, rename (rewrites the cards), reorder lanes. Deleting a lane moves its cards to the lane above or below or leaves them without a value; it never deletes cards.
+- Cards without a value in the shown set sit in a "No value" row at the top (only while there are such cards). New cards from a column's ⊕ and ZotFlow inbox cards go there.
+- Old boards (### swimlanes) keep working as before. The popover shows "Switch to category lanes" (and the header button a small dot): it turns the swimlanes into a set "Lanes" (`[lane::Name]` on every card), in one undo step. Nothing is converted automatically. Older plugin versions show converted boards without lanes, so update every device first.
+- Card menu (and Gantt menu): a submenu per set to set a card's value, also for the set not shown.
+- Search: `field:"Physics"` (any set key) keeps the cards with that value; combine with text and `member:`.
+- Gantt: grouping by the shown set, named after it.
+- "Categories" is now called "Tags" in the UI (Manage tags, the Tags picker, Gantt colour "Tag"); stored settings are unchanged.
 
 6.29.0:
 - Card tab: with the board closed, the board name in the breadcrumb opens the board in the larger pane next to the card tab (the largest tab group of the window, if larger than the card tab's own); otherwise in a new tab as before.
@@ -145,6 +155,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.30 (on a copy of a board first): an old board with ### swimlanes shows the dot on the Category lanes button; the popover's "Switch to category lanes" keeps every card in its lane, empty lanes and collapsed lanes too; markdown view shows `[lane::Name]` on each card and no `###`; Ctrl/Cmd+Z undoes the switch in one step. Then: rename the set; add a set "Chapters" (the board shows no lanes until it has values), add two values, give a few cards a chapter from the card menu (and one from the Gantt menu), switch between the sets in the popover (cards regroup; markdown view unchanged; Relay partner unaffected); drag cards between lanes and into and out of No value; the bar's + and the column's ⊕; rename a lane (cards follow), reorder, delete a lane (each choice); collapse a lane in each set, switch sets, the collapse stays per set; search `lane:"Name"`, `chapters:Intro text`; edit a card's text: the fields stay but are not visible in the editor or the card tab; ZotFlow inbox card lands in No value; a plain board's first "New lane" makes a set "Lanes". Tags: the header tag button says "Manage tags", the picker and the dialog say Tags.
 - 6.29: a card tab with its board closed, beside a larger pane: click the board name, the board opens as a tab in the larger pane; with the card tab as the largest pane, it opens beside the card tab; with the board open, the click shows it as before. Header on several boards (also after toggling search, the Gantt and settings): order search, avatars, satellite, ⊕, Gantt, swimlanes, settings, ⋮; hover boxes square and not touching; little space after ⋮; no back/forward; next-date pills start at the left edge; satellite grey like the rest (also when Relay is disconnected; logged out keeps its warning). Search open: date and flag filters are equal squares, both icons faint grey. Board settings → Members: link a member to a Relay account, add one from Relay, add a plain member, rename, remove, close and reopen (all kept); click your own and another person's avatar in the header, the search shows `member:"Name"` and only their cards; a person without a member gives a notice; type `member:"Jane Doe" report` by hand. Change two board settings quickly one after the other, both are kept.
 - 6.28: open a card tab, close the board: the card tab keeps its text and caret, typing is saved to the file (check in markdown view or on another device), Ctrl/Cmd+Z still works in the tab; change the card on another device (Relay) while the board is closed, the tab follows; open the board again from "Show board" (new tab), the card tab stays and keeps working, nothing typed is lost; restart Obsidian with only a card tab open (it loads without "Open board"); close the last card tab, then edit the board file elsewhere (no stale writes). Relay: with two people on a board, both avatars in the header next to the satellite (you last, hover fans them out), the other person's avatar on the card they edit (inline or in a card tab), yours never on board cards, the card tab shows both when both have it open; without Relay nothing extra shows. Bookmark icon gone from board and card tab headers. Right click on a column header (normal board and swimlane board) opens the column menu; right click in the title while renaming gives the normal text menu; no ⋯ on desktop, ⋯ still on the phone.
 - 6.27.1: in the card tab, drag a ZotFlow reader annotation onto a text line (ZotFlow's own drop template, not an `![[…#^…]]` embed) and well below the last line, down to the bottom of the tab (it lands on the last line); the drop caret shows while dragging; a click below the text puts the cursor on the last line; a long card scrolls with a little space below the text; a short card has no scrollbar, also after typing new lines and with a tall metadata header. On the board: dropping onto a card's text line behaves as in 6.26.2 (Obsidian's own), dropping between cards makes a new card.
@@ -174,6 +185,9 @@ Commit author: `pad-mac`.
 - From 6.17/6.18, still open: settings carried over after the rename, popout click-outside, multi-select drags, phone long press.
 
 ## Known limits (not fixed)
+
+- Category lanes (6.30): lane sets are a JSON array in the settings block. Two people changing the sets (not card values) at the same moment over Relay could in rare cases leave settings that do not parse, which shows the board's error view until fixed in markdown view; the same holds for the members list. Undoing the switch to category lanes keeps the collapsed lanes in the new `lane:Name` form, so they show expanded on the old board.
+- A board renamed or moved shows its first lane set again on each device (the shown set is stored by path).
 
 - If two devices or Relay collaborators have the same board open, both can import the same new item before they see each other's change, which gives a duplicate card.
 - Undoing an import also undoes its "already imported" record, so the next trigger adds those cards again.

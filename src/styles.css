@@ -4028,3 +4028,108 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban"] > .view-header 
   color: var(--text-faint);
   font-size: var(--font-ui-small);
 }
+
+/* 6.30 — Category lanes popover: set row (active set on this device, rename, delete, new),
+   storage hint, old-format banner; "No value" lane; dot on the header button of boards that
+   still use ### swimlanes. */
+.kanban-plugin__lane-set-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--input-height, 30px);
+  padding: 0 0 6px;
+}
+.kanban-plugin__lane-set-row .kanban-plugin__lane-set-select,
+.kanban-plugin__lane-set-row input.kanban-plugin__lane-set-input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--input-height, 30px);
+  margin: 0;
+}
+.kanban-plugin__lane-set-empty {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.kanban-plugin__lane-set-row .kanban-plugin__lane-set-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--input-height, 30px);
+  height: var(--input-height, 30px);
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+.kanban-plugin__lane-set-row .kanban-plugin__lane-set-button svg {
+  display: block;
+}
+.kanban-plugin__lane-set-hint {
+  padding: 0 4px 8px;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+.kanban-plugin__lane-format-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 8px 10px 10px;
+  border-radius: var(--radius-s, 5px);
+  background: var(--background-secondary);
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+}
+.kanban-plugin__lane-format-note {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.kanban-plugin__lane-format-banner button {
+  margin-top: 2px;
+}
+.kanban-plugin__swimlane-row.kanban-plugin__is-no-value > .kanban-plugin__swimlane-header .kanban-plugin__swimlane-title {
+  color: var(--text-muted);
+}
+.workspace-leaf-content[data-type="kanban"] .view-action.kanban-plugin__lane-old-format {
+  position: relative;
+}
+.workspace-leaf-content[data-type="kanban"] .view-action.kanban-plugin__lane-old-format::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  pointer-events: none;
+}
+/* The add row matches the set row: input height, square button, 4px apart. */
+.kanban-plugin__swimlane-manager-add {
+  gap: 4px;
+}
+.kanban-plugin__swimlane-manager-add input {
+  box-sizing: border-box;
+  height: var(--input-height, 30px);
+  margin: 0;
+}
+.kanban-plugin__swimlane-manager-add button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--input-height, 30px);
+  height: var(--input-height, 30px);
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+.kanban-plugin__swimlane-manager-add button svg {
+  display: block;
+}
