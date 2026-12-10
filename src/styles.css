@@ -4387,3 +4387,128 @@ body.is-mobile .kanban-plugin__lane-set-count {
 .kanban-plugin__swimlane-board > .kanban-plugin__swimlane-row:last-child:not(.kanban-plugin__is-collapsed) > .kanban-plugin__swimlane-cells {
   flex: 1 0 auto;
 }
+
+/* 6.31 — Categories on cards: the values of the sets whose eye is on in the Category lanes
+   popover, at the left of the date row, before the dates and the member. A capsule with a
+   soft fill tells them apart from the dates (rounded rectangles) and the member (outline);
+   a long value shrinks with an ellipsis, so the deadline keeps its place. */
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 0 6px;
+  border-radius: calc(var(--kb-btn, 15px) / 2);
+  background: color-mix(in srgb, var(--text-faint) 18%, transparent);
+  color: var(--text-muted);
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane:hover {
+  background: color-mix(in srgb, var(--text-faint) 30%, transparent);
+  color: var(--text-normal);
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane + .kanban-plugin__date-pill:not(.is-lane):not(.is-deadline) {
+  margin-left: 2px;
+}
+
+/* 6.31 — Card tab: the member and one chip per category set, after the other pickers and as
+   high as they are. The member is outlined like them; categories are capsules as on the
+   cards. Empty ones are dashed, with the faint name of what they would hold. */
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 240px;
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-normal, 400);
+  line-height: 26px;
+  white-space: nowrap;
+  cursor: var(--cursor, pointer);
+  transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+  /* The tab's controls row is also an item-card-header, whose empty controls wait for a hover
+     on a board card; in the tab they always show, as the other pickers there do. */
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip > span:not(.kanban-plugin__icon) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip:hover {
+  background: var(--background-modifier-hover);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip > .kanban-plugin__icon {
+  display: flex;
+  flex: none;
+  line-height: 0;
+  color: var(--text-muted);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip > .kanban-plugin__icon svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-lane {
+  padding: 0 12px;
+  border-color: transparent;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text-faint) 18%, transparent);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-lane:hover {
+  background: color-mix(in srgb, var(--text-faint) 30%, transparent);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.is-empty {
+  border-style: dashed;
+  border-color: var(--background-modifier-border);
+  background: transparent;
+  color: var(--text-faint);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.is-empty > .kanban-plugin__icon {
+  color: var(--text-faint);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.is-empty:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+/* 6.31 — Category lanes popover: the eye of a set that is not shown puts its values on the
+   cards (per device). Faint while off, like the count; the icon colour while on. */
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-eye {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  line-height: 0;
+  color: var(--text-faint);
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-eye.kanban-plugin__is-on {
+  color: var(--icon-color);
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-eye:hover {
+  color: var(--icon-color-hover);
+}
