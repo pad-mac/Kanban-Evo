@@ -2871,25 +2871,21 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban-vitro-card"] > .v
 }
 /* 6.26.1: the assigned member sits after the date range (at the left edge without one),
    before the deadline. A fine outline instead of a fill sets it apart from the dates; a
-   long name shrinks with an ellipsis so the deadline keeps its place. */
+   long name shrinks and fades out at its end (6.32) so the deadline keeps its place. */
 .kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member {
   flex: 0 1 auto;
   justify-content: flex-start;
   min-width: 0;
-  margin-left: 2px;
   padding: 0 5px;
   border: 1px solid color-mix(in srgb, var(--text-faint) 45%, transparent);
   background: transparent;
   color: var(--text-muted);
   line-height: calc(var(--kb-btn, 15px) - 2px);
 }
-.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member:first-child {
-  margin-left: 0;
-}
 .kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member > span {
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
   white-space: nowrap;
 }
 .kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member:hover {
@@ -4105,9 +4101,6 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="kanban"] > .view-header 
 .kanban-plugin__lane-set-head:hover {
   background: var(--background-modifier-hover);
 }
-.kanban-plugin__lane-set.kanban-plugin__is-shown > .kanban-plugin__lane-set-head {
-  background: var(--background-modifier-active-hover);
-}
 .kanban-plugin__lane-set-head:focus-visible {
   box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus);
 }
@@ -4389,9 +4382,9 @@ body.is-mobile .kanban-plugin__lane-set-count {
 }
 
 /* 6.31 — Categories on cards: the values of the sets whose eye is on in the Category lanes
-   popover, at the left of the date row, before the dates and the member. A capsule with a
-   soft fill tells them apart from the dates (rounded rectangles) and the member (outline);
-   a long value shrinks with an ellipsis, so the deadline keeps its place. */
+   popover, on the date row after the range (6.32; see below). A capsule with a soft fill
+   tells them apart from the dates (rounded rectangles) and the member (outline); a long
+   value shrinks and fades out at its end, so the deadline keeps its place. */
 .kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane {
   flex: 0 1 auto;
   justify-content: flex-start;
@@ -4404,15 +4397,12 @@ body.is-mobile .kanban-plugin__lane-set-count {
 .kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane > span {
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
   white-space: nowrap;
 }
 .kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane:hover {
   background: color-mix(in srgb, var(--text-faint) 30%, transparent);
   color: var(--text-normal);
-}
-.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane + .kanban-plugin__date-pill:not(.is-lane):not(.is-deadline) {
-  margin-left: 2px;
 }
 
 /* 6.31 — Card tab: the member and one chip per category set, after the other pickers and as
@@ -4511,4 +4501,192 @@ body.is-mobile .kanban-plugin__lane-set-count {
 }
 .kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-eye:hover {
   color: var(--icon-color-hover);
+}
+
+/* 6.32 — Date row. One line: range, categories, member, deadline at the right. The categories
+   sit in a wrapper that takes no box of its own (display: contents) until the line does not
+   fit at full width; then the row is split (KbDateRowFit): the categories take a line of their
+   own above the others, from the left, and the rest moves into a second line (date-row-main)
+   that does not wrap, so the member shrinks and the deadline stays at the right as on one
+   line. The row is one line and the 2px gap higher, so the card grows by that much. Between groups (range, categories, member) 2px more than between
+   pills (is-group). A member or category still too long fades out over its last 10px. */
+.kanban-plugin__item .kanban-plugin__item-date-row.is-split {
+  flex-direction: column;
+  align-items: stretch;
+  row-gap: var(--kb-gap, 2px);
+  height: calc(2 * var(--kb-btn, 15px) + var(--kb-gap, 2px));
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-row-lanes {
+  display: contents;
+}
+.kanban-plugin__item-date-row.is-split > .kanban-plugin__date-row-lanes,
+.kanban-plugin__item-date-row.is-split > .kanban-plugin__date-row-main {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: var(--kb-btn, 15px);
+  overflow: hidden;
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-group {
+  margin-left: 2px;
+}
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-member.is-clipped > span,
+.kanban-plugin__item-date-row .kanban-plugin__date-pill.is-lane.is-clipped > span {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 10px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 10px), transparent);
+}
+
+/* 6.32 — Card tab: the deadline after the date range. With a deadline, the target icon and the
+   date in red with a soft red fill, solid red once passed (unchecked cards), as on the card;
+   without one an icon square. The empty date range and the priority flag are squares too. */
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-deadline {
+  gap: 5px;
+  padding: 0 10px 0 8px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-red, #e05252) 13%, transparent);
+  color: var(--color-red, #e05252);
+  font-variant-numeric: tabular-nums;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-deadline > .kanban-plugin__icon {
+  color: inherit;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-deadline:hover {
+  background: color-mix(in srgb, var(--color-red, #e05252) 22%, transparent);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-deadline.is-today {
+  background: color-mix(in srgb, var(--color-red, #e05252) 24%, transparent);
+  font-weight: var(--font-semibold, 600);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-deadline.is-over {
+  background: var(--color-red, #e05252);
+  color: #fff;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-deadline.is-over:hover {
+  background: color-mix(in srgb, var(--color-red, #e05252) 85%, #000);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-deadline.is-unset {
+  justify-content: center;
+  width: 28px;
+  padding: 0;
+  border-color: var(--background-modifier-border);
+  background: transparent;
+  color: var(--text-muted);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__tab-chip.kanban-plugin__tab-deadline.is-unset:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__item-date-bubble.is-empty,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-priority-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+}
+.kanban-plugin__full-editor-controls .kanban-plugin__item-date-bubble.is-empty > span,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-priority-select > .kanban-plugin__item-priority-select-value,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-date-bubble.is-empty .kanban-plugin__icon,
+.kanban-plugin__full-editor-controls .kanban-plugin__item-priority-select .kanban-plugin__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+/* 6.32 — Category lanes popover: the shown set has no tinted row; its name is in the accent
+   colour and an accent check sits where the other sets have their eye. */
+.kanban-plugin__lane-set.kanban-plugin__is-shown > .kanban-plugin__lane-set-head .kanban-plugin__lane-set-name {
+  color: var(--text-accent);
+}
+.kanban-plugin__swimlane-manager-popover .kanban-plugin__lane-set-head .kanban-plugin__lane-set-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  line-height: 0;
+  color: var(--text-accent);
+}
+
+/* 6.32 — Lane bars follow the visible part of the board. The chevron and title (swimlane-lead)
+   stick to the left end of the board's scrollport and the count to the right end, where they
+   are when the board is scrolled to that end (the board's gap to the scrolled content, plus
+   the bar's 10px padding; KbLaneViewVars), so the bar's gap and rounded ends still show
+   there. The bar clips instead of hiding its overflow, because overflow: hidden would make it
+   the scroll container the two stick to. Both are painted with the bar's fill, above the
+   column segments, out to the edge of the scrollport (padding that a negative margin takes
+   back; the bar clips it to its rounded box), so a column's + passing under them is covered;
+   pointer events go through to the segment below, as they did. The title is cut before it
+   reaches the count. In the last column's segment a hidden copy of the count keeps that
+   column's + left of it. */
+.kanban-plugin__swimlane-header {
+  overflow: clip;
+}
+.kanban-plugin__swimlane-header > .kanban-plugin__swimlane-lead {
+  position: sticky;
+  left: 0;
+  z-index: 4 !important;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--size-4-2, 8px);
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: calc(var(--kb-lane-view, 100vw) - var(--kb-lane-inset-r, 16px) - 48px);
+  margin-inline-start: calc(-1 * (var(--kb-lane-inset-l, 16px) + 10px));
+  padding-inline: calc(var(--kb-lane-inset-l, 16px) + 10px) 6px;
+  background: var(--background-secondary);
+  pointer-events: none;
+}
+.kanban-plugin__swimlane-header > .kanban-plugin__swimlane-lead > .kanban-plugin__swimlane-title {
+  flex: 0 1 auto;
+}
+.kanban-plugin__swimlane-header > .kanban-plugin__swimlane-count {
+  position: sticky;
+  right: 0;
+  z-index: 4 !important;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  margin-inline: auto calc(-1 * (var(--kb-lane-inset-r, 16px) + 10px));
+  padding-inline: 6px calc(var(--kb-lane-inset-r, 16px) + 10px);
+  background: var(--background-secondary);
+  pointer-events: none;
+}
+.kanban-plugin__swimlane-segment > .kanban-plugin__swimlane-count.kanban-plugin__is-ghost {
+  visibility: hidden;
+}
+.kanban-plugin__swimlane-header:hover > .kanban-plugin__swimlane-lead,
+.kanban-plugin__swimlane-header:hover > .kanban-plugin__swimlane-count {
+  background:
+    linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover)),
+    var(--background-secondary);
+}
+.kanban-plugin__swimlane-header.kanban-plugin__is-renaming:hover > .kanban-plugin__swimlane-lead,
+.kanban-plugin__swimlane-header.kanban-plugin__is-renaming:hover > .kanban-plugin__swimlane-count {
+  background: var(--background-secondary);
+}
+.kanban-plugin__swimlane-header.kanban-plugin__is-renaming > .kanban-plugin__swimlane-lead {
+  pointer-events: auto;
+}
+body.minimal-light-tonal.theme-light .kanban-plugin__swimlane-header > .kanban-plugin__swimlane-lead,
+body.minimal-light-tonal.theme-light .kanban-plugin__swimlane-header > .kanban-plugin__swimlane-count,
+body.minimal-dark-tonal.theme-dark .kanban-plugin__swimlane-header > .kanban-plugin__swimlane-lead,
+body.minimal-dark-tonal.theme-dark .kanban-plugin__swimlane-header > .kanban-plugin__swimlane-count {
+  background: color-mix(in srgb, var(--background-primary), var(--text-normal) 4%);
+}
+body.minimal-light-tonal.theme-light .kanban-plugin__swimlane-header:hover > .kanban-plugin__swimlane-lead,
+body.minimal-light-tonal.theme-light .kanban-plugin__swimlane-header:hover > .kanban-plugin__swimlane-count,
+body.minimal-dark-tonal.theme-dark .kanban-plugin__swimlane-header:hover > .kanban-plugin__swimlane-lead,
+body.minimal-dark-tonal.theme-dark .kanban-plugin__swimlane-header:hover > .kanban-plugin__swimlane-count {
+  background:
+    linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover)),
+    color-mix(in srgb, var(--background-primary), var(--text-normal) 4%);
 }
