@@ -42,6 +42,9 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `KbHeadlessHost` / `KbHeadlessKeep` / `KbHeadlessHandOver` / `KbHeadlessEnsure` / `KbHeadlessRelease` — card tabs with the board closed: a headless stand-in for the board view keeps the state manager, writes the file, hands over to a board view that opens (6.28)
 - `KbPresenceHub` / `KbPresenceAwareness` / `kanbanVitro` / `KbPresenceHeader` / `KbCardPresence` / `KbAvatarStack` — Relay presence: header stack, card markers, card tab avatars (6.28)
 - `KbLaneContextMenu` — column menu on right click; `iR` shows the ⋯ button only on phones and tablets (6.28)
+- `KbOpenBoardBeside` — card tab "Show board" with the board closed: the larger tab group beside the card tab (6.29)
+- `KbMembersSetting` / `kb-member-relay` / `KbMemberLinks` / `KbMemberForUser` / `KbSearchMember` — members linked to Relay accounts; header avatar click searches `member:"Name"` (6.29)
+- `KbMemberQuery` — `member:` terms in the board search (in `bb`) (6.29)
 - `kbShowLink` / `KbStripLinkSyntax` / `KbPlainMetaText` / `KbNoAutolink` — "Show as link" per linked page metadata field
 - `KbCollapse` / `KbUseCardCollapsed` / `KbSetCardsCollapsed` / `KbMigrateCollapse` — per-card collapse (block ids in `kb-collapsed`, 6.26.1)
 - `KbSyncedViewKeys` / `KbSetBoardKey` / `kbSetQuiet` / `KbCarryViewKeys` / `KbViewStateFromFile` — view state stored in the board file (card, swimlane and column collapse, Gantt options)

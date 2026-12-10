@@ -28,9 +28,16 @@ This file is for a new coding session (e.g. Claude Code) taking over Kanban Vitr
 
 Commit author: `pad-mac`.
 
-## Current state (as of 6.28.0, 2026-12-09)
+## Current state (as of 6.29.0, 2026-12-10)
 
-6.16.0 to 6.28.0 are released. 6.25.0 to 6.28.0 are **not yet confirmed** in Obsidian.
+6.16.0 to 6.29.0 are released. 6.25.0 to 6.29.0 are **not yet confirmed** in Obsidian.
+
+6.29.0:
+- Card tab: with the board closed, the board name in the breadcrumb opens the board in the larger pane next to the card tab (the largest tab group of the window, if larger than the card tab's own); otherwise in a new tab as before.
+- View header: Relay's avatars and satellite always sit right after search, before "Add a list" (on some boards they were at the end); square button hit boxes, 2px apart, icons unchanged; 8px after ⋮ (was 12px plus the wide box); back/forward buttons gone; the satellite has the other buttons' grey (it was Relay's accent or faint grey).
+- Members: in board settings each member can be linked to a Relay account (or stay a plain name); "Add from Relay". A click on an avatar in the header searches `member:"Name"`: the cards assigned to that member.
+- Search toolbar: the priority filter is a square like the date filter; the date icon is faint grey like the flag.
+- Fix: board settings changed within one second of each other no longer lose the first change.
 
 6.28.0:
 - Card tabs keep working with their board closed: the board stays loaded in the background for them (a headless stand-in for the board view), edits are written to the file, outside changes (Relay, Sync) come in, and opening the board takes over without losing the card. A card tab restored after a restart loads its board itself. See AGENTS.md, "Card tabs without an open board".
@@ -138,6 +145,7 @@ Commit author: `pad-mac`.
 
 ## Ask Patrick to test in Obsidian
 
+- 6.29: a card tab with its board closed, beside a larger pane: click the board name, the board opens as a tab in the larger pane; with the card tab as the largest pane, it opens beside the card tab; with the board open, the click shows it as before. Header on several boards (also after toggling search, the Gantt and settings): order search, avatars, satellite, ⊕, Gantt, swimlanes, settings, ⋮; hover boxes square and not touching; little space after ⋮; no back/forward; next-date pills start at the left edge; satellite grey like the rest (also when Relay is disconnected; logged out keeps its warning). Search open: date and flag filters are equal squares, both icons faint grey. Board settings → Members: link a member to a Relay account, add one from Relay, add a plain member, rename, remove, close and reopen (all kept); click your own and another person's avatar in the header, the search shows `member:"Name"` and only their cards; a person without a member gives a notice; type `member:"Jane Doe" report` by hand. Change two board settings quickly one after the other, both are kept.
 - 6.28: open a card tab, close the board: the card tab keeps its text and caret, typing is saved to the file (check in markdown view or on another device), Ctrl/Cmd+Z still works in the tab; change the card on another device (Relay) while the board is closed, the tab follows; open the board again from "Show board" (new tab), the card tab stays and keeps working, nothing typed is lost; restart Obsidian with only a card tab open (it loads without "Open board"); close the last card tab, then edit the board file elsewhere (no stale writes). Relay: with two people on a board, both avatars in the header next to the satellite (you last, hover fans them out), the other person's avatar on the card they edit (inline or in a card tab), yours never on board cards, the card tab shows both when both have it open; without Relay nothing extra shows. Bookmark icon gone from board and card tab headers. Right click on a column header (normal board and swimlane board) opens the column menu; right click in the title while renaming gives the normal text menu; no ⋯ on desktop, ⋯ still on the phone.
 - 6.27.1: in the card tab, drag a ZotFlow reader annotation onto a text line (ZotFlow's own drop template, not an `![[…#^…]]` embed) and well below the last line, down to the bottom of the tab (it lands on the last line); the drop caret shows while dragging; a click below the text puts the cursor on the last line; a long card scrolls with a little space below the text; a short card has no scrollbar, also after typing new lines and with a tall metadata header. On the board: dropping onto a card's text line behaves as in 6.26.2 (Obsidian's own), dropping between cards makes a new card.
 - 6.27: title hover colour; right click → Open annotation strip with no strip open (opens beside the board, about 300px, shows the item) and with one open (it switches to the item); Open in library. Reader button: visible on hover of ZotFlow cards only, opens the PDF, lines up with the other two squares, the first line stops before it. Show as link: turn it off for a field with `[[links]]` (plugin tab and board settings), the header shows plain names; on again restores links.
