@@ -26,6 +26,7 @@ Search `src/main.js` for these strings/symbol names to locate major systems:
 - `lane-set-check` — the shown set's check in the Category lanes popover (6.32)
 - `KbLaneViewVars` / `swimlane-lead` / `--kb-lane-view` / `--kb-lane-inset-l` / `--kb-lane-inset-r` / `is-ghost` — sticky lane bar title and count (6.32)
 - `KbHideOpenMenus` — one menu at a time: a right click on a board or the popover closes the open menu (6.32)
+- `KbLinkOnlyLine` / `KbBareMode` / `KbBareDecide` / `KbBareCut` / `KbBareText` / `KbBareJoin` / `KbBareSync` / `KbFoldBareMove` / `Fa`'s `kbProj` / fold key `…|bare` — the ZotFlow citekey link line kept out of the board's card editors (`ld`) and the card tab (`KbFullEditor`) and put back on every write (6.33)
 - `swimlane-row:last-child` (styles.css) — the last lane row grows to the bottom of the board (6.30.1)
 - `KbLane*State` (add, rename, reorder, delete value; add, rename, delete set) — the old `Kb*SwimlaneState` functions branch to them on category-lane boards (6.30)
 - `KbMenuLaneSetItems` / `KbSetLaneValueById` — a submenu per set in the card and Gantt menus (6.30)
